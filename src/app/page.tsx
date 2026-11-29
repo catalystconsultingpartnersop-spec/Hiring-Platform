@@ -2,6 +2,7 @@ import { WorksBest } from "@/components/CandidateCard";
 import { CallbackForm } from "./CallbackForm";
 import { BrowseButton, TalkButton } from "./TalkButton";
 import { Seen } from "@/components/Seen";
+import { ScrollTop } from "./ScrollTop";
 import { keepCandidatesOut } from "@/lib/candidateMode";
 import { allListed } from "@/lib/catalog";
 import Link from "next/link";
@@ -40,6 +41,7 @@ export default async function Home() {
   return (
     <>
       <Seen step="home" />
+      <ScrollTop />
       <section className={s.hero}>
         <div className={`wrap ${s.heroGrid}`}>
           <div>
