@@ -24,10 +24,10 @@ export function ShareCandidate({ id, d, link }: { id: string; d: D; link: string
   const set = (k: keyof D) => (e: { target: { value: string } }) => setV((cur) => ({ ...cur, [k]: e.target.value }));
   const caption = [
     `Candidate available: ${v.title}${v.meta ? ` (${v.meta})` : ""}.`,
-    v.type ? `A natural ${v.type.toLowerCase()}.` : "",
+    v.type ? `${v.type}.` : "",
     v.experience ? `Experience: ${v.experience}.` : "",
-    v.great ? `Great at: ${v.great}.` : "",
-    v.good ? `Good at: ${v.good}.` : "",
+    v.great ? `Strengths: ${v.great}.` : "",
+    v.good ? `Also brings: ${v.good}.` : "",
     `\nMet by our team. Want to meet them? ${link}`,
   ]
     .filter(Boolean)
@@ -43,11 +43,11 @@ export function ShareCandidate({ id, d, link }: { id: string; d: D; link: string
     <div className={styles.share}>
       <div style={{ display: "grid", gap: 10, alignContent: "start", minWidth: 0 }}>
         {field("title", "Title")}
-        {field("type", "Type (from their Strengths Assessment)", "Thorough executor")}
+        {field("type", "In one line (from their Strengths Assessment)", "Makes good calls and sees them through")}
         {field("meta", "Where, level, hours")}
         {field("experience", "Experience", "10 years running a busy front office")}
-        {field("great", "Great at")}
-        {field("good", "Good at")}
+        {field("great", "Strengths (optional)")}
+        {field("good", "Also brings")}
         <div className="field" style={{ margin: 0 }}>
           <span>Color</span>
           <div style={{ display: "flex", gap: 8 }}>

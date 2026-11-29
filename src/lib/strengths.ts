@@ -22,6 +22,8 @@ export const TRAITS = {
     lean: "where someone needs to think ahead and ask why",
     // The 4th (doable, in doses): used in advice only, never as a strength.
     doses: "big-picture planning",
+    // The 4th on a poster: something they're open to, never sold as a strength.
+    open: "thinking ahead",
   },
   I: {
     label: "Fresh ideas",
@@ -32,6 +34,8 @@ export const TRAITS = {
     flavor: "with a creative streak",
     lean: "where there's room to improve how things are done",
     doses: "coming up with new ideas",
+    // The 4th on a poster: something they're open to, never sold as a strength.
+    open: "new ideas",
   },
   D: {
     label: "Sound judgment",
@@ -42,6 +46,8 @@ export const TRAITS = {
     flavor: "with sharp instincts",
     lean: "where good judgment calls matter",
     doses: "making judgment calls",
+    // The 4th on a poster: something they're open to, never sold as a strength.
+    open: "judgment calls",
   },
   G: {
     label: "Getting people moving",
@@ -52,6 +58,8 @@ export const TRAITS = {
     flavor: "with a spark for rallying people",
     lean: "where there's a team to get moving",
     doses: "rallying people",
+    // The 4th on a poster: something they're open to, never sold as a strength.
+    open: "rallying people",
   },
   E: {
     label: "Supporting the team",
@@ -62,6 +70,8 @@ export const TRAITS = {
     flavor: "with a caring side",
     lean: "where people rely on them day to day",
     doses: "helping others with their work",
+    // The 4th on a poster: something they're open to, never sold as a strength.
+    open: "helping others",
   },
   T: {
     label: "Finishing the job",
@@ -72,6 +82,8 @@ export const TRAITS = {
     flavor: "with a strong finish",
     lean: "where work has to be carried all the way through",
     doses: "detailed follow-through",
+    // The 4th on a poster: something they're open to, never sold as a strength.
+    open: "the final details",
   },
 } as const;
 
@@ -81,6 +93,8 @@ const ORDER: Letter[] = ["W", "I", "D", "G", "E", "T"];
 type PairText = {
   name: string;
   line: string;
+  // How the type reads on a poster: a person describing someone they met.
+  poster: string;
   wiredFor: [string, string, string];
   thrives: string;
 };
@@ -89,90 +103,105 @@ type PairText = {
 const PAIRS: Record<string, PairText> = {
   WI: {
     name: "Innovator",
+    poster: "Always has a fresh idea",
     line: "Full of big questions and fresh ideas; at their best at the start of something new.",
     wiredFor: ["asking “what if?”", "dreaming up new approaches", "starting from a blank page"],
     thrives: "early-stage projects, strategy and product work, anywhere a fresh approach is needed",
   },
   WD: {
     name: "Strategic thinker",
+    poster: "Thinks things through and spots what others miss",
     line: "Reflective and wise; gives careful, well-reasoned advice and notices what others miss.",
     wiredFor: ["thinking things through", "giving wise counsel", "spotting what others miss"],
     thrives: "advisory, planning and quality roles where careful judgment matters more than speed",
   },
   WG: {
     name: "Inspiring leader",
+    poster: "Gets people excited about what’s next",
     line: "Curious and energetic; gets people excited about where things could go.",
     wiredFor: ["big-picture enthusiasm", "getting people excited about ideas", "opening new doors"],
     thrives: "roles that mix vision and people, like business development, partnerships and team culture",
   },
   WE: {
     name: "Caring team player",
+    poster: "Steady, caring and tuned in to people",
     line: "Quietly tuned in to what people need; steady, loyal and thoughtful.",
     wiredFor: ["thoughtful support", "anticipating what people need", "being the steady presence"],
     thrives: "supportive roles on close-knit teams where care and loyalty are valued",
   },
   WT: {
     name: "Thorough executor",
+    poster: "Careful, thorough and gets it right",
     line: "Thorough and dependable, with real depth behind the work.",
     wiredFor: ["careful, thorough work", "steady reliability", "getting it right the first time"],
     thrives: "detail-heavy work with room to think, like compliance, research and analysis",
   },
   ID: {
     name: "Problem solver",
+    poster: "Finds the fix that actually works",
     line: "Comes up with ideas and has the instinct to pick the ones that will actually work.",
     wiredFor: ["solving real problems", "practical creativity", "knowing which idea will work"],
     thrives: "problem-solving roles like operations improvement, estimating, product and troubleshooting",
   },
   IG: {
     name: "Creative spark",
+    poster: "Brings new ideas and gets people behind them",
     line: "Dreams up new ideas and gets everyone else excited about them.",
     wiredFor: ["selling new ideas", "infectious enthusiasm", "turning a concept into buy-in"],
     thrives: "sales, marketing and launch roles where something new needs a champion",
   },
   IE: {
     name: "Solutions builder",
+    poster: "Builds solutions around what people need",
     line: "Designs solutions around what people actually need, and adapts as those needs change.",
     wiredFor: ["designing around people's needs", "flexible problem-solving", "adapting on the fly"],
     thrives: "client-facing roles that change with each customer, and improving how service is delivered",
   },
   IT: {
     name: "Systems builder",
+    poster: "Builds a better way, and makes it last",
     line: "Invents a better way of doing things, then builds it properly so it lasts.",
     wiredFor: ["building systems that last", "precise planning", "turning ideas into working processes"],
     thrives: "building and improving processes, like operations, systems, setting up the books or engineering",
   },
   DE: {
     name: "Trusted right hand",
+    poster: "A trusted right hand",
     line: "Reads people and situations well and gives exactly the help that's needed.",
     wiredFor: ["reading people", "the right help at the right time", "being a trusted sounding board"],
     thrives: "right-hand roles like executive assistant, office manager, HR and client relationships",
   },
   DG: {
     name: "Decisive leader",
+    poster: "Makes the call and gets people moving",
     line: "Sizes up a situation quickly, makes the call, and gets people moving on it.",
     wiredFor: ["quick, confident decisions", "rallying people around a plan", "taking charge in the moment"],
     thrives: "leadership and field roles where fast calls and momentum matter, like sales management or site supervision",
   },
   DT: {
     name: "Gets it done right",
+    poster: "Makes good calls and sees them through",
     line: "Makes good calls and sees them through to completion, with practical urgency.",
     wiredFor: ["good calls made quickly", "focused execution", "practical urgency"],
     thrives: "roles that own clear outcomes, like project coordination, accounting and operations",
   },
   GE: {
     name: "Team motivator",
+    poster: "Lifts the whole team",
     line: "Encourages and lifts people; brings momentum and a positive mood to any team.",
     wiredFor: ["lifting team spirit", "encouraging others", "building relationships"],
     thrives: "people-centered roles like account management, customer success and leading a team",
   },
   GT: {
     name: "Driver / go-getter",
+    poster: "Keeps everyone moving and hits the deadline",
     line: "Pushes the team, pitches in personally, and makes sure deadlines are met.",
     wiredFor: ["driving deadlines", "holding people accountable", "rolling up their sleeves"],
     thrives: "roles that need someone to push, like sales, project management and production supervision",
   },
   ET: {
     name: "Reliable go-to person",
+    poster: "The one you can count on, every time",
     line: "Responsive and committed; steps up when something is needed and follows through every time.",
     wiredFor: ["dependable follow-through", "stepping up when needed", "keeping every commitment"],
     thrives: "roles where reliability is everything, like administration, operations support and customer service",
@@ -258,6 +287,7 @@ export function describe(raw: string | null | undefined) {
   if (!p.type) return null;
   const close = p.close ? TRAITS[p.close] : null;
   return {
+    poster: p.type.poster,
     name: p.type.name,
     // The type, shaded by the 3rd (it's close to the top), e.g. "Gets it done right, with a caring side".
     title: close ? `${p.type.name}, ${close.flavor}` : p.type.name,

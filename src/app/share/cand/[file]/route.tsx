@@ -38,7 +38,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ file: string }>
   const pick = (k: string, def: string, n: number) => (q.has(k) ? (q.get(k) ?? "") : def).replace(/\s+/g, " ").trim().slice(0, n);
   const title = pick("t", d.title, 60) || d.title;
   const meta = pick("m", d.meta, 80);
-  const type = pick("y", d.type, 40);
+  const type = pick("y", d.type, 60);
   const exp = pick("e", d.experience, 80);
   const great = pick("g", d.great, 70);
   const good = pick("d", d.good, 70);
@@ -49,7 +49,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ file: string }>
   const band = tall ? 300 : 200;
   const topH = tall ? 230 : 160;
   const size = title.length > 34 ? 84 : title.length > 22 ? 100 : 118;
-  const rows: [string, string][] = ([["Experience", exp], ["Great at", great], ["Good at", good]] as [string, string][]).filter(([, v]) => v);
+  const rows: [string, string][] = ([["Experience", exp], ["Strengths", great], ["Also brings", good]] as [string, string][]).filter(([, v]) => v);
 
   const body = (
     <div style={{ width: 1080, height: H, display: "flex", flexDirection: "column", backgroundColor: th.bg, backgroundImage: th.grad, color: th.ink, fontFamily: "I", fontWeight: 500, position: "relative" }}>
@@ -59,7 +59,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ file: string }>
       </div>
       <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", height: H - band - topH, padding: tall ? "60px 84px" : "40px 84px" }}>
         <div style={{ display: "flex", fontFamily: "B", fontWeight: 800, fontSize: size, lineHeight: 1.0, letterSpacing: -3, color: th.accent }}>{title}</div>
-        {type ? <div style={{ display: "flex", marginTop: 18, fontFamily: "B", fontWeight: 800, fontSize: 46, letterSpacing: -1, color: th.ink }}>{`A natural ${type.toLowerCase()}`}</div> : null}
+        {type ? <div style={{ display: "flex", marginTop: 18, fontFamily: "B", fontWeight: 800, fontSize: 46, letterSpacing: -1, color: th.ink }}>{type}</div> : null}
         {meta ? <div style={{ display: "flex", marginTop: 14, fontSize: 36, fontWeight: 700, color: th.soft }}>{meta}</div> : null}
         {rows.length ? (
           <div style={{ display: "flex", flexDirection: "column", marginTop: tall ? 64 : 40, background: th.card, border: `2px solid ${th.cardLine}`, borderRadius: 30, padding: "14px 40px" }}>
