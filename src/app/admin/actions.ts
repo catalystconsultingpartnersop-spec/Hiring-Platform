@@ -1099,7 +1099,10 @@ export async function assignRep(candidateId: string, _prev: FormState, form: For
     .select("full_name, email, phone, application")
     .single();
   if (error || !c) return { error: "Couldn't save. Try again." };
-  await logActivity(staffActor(me), "rep_assigned", { candidate: refCode(candidateId), rep: rep?.email ?? null });
+  // Every handoff is recorded with who it came from and who it went to (commissions follow the rep).
+  let fromEmail: string | null = null;
+  if (prevRep) fromEmail = ((await db().from("staff").select("email").eq("id", prevRep).maybeSingle()).data?.email as string | undefined) ?? null;
+  await logActivity(staffActor(me), "rep_assigned", { candidate: refCode(candidateId), candidate_id: candidateId, rep: rep?.email ?? null, from: fromEmail });
   // Their upcoming call goes with them, so the new rep has the recorded link
   // and can start the recording. The old rep is told; the candidate's link stays the same.
   // "keep": the call goes to the new rep at the same time. "rebook": the call is
