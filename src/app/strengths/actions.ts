@@ -14,7 +14,10 @@ export async function submitAssessment(name: string, email: string, answers: Ans
   name = String(name ?? "").trim().slice(0, 80);
   email = String(email ?? "").trim().slice(0, 120);
   if (!name) return { error: "Please add your name." };
-  if (!validAnswers(answers)) return { error: "A few questions still need an answer." };
+  if (!validAnswers(answers)) {
+    await logActivity("assessment", "assessment_save_failed", { name, email, why: "missing answers", answered: Object.keys((answers as { items?: object } | null)?.items ?? {}).length }).catch(() => null);
+    return { error: "A few questions still need an answer." };
+  }
   if (!(await allow("assessment", 8, 60))) return { error: SLOW_DOWN };
 
   const result = score(answers);

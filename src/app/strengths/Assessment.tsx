@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition, useRef } from "react";
 import { Answers, closeCall, ITEMS, LENSES, nextExtra, questionById, Result, TOTAL_MAX, TRAITS } from "@/lib/assessment";
 import { describe, type Letter } from "@/lib/strengths";
 import { submitAssessment, type NextStep } from "./actions";
@@ -52,6 +52,13 @@ export function Assessment({ token }: { token: string | null }) {
 
   function finish(final: Answers) {
     setError("");
+    // A missed question is asked before anything is sent.
+    const miss = ITEMS.findIndex((q) => !final.items[q.id]);
+    if (miss >= 0) {
+      setI(miss);
+      setStage("q");
+      return;
+    }
     start(async () => {
       const r = await submitAssessment(name, email, final, token).catch(() => ({ error: "Something went wrong. Try again." }) as { error: string });
       if ("result" in r && r.result) {
@@ -66,7 +73,16 @@ export function Assessment({ token }: { token: string | null }) {
     });
   }
 
+  // One answer per question: a double tap must never answer the next question unseen.
+  // Taps are ignored while moving on, and for a moment after a new question appears.
+  const lock = useRef(0);
+  useEffect(() => {
+    lock.current = Date.now() + 250;
+  }, [i, stage]);
+
   function answer(v: number) {
+    if (Date.now() < lock.current) return;
+    lock.current = Number.MAX_SAFE_INTEGER; // released when the next question shows
     const q = list[i];
     const next: Answers = { ...a, items: { ...a.items, [q.id]: v } };
     setA(next);
@@ -86,6 +102,7 @@ export function Assessment({ token }: { token: string | null }) {
         if (!next.extra.length) setStage("more");
         return;
       }
+      lock.current = 0;
       finish(next);
     }, 220);
   }
