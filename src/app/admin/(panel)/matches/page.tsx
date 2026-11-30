@@ -82,9 +82,14 @@ export default async function MatchesPage({ searchParams }: PageProps<"/admin/ma
           <p className="muted">Open jobs we know about, written up, and the candidates who fit them. Private: never shown on the site.</p>
         </div>
         {ready && (
-          <Link className="btn btn-gold" href="/admin/matches/new">
-            + Add an opening
-          </Link>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <Link className="btn btn-ghost" href="/admin/matches/luach">
+              From the Luach
+            </Link>
+            <Link className="btn btn-gold" href="/admin/matches/new">
+              + Add an opening
+            </Link>
+          </div>
         )}
       </div>
       {sp.closed === "1" && <p className="notice notice-good">Closed. It no longer counts for matching.</p>}

@@ -188,6 +188,13 @@ export async function openingFromLead(o: { key: string; role: string; name: stri
   return p.id;
 }
 
+// The owner's phone, kept with the opening's write-up (it has no column of its own).
+export async function saveOpeningPhone(positionId: string, phone: string) {
+  const all = await openingProfiles();
+  const cur = all[positionId] ?? { job: "", day: "", thrives: [], ask: [], role: "", level: "", hours: "", notes: [], at: "", sig: "" };
+  await saveProfile(positionId, { ...cur, phone });
+}
+
 // Notes from a call with the owner go onto their open openings, and the profile is rewritten.
 export async function addOpeningNote(positionId: string, note: string, by: string) {
   const n = note.trim();
