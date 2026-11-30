@@ -24,6 +24,8 @@ export async function GET(req: NextRequest) {
   const { chaseWaitingCallbacks } = await import("@/lib/ownerLeads");
   await chaseWaitingCallbacks(Date.now()).catch((e) => console.error("waiting call-backs", e));
   // Texts: what waited overnight, and the one-hour nudge before owner and candidate meet.
+  // People waiting 2 days for their rep to reach out: one reminder to the rep.
+  await (await import("@/lib/reachOut")).nudgeReachOuts().catch((e) => console.error("reach-out nudges", e));
   const { flushQueuedTexts } = await import("@/lib/sms");
   await flushQueuedTexts().catch((e) => console.error("queued texts", e));
   await (await import("@/lib/timeAsk")).lapseAsks().catch((e) => console.error("call time asks", e));

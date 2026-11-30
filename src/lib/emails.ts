@@ -326,12 +326,16 @@ export const candidate = {
       quiet("The link works once and expires in an hour. After that you'll stay signed in on this device."),
   }),
 
-  reachOutThanks: (o: { name: string }): Mail => ({
+  reachOutThanks: (o: { name: string; rep?: string }): Mail => ({
     audience: "candidate",
     subject: `Thanks, ${first(o.name)}. We'll call you soon`,
     html:
       hi(o.name) +
-      p("Thanks for becoming a candidate with us. Someone from our team will reach out within one business day to find a time to talk."),
+      p(
+        o.rep
+          ? `Thanks for becoming a candidate with us. ${o.rep} from our team will reach out to you to find a time to talk.`
+          : "Thanks for becoming a candidate with us. Someone from our team will reach out within one business day to find a time to talk.",
+      ),
   }),
 
   onboardingBooked: (o: { name: string; rep: string; when: string; link: string | null; manage: string; minutes?: number; recorded?: boolean; assess: string }): Mail => ({

@@ -1967,7 +1967,7 @@ export async function saveRepTake(candidateId: string, take: string): Promise<{ 
 }
 
 // "Candidates can book me" / "Business owners can book me" on My hours.
-export async function setBookMe(kind: "candidates" | "owners", on: boolean) {
+export async function setBookMe(kind: "candidates" | "owners" | "reach", on: boolean) {
   const me = await requireStaff();
   if (!me.id) return;
   if (kind === "owners" && !me.manager) return;

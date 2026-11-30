@@ -1,5 +1,7 @@
 "use server";
 
+import { reachesOut, setWaiting } from "@/lib/reachOut";
+
 import { setTextConsent } from "@/lib/sms";
 import { cleanHours } from "@/lib/hours";
 import { cleanAvailability } from "@/lib/availability";
@@ -29,6 +31,7 @@ export type ApplyState = {
   token?: string | null; // lets them book a call without signing in
   first?: string;
   fields?: Record<string, string>;
+  reachOut?: string; // their rep's first name, when that rep reaches out instead of showing times
 };
 
 // Step 1: the basics.
@@ -123,6 +126,28 @@ ${candidateId ? `<p><a href="${teamUrl()}/admin/candidates/${candidateId}">Open 
   // They're signed in to their own page (/me) right away; no email round-trip.
   if (candidateId) await startCandidateSession(candidateId);
   const token = candidateId ? signedToken(`cand_${candidateId}`, 30) : null;
+
+  // Their rep reaches out instead of showing times: no booking step at all.
+  if (candidateId) {
+    const { data: who } = await db().from("candidates").select("added_by").eq("id", candidateId).maybeSingle();
+    if (await reachesOut(who?.added_by)) {
+      await setWaiting(candidateId, true);
+      const { data: rep } = await db().from("staff").select("email, full_name, active").eq("id", who!.added_by).maybeSingle();
+      if (rep?.active)
+        await sendEmail({
+          to: rep.email,
+          subject: `${full_name} signed up through you`,
+          html: `<p><strong>${escapeHtml(full_name)}</strong> signed up through your link and is waiting for you to reach out to set up their call.</p>
+<p>${escapeHtml(phone)} · ${escapeHtml(email)}</p>
+<p>Looking for: ${escapeHtml(looking_for)}</p>
+<p><a href="${teamUrl()}/admin/inbox#reach-out">Your waiting list</a> (you can give them to another rep from there).</p>`,
+          replyTo: email,
+        }).catch(() => null);
+      const repFirst = (rep?.full_name ?? "").split(/\s+/)[0] || "";
+      await sendEmail({ to: email, ...candMail.reachOutThanks({ name: full_name, rep: repFirst || undefined }) }).catch(() => null);
+      return { ok: true, first, token, reachOut: repFirst || "Someone from our team" };
+    }
+  }
   return { ok: true, first, token, times: token ? await availableTimes(token) : undefined };
 }
 
@@ -196,6 +221,7 @@ export async function askUsToReachOut(token: string) {
   if (!candidateId) return { ok: false };
   const { data: c } = await db().from("candidates").select("full_name, email, phone").eq("id", candidateId).maybeSingle();
   if (c) {
+    await setWaiting(candidateId, true);
     const { data: who } = await db().from("candidates").select("added_by").eq("id", candidateId).maybeSingle();
     if (who?.added_by) {
       const { data: rep } = await db().from("staff").select("email, full_name, active").eq("id", who.added_by).maybeSingle();

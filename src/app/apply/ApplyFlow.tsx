@@ -16,7 +16,9 @@ export function ApplyFlow({
   agreement,
   reps = [],
   referred = null,
+  reach = false,
 }: {
+  reach?: boolean;
   times: string[];
   agreement: { how: string[]; ask: string[] };
   reps?: [string, string][];
@@ -60,6 +62,36 @@ export function ApplyFlow({
         <p className="notice" style={{ marginTop: 18 }}>
           <strong>You have your own page now.</strong> It shows where things stand, every step of the way.{" "}
           <a href="/me">See your page</a>
+        </p>
+        <Contact />
+      </div>
+    );
+  }
+
+  // ---------- Step 2, when their rep reaches out: nothing to pick ----------
+  if (state.ok && state.reachOut) {
+    return (
+      <div className="apply-card">
+        <ScrollHere />
+        <p className="apply-step">You&rsquo;re all set</p>
+        <h2>Thanks, {state.first}! {state.reachOut} will reach out to you.</h2>
+        <p>
+          {state.reachOut} will call or message you to find a good time for a 30- to 45-minute video call. We&rsquo;ll get to know
+          you, talk through what you&rsquo;re great at and what you enjoy, and figure out the kind of role where you&rsquo;d really
+          do well.
+        </p>
+        <div className="assess-nudge" style={{ marginTop: 22 }}>
+          <p className="assess-nudge-title">While you wait: take our Strengths Assessment</p>
+          <p>
+            About 8 minutes. It shows the kind of work that gives you energy and the kind that drains you, so your call can be
+            about you and where you&rsquo;d shine.
+          </p>
+          <a className="btn btn-gold btn-small" href={`/strengths${state.token ? `?t=${encodeURIComponent(state.token)}` : ""}`} target="_blank" rel="noopener noreferrer">
+            Take the assessment
+          </a>
+        </div>
+        <p className="notice" style={{ marginTop: 18 }}>
+          <strong>You have your own page now.</strong> It shows where things stand, every step of the way. <a href="/me">See your page</a>
         </p>
         <Contact />
       </div>
@@ -142,7 +174,7 @@ export function ApplyFlow({
       <UploadHelper />
       <p className="apply-step">Step 1 of 2</p>
       <h2>A few basics</h2>
-      <p className="muted">Takes about a minute. Then you&rsquo;ll pick a time to talk.</p>
+      <p className="muted">Takes about a minute. {reach ? "Then we\u2019ll reach out to find a time to talk." : "Then you\u2019ll pick a time to talk."}</p>
 
       <div className="grid-2" style={{ marginTop: 18 }}>
         <label className="field">
@@ -263,7 +295,7 @@ export function ApplyFlow({
         </p>
       )}
       <button className="btn btn-gold" type="submit" disabled={pending} style={{ marginTop: 20 }}>
-        {pending ? "One moment…" : "Next: pick a time"}
+        {pending ? "One moment…" : reach ? "Send" : "Next: pick a time"}
       </button>
       <Contact />
     </form>

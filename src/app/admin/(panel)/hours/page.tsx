@@ -37,7 +37,7 @@ export default async function HoursPage() {
           you&rsquo;re already booked, and needs at least 12 hours&rsquo; notice.
         </p>
       </div>
-      <BookSwitches candidates={takes(bookMe, who, "candidates")} owners={takes(bookMe, who, "owners")} showOwners={me.manager} hasHours={(rows ?? []).length > 0} />
+      <BookSwitches reach={bookMe[me.id]?.reach === true} candidates={takes(bookMe, who, "candidates")} owners={takes(bookMe, who, "owners")} showOwners={me.manager} hasHours={(rows ?? []).length > 0} />
       <PhoneForm staffId={me.id} phone={phones[me.id] ?? null} self textOk={await textConsent(phones[me.id])} />
       <HoursForm
         windows={(rows ?? []) as { weekday: number; start_minute: number; end_minute: number }[]}

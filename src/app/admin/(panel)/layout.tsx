@@ -21,7 +21,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const { count: openRequests } = await q;
   // Only conversations that are theirs to answer.
   const roomNew = await roomUnread(me.email).catch(() => 0);
-  const waiting = (await listThreads(admin ? null : me.id).catch(() => [])).filter((t) => t.waiting && isMine(t, me)).length;
+  const threads = (await listThreads(admin ? null : me.id).catch(() => [])).filter((t) => t.waiting && isMine(t, me)).length;
+  // People waiting for their rep to reach out count toward the Inbox badge too.
+  const reach = (await (await import("@/lib/reachOut")).waitingList(me.manager ? null : me.id).catch(() => [])).length;
+  const waiting = threads + reach;
   // Reps sign the rep agreement once before using the back office.
   if (!admin && me.id) {
     const { data, error } = await db().from("staff").select("*").eq("id", me.id).maybeSingle();

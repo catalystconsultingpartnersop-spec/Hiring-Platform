@@ -9,7 +9,7 @@ import { isOwnerEmail } from "./session";
 // Until someone changes theirs: reps take candidates; Shloimy (the partner) takes
 // both; Heshy takes neither, so everything goes to Shloimy first.
 export type BookKind = "candidates" | "owners";
-export type BookMe = Record<string, { candidates?: boolean; owners?: boolean }>;
+export type BookMe = Record<string, { candidates?: boolean; owners?: boolean; reach?: boolean }>;
 export async function bookMeSettings(): Promise<BookMe> {
   const v = await getSetting<BookMe>("book_me", {});
   return v && typeof v === "object" ? v : {};
