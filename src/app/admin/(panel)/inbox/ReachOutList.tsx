@@ -1,7 +1,9 @@
 import { db } from "@/lib/db";
 import { waitingList } from "@/lib/reachOut";
 import { requireStaff } from "@/lib/session";
+import { callEmailFor } from "@/lib/callAccounts";
 import { giveWaiting, markReached } from "./reachActions";
+import { WaitingCall } from "./WaitingCall";
 
 const waited = (iso: string) => {
   const h = Math.floor((Date.now() - Date.parse(iso)) / 3600e3);
@@ -19,11 +21,15 @@ export async function ReachOutList() {
   const { data: staff } = await db().from("staff").select("id, full_name, active").eq("active", true);
   const people = ((staff ?? []) as { id: string; full_name: string | null }[]).filter((s) => s.full_name);
   const name = (id: string | null) => people.find((p) => p.id === id)?.full_name ?? "No rep";
+  const callEmail = me.id ? await callEmailFor({ id: me.id, email: me.email }) : "";
   return (
     <section id="reach-out" style={{ scrollMarginTop: 16 }}>
       <div className="page-head" style={{ paddingBottom: 6 }}>
         <h1 style={{ fontSize: 24 }}>Waiting for you to reach out</h1>
-        <p>People who signed up and are waiting for a call. Reach out, or give them to another rep so nobody waits too long.</p>
+        <p>
+          People who signed up and are waiting for a call. Start a recorded call, or send them a link to pick a time, so the call is
+          recorded and their profile gets written. Busy? Give them to another rep.
+        </p>
       </div>
       {!rows.length ? (
         <p className="muted">Nobody&rsquo;s waiting.</p>
@@ -47,9 +53,10 @@ export async function ReachOutList() {
                   {r.looking && <div className="small muted" style={{ marginTop: 2 }}>Looking for: {r.looking.slice(0, 140)}</div>}
                 </div>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                  <WaitingCall candidateId={r.id} first={r.name.split(" ")[0]} callEmail={callEmail} />
                   <form action={markReached.bind(null, r.id)}>
-                    <button className="btn btn-small btn-gold" type="submit">
-                      I reached out
+                    <button className="btn btn-small btn-ghost" type="submit" title="Take them off this list (for example, you already spoke)">
+                      Done
                     </button>
                   </form>
                   <form action={giveWaiting.bind(null, r.id)} style={{ display: "flex", gap: 6 }}>
