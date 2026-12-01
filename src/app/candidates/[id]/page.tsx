@@ -185,8 +185,7 @@ function HowWork({ c }: { c: PublicCandidate }) {
             <span key={w}>{w.charAt(0).toUpperCase() + w.slice(1)}</span>
           ))}
         </div>
-        <p>{d.thrives}</p>
-        {d.alsoBrings && <p>{d.alsoBrings}</p>}
+        <p>{d.story}</p>
       </div>
     </section>
   );

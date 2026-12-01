@@ -14,6 +14,8 @@ import { lowerRole } from "./format";
 export const TRAITS = {
   W: {
     label: "Big-picture thinking",
+    // How the 3rd (close behind) ends the story.
+    storyEnd: "And every so often, they'll step back to make sure the work is still heading in the right direction.",
     short: "Sees the bigger picture and asks the questions that matter",
     adds: "steps back to ask whether the work is pointed in the right direction",
     partner: "sets the bigger direction",
@@ -27,6 +29,8 @@ export const TRAITS = {
   },
   I: {
     label: "Fresh ideas",
+    // How the 3rd (close behind) ends the story.
+    storyEnd: "And when the usual approach isn't working, they'll bring a fresh idea.",
     short: "Comes up with new ways to solve problems",
     adds: "brings fresh ideas when the usual approach isn't working",
     partner: "comes up with new approaches",
@@ -39,6 +43,8 @@ export const TRAITS = {
   },
   D: {
     label: "Sound judgment",
+    // How the 3rd (close behind) ends the story.
+    storyEnd: "And they have a good feel for which ideas are worth pursuing.",
     short: "Has good instincts about what will and won't work",
     adds: "has a good feel for which ideas are worth pursuing",
     partner: "makes the judgment calls",
@@ -51,6 +57,8 @@ export const TRAITS = {
   },
   G: {
     label: "Getting people moving",
+    // How the 3rd (close behind) ends the story.
+    storyEnd: "And when it counts, they can get others on board and moving.",
     short: "Rallies people and gets things started",
     adds: "can get others on board and moving when it counts",
     partner: "rallies the team and gets things started",
@@ -63,6 +71,8 @@ export const TRAITS = {
   },
   E: {
     label: "Supporting the team",
+    // How the 3rd (close behind) ends the story.
+    storyEnd: "And they're quick to pitch in when a teammate needs a hand.",
     short: "Notices what others need and helps them succeed",
     adds: "pitches in readily when a teammate needs a hand",
     partner: "gives day-to-day support and encouragement",
@@ -75,6 +85,8 @@ export const TRAITS = {
   },
   T: {
     label: "Finishing the job",
+    // How the 3rd (close behind) ends the story.
+    storyEnd: "And they don't leave things half done: when the details pile up at the end, they see the job through.",
     short: "Drives work over the finish line",
     adds: "can push through the last details to get things done",
     partner: "drives the final details to completion",
@@ -97,6 +109,8 @@ type PairText = {
   poster: string;
   wiredFor: [string, string, string];
   thrives: string;
+  // "How they work" on the candidate page, told like a short story.
+  story: string;
 };
 
 // One entry for each possible top-two combination.
@@ -107,6 +121,7 @@ const PAIRS: Record<string, PairText> = {
     line: "Full of big questions and fresh ideas; at their best at the start of something new.",
     wiredFor: ["asking “what if?”", "dreaming up new approaches", "starting from a blank page"],
     thrives: "early-stage projects, strategy and product work, anywhere a fresh approach is needed",
+    story: "They're always asking what could be, and then dreaming up a fresh way to get there. Give them an early-stage project, a strategy question or a product that needs a new approach, and they light up.",
   },
   WD: {
     name: "Strategic thinker",
@@ -114,6 +129,7 @@ const PAIRS: Record<string, PairText> = {
     line: "Reflective and wise; gives careful, well-reasoned advice and notices what others miss.",
     wiredFor: ["thinking things through", "giving wise counsel", "spotting what others miss"],
     thrives: "advisory, planning and quality roles where careful judgment matters more than speed",
+    story: "They think before they move, and they think it all the way through. In advisory, planning or quality roles, where a careful call matters more than a fast one, their judgment is the thing people lean on.",
   },
   WG: {
     name: "Inspiring leader",
@@ -121,6 +137,7 @@ const PAIRS: Record<string, PairText> = {
     line: "Curious and energetic; gets people excited about where things could go.",
     wiredFor: ["big-picture enthusiasm", "getting people excited about ideas", "opening new doors"],
     thrives: "roles that mix vision and people, like business development, partnerships and team culture",
+    story: "They see where things could go, and they get people excited to go there with them. Business development, partnerships and building a team's culture are where that pairing shines.",
   },
   WE: {
     name: "Caring team player",
@@ -128,6 +145,7 @@ const PAIRS: Record<string, PairText> = {
     line: "Quietly tuned in to what people need; steady, loyal and thoughtful.",
     wiredFor: ["thoughtful support", "anticipating what people need", "being the steady presence"],
     thrives: "supportive roles on close-knit teams where care and loyalty are valued",
+    story: "They keep the bigger picture in mind while looking out for the people around them. On a close-knit team, in a supportive role where loyalty matters, they become the one everyone counts on.",
   },
   WT: {
     name: "Thorough executor",
@@ -135,6 +153,7 @@ const PAIRS: Record<string, PairText> = {
     line: "Thorough and dependable, with real depth behind the work.",
     wiredFor: ["careful, thorough work", "steady reliability", "getting it right the first time"],
     thrives: "detail-heavy work with room to think, like compliance, research and analysis",
+    story: "They like to understand the why, and then do the work carefully, right down to the details. Give them room to think, in compliance, research or analysis, and the work comes back right.",
   },
   ID: {
     name: "Problem solver",
@@ -142,6 +161,7 @@ const PAIRS: Record<string, PairText> = {
     line: "Comes up with ideas and has the instinct to pick the ones that will actually work.",
     wiredFor: ["solving real problems", "practical creativity", "knowing which idea will work"],
     thrives: "problem-solving roles like operations improvement, estimating, product and troubleshooting",
+    story: "Hand them a problem and they come back with a few ideas, and a good sense of which one will actually work. Operations, estimating, product and troubleshooting roles are where they do their best thinking.",
   },
   IG: {
     name: "Creative spark",
@@ -149,6 +169,7 @@ const PAIRS: Record<string, PairText> = {
     line: "Dreams up new ideas and gets everyone else excited about them.",
     wiredFor: ["selling new ideas", "infectious enthusiasm", "turning a concept into buy-in"],
     thrives: "sales, marketing and launch roles where something new needs a champion",
+    story: "They come up with something new, and then they get people excited about it. In sales, marketing or a launch, where something needs a champion, they're the spark.",
   },
   IE: {
     name: "Solutions builder",
@@ -156,6 +177,7 @@ const PAIRS: Record<string, PairText> = {
     line: "Designs solutions around what people actually need, and adapts as those needs change.",
     wiredFor: ["designing around people's needs", "flexible problem-solving", "adapting on the fly"],
     thrives: "client-facing roles that change with each customer, and improving how service is delivered",
+    story: "Put them in front of customers and they come alive. Every client is a little different, and they enjoy figuring out what each one needs, then finding a better way to deliver it.",
   },
   IT: {
     name: "Systems builder",
@@ -163,6 +185,7 @@ const PAIRS: Record<string, PairText> = {
     line: "Invents a better way of doing things, then builds it properly so it lasts.",
     wiredFor: ["building systems that last", "precise planning", "turning ideas into working processes"],
     thrives: "building and improving processes, like operations, systems, setting up the books or engineering",
+    story: "They see how a process could run better, and then they actually build it. Setting up operations, systems or the books, or fixing ones that creak, is where they're happiest.",
   },
   DE: {
     name: "Trusted right hand",
@@ -170,6 +193,7 @@ const PAIRS: Record<string, PairText> = {
     line: "Reads people and situations well and gives exactly the help that's needed.",
     wiredFor: ["reading people", "the right help at the right time", "being a trusted sounding board"],
     thrives: "right-hand roles like executive assistant, office manager, HR and client relationships",
+    story: "They read situations well and genuinely care about the people they work with. As an executive assistant or office manager, in HR or with clients, they become the right hand everyone trusts.",
   },
   DG: {
     name: "Decisive leader",
@@ -177,6 +201,7 @@ const PAIRS: Record<string, PairText> = {
     line: "Sizes up a situation quickly, makes the call, and gets people moving on it.",
     wiredFor: ["quick, confident decisions", "rallying people around a plan", "taking charge in the moment"],
     thrives: "leadership and field roles where fast calls and momentum matter, like sales management or site supervision",
+    story: "They make the call and get everyone moving on it. In leadership and field roles where things move fast, like sales management or site supervision, that's exactly what's needed.",
   },
   DT: {
     name: "Gets it done right",
@@ -184,6 +209,7 @@ const PAIRS: Record<string, PairText> = {
     line: "Makes good calls and sees them through to completion, with practical urgency.",
     wiredFor: ["good calls made quickly", "focused execution", "practical urgency"],
     thrives: "roles that own clear outcomes, like project coordination, accounting and operations",
+    story: "They know what good looks like, and they keep going until the work gets there. Give them clear outcomes to own, in project coordination, accounting or operations, and they carry them to the finish.",
   },
   GE: {
     name: "Team motivator",
@@ -191,6 +217,7 @@ const PAIRS: Record<string, PairText> = {
     line: "Encourages and lifts people; brings momentum and a positive mood to any team.",
     wiredFor: ["lifting team spirit", "encouraging others", "building relationships"],
     thrives: "people-centered roles like account management, customer success and leading a team",
+    story: "People like working with them: they lift the room and look out for everyone in it. Account management, customer success and leading a team all play to that.",
   },
   GT: {
     name: "Driver / go-getter",
@@ -198,6 +225,7 @@ const PAIRS: Record<string, PairText> = {
     line: "Pushes the team, pitches in personally, and makes sure deadlines are met.",
     wiredFor: ["driving deadlines", "holding people accountable", "rolling up their sleeves"],
     thrives: "roles that need someone to push, like sales, project management and production supervision",
+    story: "They push, and things move. Sales, project management and production supervision, anywhere that needs someone to drive the work over the line, is their kind of work.",
   },
   ET: {
     name: "Reliable go-to person",
@@ -205,6 +233,7 @@ const PAIRS: Record<string, PairText> = {
     line: "Responsive and committed; steps up when something is needed and follows through every time.",
     wiredFor: ["dependable follow-through", "stepping up when needed", "keeping every commitment"],
     thrives: "roles where reliability is everything, like administration, operations support and customer service",
+    story: "When something needs doing, they're the one people turn to, and it gets done. In administration, operations support or customer service, where reliability is everything, they're the steady hand.",
   },
 };
 
@@ -293,6 +322,7 @@ export function describe(raw: string | null | undefined) {
     title: close ? `${p.type.name}, ${close.flavor}` : p.type.name,
     line: p.type.line,
     wiredFor: [...p.type.wiredFor],
+    story: close ? `${p.type.story} ${close.storyEnd}` : p.type.story,
     thrives: close ? `Thrives in ${p.type.thrives}, especially ${close.lean}.` : `Thrives in ${p.type.thrives}.`,
     // Only the 3rd: it's close to the top. The 4th leans toward the bottom, so it's never sold as a strength.
     alsoBrings: p.close ? `${cap(TRAITS[p.close].adds)}.` : null,

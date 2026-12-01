@@ -60,8 +60,7 @@ export function HowTheyWork({ c }: { c: PublicCandidate }) {
       <h2 id="how-they-work">How they work</h2>
       <p className="htw-line">{d.line}</p>
       <ul>
-        <li>{d.thrives}</li>
-        {d.alsoBrings && <li>{d.alsoBrings}</li>}
+        <li>{d.story}</li>
       </ul>
     </section>
   );
