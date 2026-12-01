@@ -84,9 +84,9 @@ export function NextSteps({ c, path, again, step, guests = [], busy = [] }: { c:
           {m.place ? `: ${m.place}` : ""}. We&rsquo;ll email you the moment {first} picks, and remind them if they haven&rsquo;t in two days.
         </p>
         <form action={withdrawOffer.bind(null, c.id, m.id)}>
-          <button className="linkish small" type="submit" style={{ marginTop: 6 }}>
+          <PendingButton className="linkish small" style={{ marginTop: 6 }} pendingText="One moment…">
             Withdraw these times and offer new ones
-          </button>
+          </PendingButton>
         </form>
       </div>
     );
@@ -234,9 +234,9 @@ function Stepper({ candidateId, big, canSkip }: { candidateId: string; big: numb
             const kind = i === 1 ? "call" : canSkip === "call" ? "both" : "meeting";
             el = (
               <form action={skipStep.bind(null, candidateId, kind)}>
-                <button type="submit" className={`${styles.step} ${styles.stepGo}`} title={`Skip ahead to ${l.toLowerCase()}`}>
+                <PendingButton className={`${styles.step} ${styles.stepGo}`} title={`Skip ahead to ${l.toLowerCase()}`} pendingText="One moment…">
                   {inner}
-                </button>
+                </PendingButton>
               </form>
             );
           }
@@ -271,9 +271,9 @@ function Decide({ c, first, withRefs }: { c: Candidate; first: string; withRefs:
           </summary>
           <form action={askReferences.bind(null, c.id)}>
             <input className="input" name="note" maxLength={500} placeholder="Anything specific? (optional)" />
-            <button className="btn btn-small" type="submit" style={{ marginTop: 8 }}>
+            <PendingButton className="btn btn-small" style={{ marginTop: 8 }} pendingText="Sending…">
               Ask {first}
-            </button>
+            </PendingButton>
           </form>
         </details>
       )}

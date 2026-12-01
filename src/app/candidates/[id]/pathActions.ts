@@ -121,6 +121,9 @@ export async function ownerKeepGoing(candidateId: string, meetingId: string) {
 export async function askReferences(candidateId: string, form: FormData) {
   const { owner, unlock } = await myUnlock(candidateId);
   const note = String(form.get("note") ?? "").trim().slice(0, 500) || null;
+  // A second tap (or a refresh) within a few minutes doesn't ask the candidate twice.
+  const { data: recent } = await db().from("reference_requests").select("id").eq("unlock_id", unlock.id).is("given_at", null).gt("created_at", new Date(Date.now() - 10 * 60e3).toISOString()).limit(1);
+  if (recent?.length) redirect(`/candidates/${candidateId}?step=refs#next`);
   await db().from("reference_requests").insert({ unlock_id: unlock.id, note });
   await logActivity(`owner:${owner.email}`, "references_requested", { candidate: refCode(candidateId) });
   try {

@@ -67,17 +67,17 @@ function IntroCard({ intro, tz, now }: { intro: Intro; tz: string; now: number }
                   {formatInZone(s, tz)}
                 </label>
               ))}
-            <button className="btn btn-gold" type="submit">
+            <PendingButton className="btn btn-gold" pendingText="One moment…">
               Book this time
-            </button>
+            </PendingButton>
           </form>
           <details className={styles.more}>
             <summary>None of these work</summary>
             <form action={noTimesWork.bind(null, m.id)}>
               <input className="input" name="note" maxLength={500} placeholder="When works better? e.g. weekday mornings" />
-              <button className="btn btn-small btn-ghost" type="submit" style={{ marginTop: 8 }}>
+              <PendingButton className="btn btn-small btn-ghost" style={{ marginTop: 8 }} pendingText="One moment…">
                 Ask for other times
-              </button>
+              </PendingButton>
             </form>
           </details>
         </>
@@ -147,9 +147,9 @@ function IntroCard({ intro, tz, now }: { intro: Intro; tz: string; now: number }
                 <input className="input" name="ref_email" type="email" placeholder="Email" />
               </fieldset>
             ))}
-            <button className="btn btn-gold" type="submit">
+            <PendingButton className="btn btn-gold" pendingText="Sending…">
               Send to {co}
-            </button>
+            </PendingButton>
           </form>
         </>
       );
@@ -191,9 +191,9 @@ function IntroCard({ intro, tz, now }: { intro: Intro; tz: string; now: number }
           {intro.checkIn.can && (
             <form action={checkInWithEmployer.bind(null, intro.id)}>
               {!intro.checkIn.lastAt && <p>Haven&rsquo;t heard back? We&rsquo;ll send {co} a friendly note that you&rsquo;re still interested.</p>}
-              <button className="btn btn-small btn-ghost" type="submit">
+              <PendingButton className="btn btn-small btn-ghost" pendingText="One moment…">
                 Check in with {co}
-              </button>
+              </PendingButton>
             </form>
           )}
         </div>
@@ -206,9 +206,9 @@ function IntroCard({ intro, tz, now }: { intro: Intro; tz: string; now: number }
               We&rsquo;ll let {co} know kindly. You don&rsquo;t have to give a reason, but it helps us find you better matches.
             </p>
             <input className="input" name="note" maxLength={500} placeholder="Why? (optional, only we see this)" />
-            <button className="btn btn-small btn-ghost" type="submit" style={{ marginTop: 8 }}>
+            <PendingButton className="btn btn-small btn-ghost" style={{ marginTop: 8 }} pendingText="One moment…">
               Let them know
-            </button>
+            </PendingButton>
           </form>
         </details>
       )}
