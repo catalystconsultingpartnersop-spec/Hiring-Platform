@@ -129,9 +129,9 @@ export function NextSteps({ c, path, again, step, guests = [], busy = [] }: { c:
         <Advice stage={stage} />
         <div className={styles.choices}>
           <form action={ownerKeepGoing.bind(null, c.id, m.id)}>
-            <button className="btn btn-gold" type="submit">
+            <PendingButton className="btn btn-gold" pendingText="Saving…">
               Good, let&rsquo;s keep going
-            </button>
+            </PendingButton>
           </form>
           <PassForm candidateId={c.id} first={first} />
         </div>

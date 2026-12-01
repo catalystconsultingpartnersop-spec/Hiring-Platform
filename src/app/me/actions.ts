@@ -199,6 +199,8 @@ export async function noTimesWork(meetingId: string, form: FormData) {
 
 export async function candidateKeepGoing(meetingId: string) {
   const { c, m } = await myMeeting(meetingId);
+  // Already said yes (a second tap, a refresh): the owner was told once; don't tell them again.
+  if (m.candidate_verdict === "yes") redirect("/me?done=yes#intros");
   const { data } = await db()
     .from("meetings")
     .update({ candidate_verdict: "yes", updated_at: new Date().toISOString() })

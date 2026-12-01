@@ -97,6 +97,9 @@ export async function withdrawOffer(candidateId: string, meetingId: string) {
 
 export async function ownerKeepGoing(candidateId: string, meetingId: string) {
   const { owner, unlock } = await myUnlock(candidateId);
+  // Already said yes (a second tap, a refresh): the candidate was told once; don't tell them again.
+  const { data: was } = await db().from("meetings").select("owner_verdict").eq("id", meetingId).eq("unlock_id", unlock.id).maybeSingle();
+  if (was?.owner_verdict === "yes") redirect(`/candidates/${candidateId}?step=yes#next`);
   const { data } = await db()
     .from("meetings")
     .update({ owner_verdict: "yes", updated_at: new Date().toISOString() })

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PendingButton } from "@/components/PendingButton";
 import { MODE_LABEL, PathState } from "@/lib/path";
 import { formatInZone } from "@/lib/time";
 import type { CheckIn } from "@/lib/checkIn";
@@ -115,9 +116,9 @@ function IntroCard({ intro, tz, now }: { intro: Intro; tz: string; now: number }
             <p>How was your {what} with {co}? Would you like to keep going? Only your rep and we see your answer.</p>
             <div className={styles.row}>
               <form action={candidateKeepGoing.bind(null, m.id)}>
-                <button className="btn btn-gold" type="submit">
+                <PendingButton className="btn btn-gold" pendingText="Saving…">
                   Yes, I&rsquo;d like to keep going
-                </button>
+                </PendingButton>
               </form>
             </div>
           </>
