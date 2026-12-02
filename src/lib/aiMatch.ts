@@ -17,7 +17,7 @@ import { staffPhones } from "./staffPhones";
 // the team ("not a fit" and why) and from what happened before (hires, passes).
 // The old word-matching stays as a fallback for when the AI hasn't run yet.
 
-export type AiPick = { id: string; fit: "strong" | "good"; why: string; flag?: string };
+export type AiPick = { id: string; fit: "strong" | "good"; why: string; flag?: string; sure?: boolean };
 export type AiAlmost = { id: string; why: string; missing: string };
 export type AiResult = { sig: string; at: string; list: AiPick[]; almost: AiAlmost[] };
 type Store = Record<string, AiResult>;
@@ -175,10 +175,11 @@ Rules:
 - At most 6 picks, best first, only from the L list.
 - "why": one plain sentence a busy recruiter reads in 3 seconds, about THIS job (what they've done or are like that fits). Never name anyone on our team (not "Heshy says"): say it as a fact, or "we".
 - "flag": only if there's a real catch to check (wants part-time, pay too low, too junior, far away). Otherwise "".
+- "sure": true only for a match you'd bet on: you'd put this person in front of the hiring manager tomorrow with no real doubt. Most picks are not "sure".
 - "almost": up to 3 from the U list who'd likely fit once their profile is finished; "missing" says what's needed in a few words.
 
 Reply with only JSON:
-{"picks":[{"c":"L3","fit":"strong","why":"...","flag":""}],"almost":[{"c":"U2","why":"...","missing":"..."}]}`;
+{"picks":[{"c":"L3","fit":"strong","why":"...","flag":"","sure":false}],"almost":[{"c":"U2","why":"...","missing":"..."}]}`;
 
   let raw = "";
   try {
@@ -187,7 +188,7 @@ Reply with only JSON:
     console.error("ai match", e);
     return null;
   }
-  let out: { picks?: { c: string; fit: string; why: string; flag?: string }[]; almost?: { c: string; why: string; missing: string }[] } = {};
+  let out: { picks?: { c: string; fit: string; why: string; flag?: string; sure?: boolean }[]; almost?: { c: string; why: string; missing: string }[] } = {};
   try {
     out = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1));
   } catch {
@@ -197,7 +198,7 @@ Reply with only JSON:
   const list: AiPick[] = [];
   for (const x of out.picks ?? []) {
     const c = pick(x.c, listed, "L");
-    if (c && !list.some((y) => y.id === c.id)) list.push({ id: c.id, fit: x.fit === "strong" ? "strong" : "good", why: String(x.why ?? "").slice(0, 300), flag: x.flag ? String(x.flag).slice(0, 200) : undefined });
+    if (c && !list.some((y) => y.id === c.id)) list.push({ id: c.id, fit: x.fit === "strong" ? "strong" : "good", why: String(x.why ?? "").slice(0, 300), flag: x.flag ? String(x.flag).slice(0, 200) : undefined, sure: x.sure === true && x.fit === "strong" });
   }
   const almost: AiAlmost[] = [];
   for (const x of out.almost ?? []) {

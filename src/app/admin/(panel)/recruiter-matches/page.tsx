@@ -7,6 +7,7 @@ import { hiddenMatches, pairKey } from "@/lib/matchHidden";
 import { rows } from "@/lib/recruiterList";
 import { Board, type Card } from "./Board";
 import { Send } from "./Send";
+import { Great } from "./Great";
 import { RecruiterTabs } from "../RecruiterTabs";
 import { contactFor, portalLink, signedBy, activity } from "@/lib/recruiterPortal";
 
@@ -20,7 +21,7 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
   await requireStaff();
   const sp = await searchParams;
   const r = recruiter(sp.r ?? "") ?? RECRUITERS[0];
-  const view = sp.v === "matched" ? "matched" : "open";
+  const view = sp.v === "matched" ? "matched" : sp.v === "open" ? "open" : "great";
   const [all, t, ai, ok, hidden, people, contact, signed, events, skip] = await Promise.all([
     recruiterPositions(r.key),
     triaged(r.key),
@@ -71,6 +72,28 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
       };
     })
     .sort((a, b) => Number(b.picks.some((x) => x.fit === "strong")) - Number(a.picks.some((x) => x.fit === "strong")) || b.picks.length - a.picks.length);
+  // Only the matches the AI would bet on, not yet answered, newest first.
+  const great = ps
+    .filter((p) => ai[p.id])
+    .flatMap((p) =>
+      ai[p.id].list
+        .filter((x) => (x.sure ?? (x.fit === "strong" && !x.flag)) && who.has(x.id) && !hidden[pairKey(p.id, x.id)] && !(ok[p.id] ?? []).includes(x.id))
+        .map((x) => {
+          const c = who.get(x.id)!;
+          return {
+            positionId: p.id,
+            candidateId: c.id,
+            job: p.title,
+            jobMeta: [p.location, [k(p.salary_min), p.salary_max !== p.salary_min ? k(p.salary_max) : ""].filter(Boolean).join("–")].filter(Boolean).join(" · "),
+            name: c.name,
+            no: c.no,
+            exp: c.teaser?.exp || c.more.headline || c.role,
+            why: x.why,
+            at: ai[p.id].at,
+          };
+        }),
+    )
+    .sort((a, b) => b.at.localeCompare(a.at));
   const approved = cards.reduce((n, c) => n + c.picks.filter((x) => x.approved).length, 0);
   // Everything not matched yet, the ones worth matching first, for Heshy to tick.
   const others = ps
@@ -98,7 +121,7 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
         <a href={r.board} target="_blank" rel="noreferrer">
           {r.name}&apos;s board
         </a>
-        {t ? ` · ${worth.size} worth matching (checked ${new Date(t.at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })})` : " · not checked yet"}
+        {t ? ` · ${[...worth].filter((id) => ai[id]).length} of ${worth.size} worth a look checked so far (board read ${new Date(t.at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })})` : " · not checked yet"}
       </p>
       <div
         style={{
@@ -109,8 +132,9 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
       >
         {(
           [
-            ["open", `Open jobs (${others.length})`],
+            ["great", `Great matches (${great.length})`],
             ["matched", `Matched (${cards.length})${approved ? ` · ${approved} approved` : ""}`],
+            ["open", `All open jobs (${others.length})`],
           ] as const
         ).map(([v, label]) => (
           <Link
@@ -130,7 +154,8 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
           </Link>
         ))}
       </div>
-      <Board everyone={people.rows.map((x) => ({ id: x.id, no: x.no, name: x.name, exp: x.teaser?.exp || x.more.headline || x.role }))} gone={gone} view={view} rec={r.key} name={r.name} cards={cards} others={others} approved={approved} waiting={waiting} checked={!!t} />
+      {view === "great" && <Great items={great} />}
+      {view !== "great" && <Board everyone={people.rows.map((x) => ({ id: x.id, no: x.no, name: x.name, exp: x.teaser?.exp || x.more.headline || x.role }))} gone={gone} view={view} rec={r.key} name={r.name} cards={cards} others={others} approved={approved} waiting={waiting} checked={!!t} />}
       {view === "matched" && (
         <Send
           rec={r.key}

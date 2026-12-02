@@ -171,15 +171,13 @@ export async function matchNext(r: Recruiter, max = 3) {
   if (!t?.yes.length) return 0;
   const { aiMatches, runMatch, matchPool } = await import("./aiMatch");
   const done = await aiMatches();
-  const ps = (await recruiterPositions(r.key)).filter((p) => t.yes.includes(p.id) && !done[p.id]);
+  if (max <= 0) return 0;
+  const skip = await skipped();
+  const ps = (await recruiterPositions(r.key)).filter((p) => t.yes.includes(p.id) && !done[p.id] && !skip[p.id]).slice(0, max);
   if (!ps.length) return 0;
   const pool = await matchPool();
-  let n = 0;
-  for (const p of ps.slice(0, max)) {
-    await runMatch(p, pool).catch(() => null);
-    n++;
-  }
-  return n;
+  await Promise.all(ps.map((p) => runMatch(p, pool).catch(() => null)));
+  return ps.length;
 }
 
 // The openings Heshy ticked, matched side by side (up to 10 at a time).
@@ -239,7 +237,7 @@ export async function matchBacklog(max = 2) {
   return n;
 }
 
-// Called by the 10-minute job: the boards refresh once a day (around 9am New York). Nothing is matched on its own.
+// Called by the 10-minute job: the boards refresh once a day (around 9am New York), then every opening worth a look is matched, 6 per run.
 export async function recruitersTick() {
   const last = await getSetting<string>("rec_last_sync", "");
   const hourNY = Number(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "America/New_York" }));
@@ -247,6 +245,8 @@ export async function recruitersTick() {
     await setSetting("rec_last_sync", new Date().toISOString());
     await dailyRecruiters();
   }
-  // Matching happens only when someone picks openings on the Recruiters page.
-  return 0;
+  // Every opening worth a look gets matched in the background, a few at a time; only the sure ones reach Great matches.
+  let n = 0;
+  for (const r of RECRUITERS) n += await matchNext(r, 6 - n);
+  return n;
 }
