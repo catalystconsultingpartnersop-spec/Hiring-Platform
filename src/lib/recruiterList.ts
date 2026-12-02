@@ -3,19 +3,28 @@ import { db } from "./db";
 import { getSetting, setSetting } from "./settings";
 import { askAI } from "./callDraft";
 import { memoryOf } from "./memory";
+import { profileOf, TRAITS } from "./strengths";
+
+function strengthsOf(raw: string | null) {
+  const p = profileOf(raw);
+  return p.primary.map((l) => TRAITS[l].label).join(" + ");
+}
 
 // A plain, unbranded list of our listed candidates for recruiter friends: what they do,
 // how long, pay, availability. No names, no employers, no link to the site.
 // Each candidate keeps the same number for good, so "number 18" always means the same person.
 
 export type Level = "experienced" | "beginner";
-export type Teaser = { title: string; industry: string; years: string; did: string[]; skills: string[]; line: string; sig: string };
+export type Teaser = { title: string; industry: string; years: string; hook: string; did?: string[]; skills?: string[]; line?: string; sig: string };
 export type Row = {
   id: string;
   no: number;
   name: string; // admin page only, never on the sheet
   level: string | null;
+  role: string;
+  strengths: string; // top two from the Strengths Assessment, for choosing (never on the sheet)
   teaser: Teaser | null;
+  fresh: boolean;
   pay: string;
   when: string;
   where: string;
@@ -42,9 +51,10 @@ type Cand = Record<string, unknown> & {
   updated_at: string;
 };
 
-async function listed(level: Level): Promise<Cand[]> {
-  const levels = level === "experienced" ? ["experienced", "senior"] : ["beginner"];
-  const { data } = await db().from("candidates").select("*").eq("status", "listed").in("level", levels).order("listed_at", { ascending: true });
+async function listed(ids?: string[]): Promise<Cand[]> {
+  let q = db().from("candidates").select("*").eq("status", "listed");
+  if (ids) q = q.in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
+  const { data } = await q.order("listed_at", { ascending: true });
   return (data ?? []) as Cand[];
 }
 
@@ -79,10 +89,10 @@ function source(c: Cand) {
     `What they're looking for: ${a.looking_for ?? a.lookingFor ?? ""}`,
   ].join("\n");
 }
-const sigOf = (s: string) => createHash("sha1").update(s).digest("hex").slice(0, 12);
+const sigOf = (s: string) => createHash("sha1").update("v2" + s).digest("hex").slice(0, 12);
 
-export async function rows(level: Level): Promise<{ rows: Row[]; missing: number }> {
-  const cs = await listed(level);
+export async function rows(ids?: string[]): Promise<{ rows: Row[]; missing: number }> {
+  const cs = await listed(ids);
   const nums = await numbers(cs.map((c) => c.id));
   const teasers = await getSetting<Record<string, Teaser>>(TEASE_KEY, {});
   let missing = 0;
@@ -96,7 +106,10 @@ export async function rows(level: Level): Promise<{ rows: Row[]; missing: number
       no: nums[c.id],
       name: c.full_name,
       level: c.level,
-      teaser: t ?? null,
+      role: [c.role_category, c.industry].filter(Boolean).join(" · ") as string,
+      strengths: strengthsOf(c.working_genius as string | null),
+      teaser: t?.hook ? t : null,
+      fresh: !!fresh,
       pay: payOf(c.salary_min as number | null, c.salary_max as number | null),
       when: [a.available ? `Starts ${a.available}` : "", HOURS[a.hours ?? ""] ?? ""].filter(Boolean).join(" · ") || "Available now",
       where: `Based in ${(c.location_region as string | null) || "(ask)"}${MODE[(c.work_mode as string) ?? ""] ? ` · ${MODE[c.work_mode as string]}` : ""}`,
@@ -109,15 +122,15 @@ export async function rows(level: Level): Promise<{ rows: Row[]; missing: number
 
 async function writeOne(c: Cand): Promise<Teaser | null> {
   const src = source(c);
-  const prompt = `You're writing one entry on a plain list of available candidates that goes to a recruiter. Recruiters care about: what role and industry, how many years, what the person has actually done, key skills or software, and that they're good at it. Not personality.
+  const prompt = `Write a teaser for one candidate on a list we send to recruiters. It must make a recruiter want this person in a glance. Few words, all signal.
 
-Write it from what we know below. Rules:
-- Never include the person's name, any employer or company name, school name, or anything that would identify them. Describe past employers generically ("a regional construction supplier", "a busy dental office").
-- Only state what the information supports. Don't invent numbers, years or tools. If the years aren't clear, give your best honest range from what's there, or "" if there's nothing.
-- Plain, confident, specific. No fluff words like "dynamic" or "passionate".
+Rules:
+- Never include the person's name, any employer or company name, school, or anything that identifies them. Describe past employers generically ("a building supplier").
+- Only state what the information supports. Don't invent numbers, years or tools.
+- No fluff ("dynamic", "passionate", "hard-working", "team player").
 
 Reply with only JSON:
-{"title":"the role, 2-4 words, e.g. Customer service specialist","industry":"1-3 words, e.g. Construction","years":"e.g. 6+ yrs, or ''","did":["2-3 short lines on what they've done, each under 9 words"],"skills":["up to 3 short skills or software, 1-3 words each"],"line":"one sentence, under 18 words, why a recruiter would want them"}
+{"title":"the role, 2-4 words, e.g. Customer service rep","industry":"1-2 words, e.g. Construction","years":"e.g. 6 yrs, or '' if unclear","hook":"ONE line, max 10 words: their strongest concrete proof, e.g. 'Ran the phones for a 60-call-a-day supply house' or 'Grew a new store to $1.5M a year'"}
 
 What we know:
 ${src}`;
@@ -126,12 +139,10 @@ ${src}`;
     const j = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
     const s = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
     return {
-      title: s(j.title, 60) || String(c.role_category ?? ""),
+      title: s(j.title, 40) || String(c.role_category ?? ""),
       industry: s(j.industry, 40) || String(c.industry ?? ""),
       years: s(j.years, 20),
-      did: (Array.isArray(j.did) ? j.did : []).map((x: unknown) => s(x, 110)).filter(Boolean).slice(0, 3),
-      skills: (Array.isArray(j.skills) ? j.skills : []).map((x: unknown) => s(x, 30)).filter(Boolean).slice(0, 4),
-      line: s(j.line, 160),
+      hook: s(j.hook, 90),
       sig: sigOf(src),
     };
   } catch {
@@ -140,8 +151,8 @@ ${src}`;
 }
 
 // Write (or redo) the write-ups that are missing or out of date, a few at a time.
-export async function writeMissing(level: Level, max = 20) {
-  const cs = await listed(level);
+export async function writeMissing(ids: string[], max = 20) {
+  const cs = await listed(ids);
   const teasers = await getSetting<Record<string, Teaser>>(TEASE_KEY, {});
   const todo = cs.filter((c) => teasers[c.id]?.sig !== sigOf(source(c))).slice(0, max);
   for (let i = 0; i < todo.length; i += 5) {
