@@ -35,7 +35,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ file: string }>
   const d = jobPosterDefaults(p, await openingProfile(p.id));
   const q = new URL(req.url).searchParams;
   const clip = (s: string | null, n: number) => (s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
-  const title = clip(q.get("t"), 60) || d.title;
+  const title = clip(q.get("t"), 100) || d.title;
   const meta = q.has("m") ? clip(q.get("m"), 80) : d.meta;
   const lines = (q.getAll("l").length ? q.getAll("l") : d.lines).map((l) => clip(l, 60)).filter(Boolean).slice(0, 3);
   const th = posterTheme(q.get("th"));
@@ -43,7 +43,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ file: string }>
   const topH = tall ? 230 : 160;
   const H = tall ? 1920 : 1350;
   const band = tall ? 300 : 200;
-  const size = title.length > 34 ? 84 : title.length > 22 ? 100 : 118;
+  const size = title.length > 75 ? 64 : title.length > 50 ? 72 : title.length > 34 ? 84 : title.length > 22 ? 100 : 118;
 
   const body = (
     <div style={{ width: 1080, height: H, display: "flex", flexDirection: "column", backgroundColor: th.bg, backgroundImage: th.grad, color: th.ink, fontFamily: "I", fontWeight: 500, position: "relative" }}>

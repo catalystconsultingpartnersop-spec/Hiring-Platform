@@ -33,7 +33,7 @@ export function ShareJob({ id, title, meta, lines, link, kind = "job" }: { id: s
       <div style={{ display: "grid", gap: 10, alignContent: "start", minWidth: 0 }}>
         <label className="field" style={{ margin: 0 }}>
           <span>Title</span>
-          <input className="input" value={t} onChange={(e) => setT(e.target.value)} maxLength={60} />
+          <input className="input" value={t} onChange={(e) => setT(e.target.value)} maxLength={100} />
         </label>
         <label className="field" style={{ margin: 0 }}>
           <span>{cand ? "Where, level, hours" : "Where, hours, pay"}</span>
