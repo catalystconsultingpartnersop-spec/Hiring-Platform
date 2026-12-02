@@ -197,5 +197,18 @@ export async function editTeaser(id: string, how: "exact" | "rewrite", words: st
   const all = await getSetting<Record<string, Teaser>>(TEASE_KEY, {});
   all[id] = t;
   await setSetting(TEASE_KEY, all);
+  // Heshy's words become their headline on the site too, where business owners browse.
+  // The old one is kept, and a hand-written headline is never rewritten by the system.
+  const app = (c.application ?? {}) as Record<string, string>;
+  if (t.hook && t.hook !== c.headline) {
+    await db()
+      .from("candidates")
+      .update({ headline: t.hook.slice(0, 140), application: { ...app, headline_before: String(c.headline ?? "") } })
+      .eq("id", id);
+    const { clearCatalog } = await import("./catalog");
+    clearCatalog();
+    const { logActivity } = await import("./db");
+    await logActivity("heshy", "headline_from_teaser", { candidate_id: id, before: c.headline, after: t.hook });
+  }
   return t;
 }

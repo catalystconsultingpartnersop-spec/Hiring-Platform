@@ -33,6 +33,7 @@ export function TeaserEdit({ id, title, hook }: { id: string; title: string; hoo
     <span style={{ display: "grid", gap: 6, width: "100%", marginTop: 4 }}>
       <input className="input" value={t} onChange={(e) => setT(e.target.value)} maxLength={40} placeholder="Role" />
       <textarea className="input" rows={2} value={w} onChange={(e) => setW(e.target.value)} maxLength={600} placeholder="What it should say, in your words" />
+      <span className="small muted">This also becomes their headline on the site, where business owners browse.</span>
       <span style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <button type="button" className="btn btn-gold btn-small" disabled={pending || !w.trim()} onClick={() => go("exact")}>
           {pending ? "Saving…" : "Use my words"}
