@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { requireAdmin } from "@/lib/session";
 import { RECRUITERS, recruiter, recruiterPositions, triaged, approvals } from "@/lib/recruiterOpenings";
 import { aiMatches } from "@/lib/aiMatch";
@@ -6,9 +5,10 @@ import { hiddenMatches, pairKey } from "@/lib/matchHidden";
 import { rows } from "@/lib/recruiterList";
 import { Board, type Card } from "./Board";
 import { Send } from "./Send";
+import { RecruiterTabs } from "../RecruiterTabs";
 import { contactFor, portalLink, signedBy, activity } from "@/lib/recruiterPortal";
 
-export const metadata = { title: "Recruiter matches" };
+export const metadata = { title: "Recruiters" };
 export const maxDuration = 300;
 export const dynamic = "force-dynamic";
 
@@ -37,14 +37,7 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
   const waiting = cards.filter((c) => !c.matched).length;
   return (
     <div style={{ display: "grid", gap: 14, paddingBlock: "8px 40px", maxWidth: 900 }}>
-      <h1 style={{ margin: 0 }}>Recruiter matches</h1>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {RECRUITERS.map((x) => (
-          <Link key={x.key} className={x.key === r.key ? "btn btn-gold btn-small" : "btn btn-ghost btn-small"} href={`/admin/recruiter-matches?r=${x.key}`}>
-            {x.name}
-          </Link>
-        ))}
-      </div>
+      <RecruiterTabs on={r.key} />
       <p className="muted small" style={{ margin: 0 }}>
         {ps.length} open jobs on <a href={r.board} target="_blank" rel="noreferrer">{r.name}&apos;s board</a>
         {t ? ` · ${worth.size} worth matching (checked ${new Date(t.at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })})` : " · not checked yet"}
