@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin, staffActor } from "@/lib/session";
+import { requireStaff, staffActor } from "@/lib/session";
 import { recruiter, syncRecruiter, triage, matchNext, matchThese, setApproved } from "@/lib/recruiterOpenings";
 import { setMatchHidden } from "@/lib/matchHidden";
 import { getPosition } from "@/lib/positions";
@@ -9,7 +9,7 @@ import { getPosition } from "@/lib/positions";
 const ok = (id: string) => /^[0-9a-f-]{36}$/i.test(id);
 
 export async function checkBoard(key: string) {
-  await requireAdmin();
+  await requireStaff();
   const r = recruiter(key);
   if (!r) return { error: "Unknown recruiter." };
   try {
@@ -23,7 +23,7 @@ export async function checkBoard(key: string) {
 }
 
 export async function matchMore(key: string) {
-  await requireAdmin();
+  await requireStaff();
   const r = recruiter(key);
   if (!r) return 0;
   const n = await matchNext(r, 4);
@@ -32,7 +32,7 @@ export async function matchMore(key: string) {
 }
 
 export async function matchPicked(key: string, ids: string[]) {
-  await requireAdmin();
+  await requireStaff();
   const r = recruiter(key);
   if (!r) return 0;
   const n = await matchThese(r, ids.filter(ok));
@@ -41,14 +41,14 @@ export async function matchPicked(key: string, ids: string[]) {
 }
 
 export async function approve(positionId: string, candidateId: string, on: boolean) {
-  await requireAdmin();
+  await requireStaff();
   if (!ok(positionId) || !ok(candidateId)) return;
   await setApproved(positionId, candidateId, on);
   revalidatePath("/admin/recruiter-matches");
 }
 
 export async function notThis(positionId: string, candidateId: string, reason: string) {
-  const me = await requireAdmin();
+  const me = await requireStaff();
   if (!ok(positionId) || !ok(candidateId)) return;
   await setApproved(positionId, candidateId, false);
   await setMatchHidden(positionId, candidateId, true, staffActor(me), reason.trim().slice(0, 300) || "Not a fit");
@@ -56,7 +56,7 @@ export async function notThis(positionId: string, candidateId: string, reason: s
 }
 
 export async function matchAgain(positionId: string) {
-  await requireAdmin();
+  await requireStaff();
   if (!ok(positionId)) return;
   const p = await getPosition(positionId);
   if (!p) return;
@@ -66,7 +66,7 @@ export async function matchAgain(positionId: string) {
 }
 
 export async function saveRecContact(key: string, v: { person: string; email: string; phone: string }) {
-  await requireAdmin();
+  await requireStaff();
   if (!recruiter(key)) return;
   const { saveContact } = await import("@/lib/recruiterPortal");
   await saveContact(key, v);
@@ -75,7 +75,7 @@ export async function saveRecContact(key: string, v: { person: string; email: st
 
 // Send what's approved: by email from the site, or ready in WhatsApp with their number and the message filled in.
 export async function sendList(key: string, via: "email" | "whatsapp") {
-  await requireAdmin();
+  await requireStaff();
   const r = recruiter(key);
   if (!r) return { error: "Unknown recruiter." };
   const P = await import("@/lib/recruiterPortal");

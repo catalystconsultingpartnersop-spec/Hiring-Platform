@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/lib/session";
+import { requireStaff } from "@/lib/session";
 import { rows } from "@/lib/recruiterList";
 import { Picker } from "./Picker";
 import { RecruiterTabs } from "../RecruiterTabs";
@@ -8,7 +8,7 @@ export const maxDuration = 300;
 export const dynamic = "force-dynamic";
 
 export default async function RecruiterList() {
-  await requireAdmin();
+  await requireStaff();
   const { rows: list } = await rows();
   return (
     <div style={{ display: "grid", gap: 14, paddingBlock: "8px 40px", maxWidth: 860 }}>

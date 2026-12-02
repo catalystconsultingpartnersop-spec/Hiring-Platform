@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/lib/session";
+import { requireStaff } from "@/lib/session";
 import { RECRUITERS, recruiter, recruiterPositions, triaged, approvals } from "@/lib/recruiterOpenings";
 import { aiMatches } from "@/lib/aiMatch";
 import { hiddenMatches, pairKey } from "@/lib/matchHidden";
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 const k = (n: number | null) => (n ? `$${Math.round(n / 1000)}K` : "");
 
 export default async function RecruiterMatches({ searchParams }: { searchParams: Promise<{ r?: string }> }) {
-  await requireAdmin();
+  await requireStaff();
   const r = recruiter((await searchParams).r ?? "") ?? RECRUITERS[0];
   const [ps, t, ai, ok, hidden, people, contact, signed, events] = await Promise.all([recruiterPositions(r.key), triaged(r.key), aiMatches(), approvals(), hiddenMatches(), rows(), contactFor(r.key), signedBy(r.key), activity(r.key)]);
   const who = new Map(people.rows.map((x) => [x.id, x]));

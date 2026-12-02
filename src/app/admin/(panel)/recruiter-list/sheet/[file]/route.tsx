@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { isAdmin } from "@/lib/session";
+import { currentStaff } from "@/lib/session";
 import { rows } from "@/lib/recruiterList";
 import { PER_SHEET } from "../../text";
 
@@ -20,7 +20,7 @@ function loadFonts(origin: string) {
 
 // One sheet of the recruiter list: the people picked, two to a row, a number and a short teaser each. No names, no brand.
 export async function GET(req: Request, ctx: { params: Promise<{ file: string }> }) {
-  if (!(await isAdmin())) return new Response("Not found", { status: 404 });
+  if (!(await currentStaff())) return new Response("Not found", { status: 404 });
   const { file } = await ctx.params;
   const m = /^(\d+)\.png$/.exec(file);
   if (!m) return new Response("Not found", { status: 404 });
