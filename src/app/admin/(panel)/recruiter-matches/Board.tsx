@@ -7,6 +7,18 @@ export type Pick = { id: string; no: number; name: string; exp: string; code: st
 export type Card = { id: string; title: string; meta: string; matched: boolean; picks: Pick[] };
 
 export function Board({ rec, name, cards, approved, waiting, checked }: { rec: string; name: string; cards: Card[]; approved: number; waiting: number; checked: boolean }) {
+  // Same paging as the sheet: about six people a sheet, an opening never split.
+  let sheets = 0,
+    n = 0;
+  for (const c of cards) {
+    const a = c.picks.filter((x) => x.approved).length;
+    if (!a) continue;
+    if (!sheets || n + a > 6) {
+      sheets++;
+      n = 0;
+    }
+    n += a;
+  }
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState("");
   const [no, setNo] = useState<{ p: string; c: string } | null>(null);
@@ -83,9 +95,9 @@ export function Board({ rec, name, cards, approved, waiting, checked }: { rec: s
         </span>
         {approved > 0 && (
           <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {Array.from({ length: Math.ceil(approved / 5) }, (_, i) => (
+            {Array.from({ length: sheets }, (_, i) => (
               <a key={i} className="btn btn-gold btn-small" href={`/admin/recruiter-matches/sheet/${rec}-${i + 1}.png`} target="_blank">
-                {approved > 5 ? `Sheet ${i + 1} of ${Math.ceil(approved / 5)}` : `Make ${name}\u2019s sheet`}
+                {sheets > 1 ? `Sheet ${i + 1} of ${sheets}` : `Make ${name}\u2019s sheet`}
               </a>
             ))}
           </span>
