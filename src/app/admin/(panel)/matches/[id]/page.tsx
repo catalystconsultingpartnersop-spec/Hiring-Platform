@@ -2,7 +2,7 @@ import { after } from "next/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/session";
-import { getPosition, POSITION_FIELDS, type PositionDraft } from "@/lib/positions";
+import { getPosition, isRecruiterOpening, POSITION_FIELDS, type PositionDraft } from "@/lib/positions";
 import { LEVEL_LABEL, WORK_MODE_LABEL, salaryRange } from "@/lib/format";
 import { aiMatches, bestFor, matchPool, matchStages, type Stage } from "@/lib/aiMatch";
 import { companyCard, manualMatches, openingProfile, profileSig, writeOpeningProfile } from "@/lib/openings";
@@ -35,7 +35,7 @@ export default async function OpeningPage({ params, searchParams }: PageProps<"/
   const sp = await searchParams;
   const me = await requireStaff();
   const p = await getPosition(id);
-  if (!p) notFound();
+  if (!p || (isRecruiterOpening(p) && me.role !== "admin")) notFound();
   const [{ poolFor, removedFor, candidates }, prof, store, card, stages] = await Promise.all([loadMatches(me), openingProfile(p.id), aiMatches(), companyCard(p.company), matchStages(p)]);
   const ai = store[p.id];
   // Missing or out of date: write it up (and match) right after this page answers.

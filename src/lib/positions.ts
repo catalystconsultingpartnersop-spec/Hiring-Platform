@@ -6,9 +6,10 @@ import { ROLE_LIST } from "./writingHelp";
 
 export async function openPositions(): Promise<Position[]> {
   // Recruiters' job boards live on their own page (Recruiter matches), not in the team's Matches.
-  const { data, error } = await db().from("positions").select("*").eq("status", "open").or("source.is.null,source.not.like.rec:*").order("created_at", { ascending: false });
+  // Filtered here, not in the query: the query filter let them through on the live site.
+  const { data, error } = await db().from("positions").select("*").eq("status", "open").order("created_at", { ascending: false });
   if (error) return [];
-  return (data ?? []) as Position[];
+  return ((data ?? []) as Position[]).filter((p) => !isRecruiterOpening(p));
 }
 
 export async function getPosition(id: string): Promise<Position | null> {
@@ -84,3 +85,5 @@ Reply with only JSON, using "" for anything the post doesn't say. Never guess.
   }
   return { error: `The AI didn't answer (${last}). Fill it in by hand, or try again.` };
 }
+
+export const isRecruiterOpening = (p: { source?: string | null }) => String(p.source ?? "").startsWith("rec:");
