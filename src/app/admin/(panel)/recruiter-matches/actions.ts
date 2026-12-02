@@ -55,3 +55,32 @@ export async function matchAgain(positionId: string) {
   await runMatch(p);
   revalidatePath("/admin/recruiter-matches");
 }
+
+export async function saveRecContact(key: string, v: { person: string; email: string; phone: string }) {
+  await requireAdmin();
+  if (!recruiter(key)) return;
+  const { saveContact } = await import("@/lib/recruiterPortal");
+  await saveContact(key, v);
+  revalidatePath("/admin/recruiter-matches");
+}
+
+// Send what's approved: by email from the site, or ready in WhatsApp with their number and the message filled in.
+export async function sendList(key: string, via: "email" | "whatsapp") {
+  await requireAdmin();
+  const r = recruiter(key);
+  if (!r) return { error: "Unknown recruiter." };
+  const P = await import("@/lib/recruiterPortal");
+  const c = await P.contactFor(key);
+  if (via === "email" && !c.email) return { error: "Add their email first." };
+  const digits = c.phone.replace(/\D/g, "");
+  if (via === "whatsapp" && digits.length < 10) return { error: "Add their phone number first." };
+  const n = await P.markSent(key, via);
+  if (!n) return { error: "Approve someone first." };
+  revalidatePath("/admin/recruiter-matches");
+  if (via === "email") {
+    const res = await P.emailList(r, c, n);
+    return res?.ok === false ? { error: `The email didn't go out: ${res.error}` } : { done: `Emailed to ${c.email}.` };
+  }
+  const to = digits.length === 10 ? `1${digits}` : digits;
+  return { url: `https://wa.me/${to}?text=${encodeURIComponent(P.sendText(r, c, n))}` };
+}
