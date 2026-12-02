@@ -1,5 +1,6 @@
 "use client";
 
+import { refCode } from "@/lib/format";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Row } from "@/lib/recruiterList";
@@ -79,7 +80,7 @@ export function Picker({ rows }: { rows: Row[] }) {
                 <a href={`/admin/candidates/${r.id}`} target="_blank" rel="noreferrer" style={{ fontWeight: 700, color: "inherit" }}>
                   {r.name} ↗
                 </a>{" "}
-                <span className="muted small">#{r.no}</span>
+                <span className="muted small">{refCode(r.id)}</span>
               </span>
               <span className="small">{r.teaser?.exp || r.more.headline || [r.role, LEVEL[r.level ?? ""] ?? ""].filter(Boolean).join(" · ")}</span>
               {r.code && <span className="small muted" style={{ fontFamily: "ui-monospace, monospace", letterSpacing: 2 }}>{r.code}</span>}

@@ -40,8 +40,6 @@ export async function GET(req: NextRequest) {
   } catch (e) {
     console.error("openings and matches", e);
   }
-  // Recruiters' job boards: refresh once a day, then match a little at a time.
-  await (await import("@/lib/recruiterOpenings")).recruitersTick().catch((e) => console.error("recruiter openings", e));
   const { textRoleWatchers } = await import("@/lib/roleWatch");
   await textRoleWatchers().catch((e) => console.error("role watch texts", e));
   const { meetingHourTexts } = await import("@/lib/repMorning");

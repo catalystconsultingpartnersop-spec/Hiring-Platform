@@ -1,3 +1,4 @@
+import { refCode } from "@/lib/format";
 import { ImageResponse } from "next/og";
 import { currentStaff } from "@/lib/session";
 import { rows } from "@/lib/recruiterList";
@@ -60,7 +61,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ file: string }>
                 return (
                   <div key={r.id} style={{ display: "flex", flexDirection: "column", width: CARD_W, height: rowH[k], background: "#fff", borderRadius: 22, padding: 24, border: "2px solid #e5e7eb" }}>
                     <div style={{ display: "flex", alignItems: "flex-start", gap: 14 }}>
-                      <div style={{ display: "flex", width: 56, height: 56, borderRadius: 28, background: "#111827", color: "#fff", alignItems: "center", justifyContent: "center", fontFamily: "B", fontSize: 26, flexShrink: 0 }}>{String(r.no)}</div>
+                      <div style={{ display: "flex", height: 44, borderRadius: 10, background: "#f2b705", color: "#111827", alignItems: "center", padding: "0 12px", fontFamily: "B", fontSize: 22, flexShrink: 0 }}>{refCode(r.id)}</div>
                       <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
                         <div style={{ display: "flex", fontFamily: "B", fontSize: 32, lineHeight: 1.15, letterSpacing: -0.8 }}>{t.title}</div>
                         <div style={{ display: "flex", fontSize: 24, fontWeight: 700, color: "#6b7280", marginTop: 4 }}>{[t.industry, t.years].filter(Boolean).join(" · ") || " "}</div>

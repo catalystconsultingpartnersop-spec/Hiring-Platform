@@ -16,6 +16,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ token: string; 
     const who = (c?.full_name ?? "").replace(/[^\p{L}\p{N} .'-]/gu, "").trim() || "Candidate";
     const app = (c?.application ?? {}) as Record<string, string>;
     let pdf: Buffer | null = null;
+    let type = "application/pdf";
+    let ext = "pdf";
     if (app.clean_resume && app.owner_resume === "clean") {
       const { cleanResumePdf } = await import("@/lib/cleanResumePdf");
       pdf = Buffer.from(await cleanResumePdf(app.clean_resume));
@@ -26,13 +28,23 @@ export async function GET(req: Request, ctx: { params: Promise<{ token: string; 
         if (/\.docx$/i.test(c.resume_path)) {
           const { wordResumeToPdf } = await import("@/lib/resumePdf");
           const { brandName } = await import("@/lib/format");
-          pdf = Buffer.from(await wordResumeToPdf(raw, `${who} - Resume`, brandName()).catch(() => raw));
-        } else pdf = raw;
+          pdf = await wordResumeToPdf(raw, `${who} - Resume`, brandName())
+            .then((b) => Buffer.from(b))
+            .catch(() => {
+              ext = "docx";
+              type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+              return raw;
+            });
+        } else {
+          pdf = raw;
+          ext = (c.resume_path.split(".").pop() ?? "pdf").toLowerCase();
+          if (ext !== "pdf") type = ext === "docx" ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : ext === "doc" ? "application/msword" : "application/octet-stream";
+        }
       }
     }
     if (!pdf) return new NextResponse("No résumé", { status: 404 });
-    const filename = `${who} - Resume.pdf`;
-    return new NextResponse(new Uint8Array(pdf), { headers: { "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(filename)}`, "Cache-Control": "private, no-store" } });
+    const filename = `${who} - Resume.${ext}`;
+    return new NextResponse(new Uint8Array(pdf), { headers: { "Content-Type": type, "Content-Disposition": `${ext === "pdf" ? "inline" : "attachment"}; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(filename)}`, "Cache-Control": "private, no-store" } });
   }
   const k = kind === "photo" ? "photo" : "video";
   const { data } = await db().storage.from("resumes").download(clipPath(id, k));

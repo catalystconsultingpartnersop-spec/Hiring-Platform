@@ -186,32 +186,87 @@ export async function activity(key: string): Promise<Event[]> {
   });
 }
 
-// The list on their page and on the picture: each opening with the people we sent for it.
-export type PortalPerson = { id: string; no: number; role: string; exp: string; where: string; pay: string; why: string };
-export type PortalGroup = { id: string; job: string; jobMeta: string; people: PortalPerson[] };
+// The list on their page and on the picture: each opening (with their own job code) and the people we sent for it.
+// Every check is worked out from what we actually know; anything we can't confirm is left off.
+export type PortalPerson = { id: string; code: string; no: number; role: string; exp: string; where: string; pay: string; why: string; checks: string[] };
+export type PortalGroup = { id: string; job: string; jobCode: string | null; jobMeta: string; people: PortalPerson[] };
 const kk = (n: number | null) => (n ? `$${Math.round(n / 1000)}K` : "");
+
+// The recruiter's own reference for the job: the number in their posting's name, or their job id when it's a plain number.
+export function jobCode(p: { source?: string | null; description?: string | null }): string | null {
+  const first = String(p.description ?? "").split("\n")[0].split("|")[0];
+  const tail = /-\s*(\d{2,7})\s*$/.exec(first)?.[1];
+  if (tail) return tail;
+  const ext = String(p.source ?? "").split(":").slice(2).join(":");
+  if (/^\d{1,8}$/.test(ext)) return ext;
+  const url = /https?:\/\/\S+/.exec(String(p.description ?? ""))?.[0] ?? "";
+  const last = url.replace(/[/?#].*$|\/$/, "").split("/").pop() ?? "";
+  return /^[A-Za-z0-9-]{1,10}$/.test(last) && /\d/.test(last) ? last : null;
+}
+
+const STATES: Record<string, string> = { "new york": "NY", "new jersey": "NJ", connecticut: "CT", pennsylvania: "PA", florida: "FL", maryland: "MD" };
+const stateOf = (s: string | null | undefined) => {
+  const t = String(s ?? "").toLowerCase();
+  const ab = /\b(ny|nj|ct|pa|fl|md)\b/.exec(t)?.[1];
+  if (ab) return ab.toUpperCase();
+  for (const [name, code] of Object.entries(STATES)) if (t.includes(name)) return code;
+  if (/brooklyn|manhattan|queens|bronx|staten island|monsey|five towns|long island/.test(t)) return "NY";
+  if (/lakewood|jackson|toms river|passaic|teaneck/.test(t)) return "NJ";
+  return null;
+};
 
 // What a recruiter reads never names our team.
 export const noNames = (s: string) =>
   s
-    .replace(/\bHeshy (says|said|thinks|sees|calls|knows)\b/gi, (_, v: string) => v === "says" || v === "said" ? "we see that" : `we ${v.replace(/s$/, "")}`)
+    .replace(/\bHeshy (says|said|thinks|sees|calls|knows)\b/gi, (_, v: string) => (v === "says" || v === "said" ? "we see that" : `we ${v.replace(/s$/, "")}`))
     .replace(/\b(Heshy|Shloimy|Shlomi)('s)?\b/g, (_, __, pos) => (pos ? "our" : "we"))
     .replace(/^\w/, (c) => c.toUpperCase());
 
 export async function groupsFor(key: string, items: Record<string, string[]>): Promise<PortalGroup[]> {
   const { manualMatches } = await import("./openings");
+  const { clipOf } = await import("./clipInfo");
+  const { refCode } = await import("./format");
   const [ps, ai, people, manual] = await Promise.all([recruiterPositions(key), aiMatches(), rows(), manualMatches()]);
+  const ids = [...new Set(Object.values(items).flat())];
+  const { data: raw } = ids.length ? await db().from("candidates").select("id, salary_min, salary_max, location_region, work_mode, application").in("id", ids) : { data: [] };
+  const facts = new Map((raw ?? []).map((c) => [c.id as string, c]));
   const who = new Map(people.rows.map((x) => [x.id, x]));
   return ps
     .map((p) => ({
       id: p.id,
       job: p.title,
+      jobCode: jobCode(p),
       jobMeta: [p.location, [kk(p.salary_min), p.salary_max !== p.salary_min ? kk(p.salary_max) : ""].filter(Boolean).join("–")].filter(Boolean).join(" · "),
       people: (items[p.id] ?? [])
         .filter((id) => who.has(id))
         .map((id) => {
           const c = who.get(id)!;
-          return { id, no: c.no, role: c.teaser?.title || c.role || "Candidate", exp: c.teaser?.exp || "", where: c.where, pay: c.pay, why: noNames(manual[p.id]?.find((x) => x.id === id)?.why || ai[p.id]?.list.find((x) => x.id === id)?.why || c.teaser?.hook || "") };
+          const f = facts.get(id);
+          const app = (f?.application ?? {}) as Record<string, string>;
+          const checks: string[] = [];
+          // Pay: what they want overlaps the job's range.
+          const lo = (f?.salary_min as number | null) ?? (f?.salary_max as number | null);
+          const hi = (f?.salary_max as number | null) ?? lo;
+          const jlo = p.salary_min ?? p.salary_max;
+          const jhi = p.salary_max ?? jlo;
+          if (lo && hi && jlo && jhi && lo <= jhi && hi >= jlo) checks.push("In your pay range");
+          // Where: same state as the job, or open to remote/hybrid when the job is.
+          const region = f?.location_region as string | null;
+          if (region && stateOf(region) && stateOf(region) === stateOf(p.location)) checks.push("Same area as the job");
+          if (/^(now|immediately|asap|right away|available now)$/i.test(String(app.available ?? "").trim())) checks.push("Can start now");
+          if (app.hours === "full") checks.push("Full-time");
+          if (clipOf(app)) checks.push("30-second video");
+          return {
+            id,
+            code: refCode(id),
+            no: c.no,
+            role: c.teaser?.title || c.role || "Candidate",
+            exp: c.teaser?.exp || "",
+            where: c.where,
+            pay: c.pay,
+            why: noNames(manual[p.id]?.find((x) => x.id === id)?.why || ai[p.id]?.list.find((x) => x.id === id)?.why || c.teaser?.hook || ""),
+            checks,
+          };
         }),
     }))
     .filter((g) => g.people.length);

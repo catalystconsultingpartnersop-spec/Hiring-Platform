@@ -1,5 +1,6 @@
 "use client";
 
+import { refCode } from "@/lib/format";
 import { useState, useTransition } from "react";
 import { approve, notThis } from "./actions";
 
@@ -32,7 +33,7 @@ export function Great({ items }: { items: GreatItem[] }) {
               <a href={`/admin/candidates/${g.candidateId}`} target="_blank" rel="noreferrer" style={{ fontWeight: 700, color: "inherit" }}>
                 {g.name} ↗
               </a>{" "}
-              <span className="small muted">#{g.no} · {g.exp}</span>
+              <span className="small muted">{refCode(g.candidateId)} · {g.exp}</span>
             </span>
             <span className="small muted">{g.jobMeta}</span>
             <span>{g.why}</span>

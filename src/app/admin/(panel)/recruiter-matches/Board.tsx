@@ -1,5 +1,6 @@
 "use client";
 
+import { refCode } from "@/lib/format";
 import { useState, useTransition } from "react";
 import { addOwnPick, notInterested, approve, notThis, checkBoard, matchPicked, matchAgain } from "./actions";
 
@@ -54,7 +55,7 @@ export function Board({
   for (const c of cards) {
     const a = c.picks.filter((x) => x.approved).length;
     if (!a) continue;
-    if (!sheets || n + a > 6) {
+    if (!sheets || n + a > 5) {
       sheets++;
       n = 0;
     }
@@ -166,7 +167,7 @@ export function Board({
                       {x.name} ↗
                     </a>{" "}
                     <span className="small muted">
-                      #{x.no} · {x.fit === "yours" ? "added by us" : x.fit === "strong" ? "strong fit" : "good fit"}
+                      {refCode(x.id)} · {x.fit === "yours" ? "added by us" : x.fit === "strong" ? "strong fit" : "good fit"}
                     </span>
                   </span>
                   <span style={{ display: "flex", gap: 6 }}>
@@ -394,13 +395,13 @@ function AddPick({ positionId, everyone }: { positionId: string; everyone: { id:
       </button>
     );
   const words = q.toLowerCase().replace("#", "").split(/\s+/).filter(Boolean);
-  const found = words.length ? everyone.filter((p) => words.every((w) => `${p.name} ${p.no} ${p.exp}`.toLowerCase().includes(w))).slice(0, 6) : [];
+  const found = words.length ? everyone.filter((p) => words.every((w) => `${p.name} ${refCode(p.id)} ${p.exp}`.toLowerCase().includes(w))).slice(0, 6) : [];
   const picked = everyone.find((p) => p.id === who);
   return (
     <div style={{ borderTop: "1px solid var(--line, #e5e7eb)", paddingTop: 10, display: "grid", gap: 8 }}>
       {picked ? (
         <span>
-          <strong>{picked.name}</strong> <span className="small muted">#{picked.no} · {picked.exp}</span>{" "}
+          <strong>{picked.name}</strong> <span className="small muted">{refCode(picked.id)} · {picked.exp}</span>{" "}
           <button type="button" className="small" style={{ background: "none", border: 0, textDecoration: "underline", cursor: "pointer", color: "inherit" }} onClick={() => setWho(null)}>
             change
           </button>
@@ -410,7 +411,7 @@ function AddPick({ positionId, everyone }: { positionId: string; everyone: { id:
           <input className="input" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name or number…" />
           {found.map((p) => (
             <button key={p.id} type="button" className="small" style={{ textAlign: "left", background: "none", border: 0, cursor: "pointer", color: "inherit", padding: "2px 0" }} onClick={() => setWho(p.id)}>
-              <strong>{p.name}</strong> <span className="muted">#{p.no} · {p.exp}</span>
+              <strong>{p.name}</strong> <span className="muted">{refCode(p.id)} · {p.exp}</span>
             </button>
           ))}
         </>

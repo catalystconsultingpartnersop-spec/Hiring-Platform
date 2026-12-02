@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { byToken, groupsFor, introduce, recruiterAgreementText, sentItems, signedBy, UPDATES } from "@/lib/recruiterPortal";
 import { recruiterThread, repFor } from "@/lib/ownerMessages";
 import { describe } from "@/lib/strengths";
+import { refCode } from "@/lib/format";
 import { clipOf } from "@/lib/clipInfo";
 import { Thread } from "@/components/Thread";
 import { SignForm, TalkForm, UpdateForm } from "../../Forms";
@@ -36,7 +37,7 @@ export default async function RecruiterCandidate({ params, searchParams }: { par
       <div className="wrap narrow" style={{ paddingBlock: "28px 60px", display: "grid", gap: 16 }}>
         {back}
         <h1 style={{ margin: 0 }}>
-          #{teaser?.no} {teaser?.role}
+          {refCode(id)} {teaser?.role ?? ""}
         </h1>
         <p style={{ margin: 0 }}>
           Sign our referral agreement once, and you&apos;ll see this candidate&apos;s name, phone, email, résumé and 30-second video, and anyone else we send you. It takes a minute.
@@ -63,8 +64,8 @@ export default async function RecruiterCandidate({ params, searchParams }: { par
       {back}
       <div style={{ display: "grid", gap: 4 }}>
         <span className="small muted" style={{ fontWeight: 700 }}>
-          #{teaser?.no}
-          {g ? ` · for your “${g.job}” opening` : ""}
+          {refCode(id)}
+          {g ? ` · for your “${g.job}” opening${g.jobCode ? ` (Job ${g.jobCode})` : ""}` : ""}
         </span>
         <h1 style={{ margin: 0 }}>{c.full_name}</h1>
         {c.headline && <p style={{ margin: 0, fontWeight: 700 }}>{c.headline}</p>}
@@ -72,6 +73,11 @@ export default async function RecruiterCandidate({ params, searchParams }: { par
           <span className="small" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
             <span style={{ background: "#fef3c7", color: "#78350f", borderRadius: 6, padding: "2px 8px", fontWeight: 700 }}>{teaser.where}</span>
             {teaser.pay && <span style={{ background: "#f3f4f6", borderRadius: 6, padding: "2px 8px", fontWeight: 700 }}>{teaser.pay}</span>}
+            {teaser.checks.map((c) => (
+              <span key={c} style={{ background: "#ecfdf5", color: "#065f46", borderRadius: 6, padding: "2px 8px", fontWeight: 700 }}>
+                ✓ {c}
+              </span>
+            ))}
           </span>
         )}
       </div>

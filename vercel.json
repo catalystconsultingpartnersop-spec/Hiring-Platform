@@ -11,6 +11,10 @@
     {
       "path": "/api/cron/clips",
       "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/recruiters",
+      "schedule": "*/10 * * * *"
     }
   ]
 }

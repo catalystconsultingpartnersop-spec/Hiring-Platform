@@ -1,3 +1,4 @@
+import { refCode } from "@/lib/format";
 import type { Row } from "@/lib/recruiterList";
 
 export const PER_SHEET = 10;
@@ -9,7 +10,7 @@ export function asText(rows: Row[]) {
       .filter((r) => r.teaser)
       .map((r) => {
         const t = r.teaser!;
-        return [`*#${r.no} · ${t.title}${t.industry ? `, ${t.industry}` : ""}${t.years ? ` · ${t.years}` : ""}*`, t.hook, `${r.where} · ${r.pay}`].filter(Boolean).join("\n");
+        return [`*${refCode(r.id)} · ${t.title}${t.industry ? `, ${t.industry}` : ""}${t.years ? ` · ${t.years}` : ""}*`, t.hook, `${r.where} · ${r.pay}`].filter(Boolean).join("\n");
       })
       .join("\n\n")
   );

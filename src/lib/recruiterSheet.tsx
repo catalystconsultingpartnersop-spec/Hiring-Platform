@@ -16,7 +16,7 @@ function loadFonts(origin: string) {
   return fonts;
 }
 
-const PER = 6;
+const PER = 5;
 
 // Pages of about six people, never splitting an opening.
 export function pagesOf(groups: PortalGroup[]) {
@@ -33,58 +33,74 @@ export function pagesOf(groups: PortalGroup[]) {
   return pages;
 }
 
-// A recruiter's sheet: their opening on the left, our candidates on the right. No names, no brand.
-export async function sheetImage(r: { name: string }, groups: PortalGroup[], pageNo: number, origin: string, footer: string) {
+// A recruiter's sheet: their opening (with their job code) on a dark bar, then each person we matched to it:
+// reference code, the reason, the experience, and only the checks we can stand behind. No names.
+export async function sheetImage(r: { name: string }, groups: PortalGroup[], pageNo: number, origin: string, link: string) {
   const pages = pagesOf(groups);
   const total = pages.length;
   const page = Math.min(Math.max(1, pageNo), total);
   const part = pages[page - 1];
+  const people = new Set(groups.flatMap((g) => g.people.map((x) => x.id))).size;
   const W = 1080;
-  const LEFT = 330;
-  const RIGHT = W - 100 - LEFT - 4 - 48;
+  const IN = W - 100 - 48;
   const lines = (s: string, px: number, w: number) => Math.max(1, Math.ceil((s.length * px) / w));
-  const personH = (x: (typeof part)[number]["people"][number]) => 22 + lines(x.role, 16, RIGHT - 70) * 36 + (x.exp ? lines(x.exp, 12.5, RIGHT) * 30 : 0) + 50 + lines(x.why, 12.5, RIGHT) * 31 + 18;
-  const est = (g: (typeof part)[number]) => Math.max(40 + lines(g.job, 15, LEFT - 40) * 32 + 34, g.people.reduce((n, x) => n + personH(x), 0) + 16);
-  const H = 50 + 130 + part.reduce((n, g) => n + est(g) + 16, 0) + 80;
-  const month = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "America/New_York" });
+  const chipRows = (checks: string[]) => (checks.length ? Math.ceil(checks.reduce((n, c) => n + c.length * 10.5 + 60, 0) / IN) : 0);
+  const personH = (x: PortalGroup["people"][number]) => 26 + 44 + lines(x.why, 13.4, IN) * 35 + 10 + (x.exp ? lines(x.exp, 11, IN) * 30 + 6 : 0) + lines(`${x.where} ${x.pay}`, 10.5, IN) * 30 + 6 + chipRows(x.checks) * 46 + 22;
+  const barH = (g: PortalGroup) => 34 + lines(g.job, 14.5, IN - 260) * 34 + 18;
+  const est = (g: PortalGroup) => barH(g) + g.people.reduce((n, x) => n + personH(x), 0) + 4;
+  const H = 50 + 150 + part.reduce((n, g) => n + est(g) + 22, 0) + 170;
+  const shortLink = link.replace(/^https?:\/\/(www\.)?/, "");
   return new ImageResponse(
     (
       <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: "#fff", color: "#111827", fontFamily: "I", padding: "50px 50px 0" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontFamily: "B", fontSize: 46, letterSpacing: -1.5 }}>Candidates for your open roles</div>
-            <div style={{ fontSize: 24, color: "#6b7280", marginTop: 4 }}>{`Prepared for ${r.name} · ${month} · every candidate met and interviewed`}</div>
+            <div style={{ fontFamily: "B", fontSize: 50, letterSpacing: -1.5 }}>{`${people === 1 ? "1 person" : `${people} people`} for your open roles`}</div>
+            <div style={{ fontSize: 23, color: "#6b7280", marginTop: 6 }}>{`Picked for ${r.name} from your job board · every one met and interviewed by us`}</div>
           </div>
           {total > 1 ? <div style={{ display: "flex", fontSize: 22, color: "#6b7280" }}>{`${page} of ${total}`}</div> : null}
         </div>
         <div style={{ display: "flex", flexDirection: "column", marginTop: 26 }}>
           {part.map((g) => (
-            <div key={g.id} style={{ display: "flex", height: est(g), marginBottom: 16, border: "2px solid #e5e7eb", borderRadius: 20, overflow: "hidden" }}>
-              <div style={{ display: "flex", flexDirection: "column", width: LEFT, background: "#f3f4f6", padding: 20 }}>
-                <div style={{ display: "flex", fontSize: 17, fontWeight: 700, color: "#6b7280", letterSpacing: 1 }}>{g.people.length > 1 ? `YOUR OPENING · ${g.people.length} CANDIDATES` : "YOUR OPENING"}</div>
-                <div style={{ display: "flex", fontSize: 26, fontWeight: 700, lineHeight: 1.2, marginTop: 4 }}>{g.job}</div>
-                <div style={{ display: "flex", fontSize: 21, color: "#4b5563", marginTop: 4 }}>{g.jobMeta || " "}</div>
+            <div key={g.id} style={{ display: "flex", flexDirection: "column", height: est(g), marginBottom: 22, border: "2px solid #e5e7eb", borderRadius: 22, overflow: "hidden" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", background: "#111827", color: "#fff", padding: "16px 24px", height: barH(g) }}>
+                <div style={{ display: "flex", flexDirection: "column", width: IN - 260 }}>
+                  <div style={{ display: "flex", fontSize: 15, fontWeight: 700, letterSpacing: 1.5, color: "#f2c94c" }}>{g.jobCode ? `YOUR OPENING · JOB ${g.jobCode}` : "YOUR OPENING"}</div>
+                  <div style={{ display: "flex", fontSize: 27, fontWeight: 700, marginTop: 2, lineHeight: 1.25 }}>{g.job}</div>
+                </div>
+                <div style={{ display: "flex", fontSize: 20, color: "#cbd5e1", marginTop: 20 }}>{g.jobMeta || " "}</div>
               </div>
-              <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "0 24px" }}>
-                {g.people.map((x, i) => (
-                  <div key={x.id} style={{ display: "flex", flexDirection: "column", height: personH(x), paddingTop: 20, borderTop: i ? "2px solid #eef0f3" : "0" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                      <div style={{ display: "flex", background: "#111827", color: "#fff", borderRadius: 10, padding: "3px 12px", fontFamily: "B", fontSize: 24 }}>{`#${x.no}`}</div>
-                      <div style={{ display: "flex", fontFamily: "B", fontSize: 30, letterSpacing: -0.6, flex: 1 }}>{x.role}</div>
-                    </div>
-                    {x.exp ? <div style={{ display: "flex", fontSize: 23, fontWeight: 700, color: "#4b5563", marginTop: 6 }}>{x.exp}</div> : null}
-                    <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-                      <div style={{ display: "flex", background: "#fef3c7", color: "#78350f", fontSize: 20, fontWeight: 700, borderRadius: 8, padding: "4px 10px" }}>{x.where}</div>
-                      <div style={{ display: "flex", background: "#f3f4f6", fontSize: 20, fontWeight: 700, borderRadius: 8, padding: "4px 10px" }}>{x.pay}</div>
-                    </div>
-                    <div style={{ display: "flex", fontSize: 24, lineHeight: 1.3, marginTop: 10, color: "#1f2937" }}>{x.why}</div>
+              {g.people.map((x, i) => (
+                <div key={x.id} style={{ display: "flex", flexDirection: "column", height: personH(x), padding: "22px 24px 0", borderTop: i ? "2px solid #eef0f3" : "0" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                    <div style={{ display: "flex", background: "#f2b705", color: "#111827", borderRadius: 10, padding: "3px 12px", fontFamily: "B", fontSize: 24 }}>{x.code}</div>
+                    <div style={{ display: "flex", fontFamily: "B", fontSize: 31, letterSpacing: -0.6 }}>{x.role}</div>
                   </div>
-                ))}
-              </div>
+                  <div style={{ display: "flex", fontSize: 26, fontWeight: 700, lineHeight: 1.32, marginTop: 12 }}>{x.why}</div>
+                  {x.exp ? <div style={{ display: "flex", fontSize: 21, color: "#4b5563", marginTop: 8 }}>{x.exp}</div> : null}
+                  <div style={{ display: "flex", fontSize: 20, color: "#6b7280", marginTop: 6 }}>{[x.where, x.pay].filter(Boolean).join(" · ")}</div>
+                  {x.checks.length ? (
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 12 }}>
+                      {x.checks.map((c) => (
+                        <div key={c} style={{ display: "flex", alignItems: "center", gap: 7, background: "#ecfdf5", color: "#065f46", fontWeight: 700, fontSize: 19, borderRadius: 9, padding: "5px 12px" }}>
+                          <svg width="16" height="16" viewBox="0 0 16 16">
+                            <path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke="#059669" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                          <span>{c}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              ))}
             </div>
           ))}
         </div>
-        <div style={{ display: "flex", marginTop: 6, fontSize: 26, fontWeight: 700, color: "#374151" }}>{footer}</div>
+        <div style={{ display: "flex", flexDirection: "column", marginTop: 4, background: "#fffbeb", border: "2px solid #f2d27a", borderRadius: 18, padding: "18px 24px" }}>
+          <div style={{ display: "flex", fontSize: 25, fontWeight: 700 }}>Want to meet them? See name, résumé and video at:</div>
+          <div style={{ display: "flex", fontSize: 25, fontWeight: 700, color: "#1d4ed8", marginTop: 4 }}>{shortLink}</div>
+          <div style={{ display: "flex", fontSize: 19, color: "#6b7280", marginTop: 6 }}>One short agreement the first time. A flat fee only when you place someone.</div>
+        </div>
       </div>
     ),
     { width: W, height: H, fonts: await loadFonts(origin) },

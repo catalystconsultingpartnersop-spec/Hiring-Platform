@@ -207,7 +207,7 @@ Reply with only JSON:
   }
   const res: AiResult = { sig, at: new Date().toISOString(), list: list.slice(0, 6), almost: almost.slice(0, 3) };
   // Several openings can be matched at once: save one at a time so none overwrites another.
-  saving = saving.then(async () => {
+  saving = saving.catch(() => undefined).then(async () => {
     const all = await aiMatches();
     all[p.id] = res;
     await setSetting(KEY, all);

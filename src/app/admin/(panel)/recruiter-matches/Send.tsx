@@ -12,6 +12,7 @@ export function Send({ rec, name, approved, contact, link, signed, events }: { r
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState("");
   const [sure, setSure] = useState(false);
+  const [wa, setWa] = useState("");
   const changed = v.person !== contact.person || v.email !== contact.email || v.phone !== contact.phone;
   const go = (via: "email" | "whatsapp") =>
     start(async () => {
@@ -19,8 +20,8 @@ export function Send({ rec, name, approved, contact, link, signed, events }: { r
       const r = await sendList(rec, via);
       setSure(false);
       if ("url" in r && r.url) {
-        setMsg("WhatsApp is open with the message ready. Press send there.");
-        window.location.href = r.url;
+        setWa(r.url);
+        setMsg("");
       } else setMsg(("error" in r && r.error) || ("done" in r && r.done) || "");
     });
   const f = (k: keyof typeof v, label: string, type = "text") => (
@@ -65,6 +66,14 @@ export function Send({ rec, name, approved, contact, link, signed, events }: { r
           See their page ↗
         </a>
       </div>
+      {wa && (
+        <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <a className="btn btn-gold btn-small" href={wa} target="_blank" rel="noreferrer" onClick={() => setWa("")}>
+            Open WhatsApp with the message ready
+          </a>
+          <span className="small muted">Press send there.</span>
+        </span>
+      )}
       {msg && <span className="small">{msg}</span>}
       <span className="small muted">{signed || "Not signed yet. They sign the first time they open a candidate."}</span>
       {events.length > 0 && (
