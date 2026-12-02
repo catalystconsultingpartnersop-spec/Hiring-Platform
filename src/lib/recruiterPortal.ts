@@ -5,7 +5,7 @@ import { emailAdmin, sendEmail } from "./email";
 import { kit, layout } from "./emailKit";
 import { brandName, siteUrl, teamUrl } from "./format";
 import { legalEntity } from "./agreement";
-import { recruiter, recruiterPositions, approvals, type Recruiter } from "./recruiterOpenings";
+import { recruiter, recruiterPositions, approvals, skipped, type Recruiter } from "./recruiterOpenings";
 import { aiMatches } from "./aiMatch";
 import { rows } from "./recruiterList";
 import { repFor } from "./ownerMessages";
@@ -212,7 +212,8 @@ export async function groupsFor(key: string, items: Record<string, string[]>): P
 // Heshy pressed Send: what he approved joins what they already have.
 export async function markSent(key: string, via: "email" | "whatsapp" | "link") {
   const ok = await approvals();
-  const ps = new Set((await recruiterPositions(key)).map((p) => p.id));
+  const skip = await skipped();
+  const ps = new Set((await recruiterPositions(key)).filter((p) => !skip[p.id]).map((p) => p.id));
   const all = await getSetting<Record<string, Record<string, string[]>>>(SENT, {});
   const mine = { ...(all[key] ?? {}) };
   let count = 0;

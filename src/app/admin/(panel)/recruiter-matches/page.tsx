@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/session";
-import { RECRUITERS, recruiter, recruiterPositions, triaged, approvals } from "@/lib/recruiterOpenings";
+import { skipped, RECRUITERS, recruiter, recruiterPositions, triaged, approvals } from "@/lib/recruiterOpenings";
 import { aiMatches } from "@/lib/aiMatch";
 import { hiddenMatches, pairKey } from "@/lib/matchHidden";
 import { rows } from "@/lib/recruiterList";
@@ -20,7 +20,7 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
   const sp = await searchParams;
   const r = recruiter(sp.r ?? "") ?? RECRUITERS[0];
   const view = sp.v === "matched" ? "matched" : "open";
-  const [ps, t, ai, ok, hidden, people, contact, signed, events] = await Promise.all([
+  const [all, t, ai, ok, hidden, people, contact, signed, events, skip] = await Promise.all([
     recruiterPositions(r.key),
     triaged(r.key),
     aiMatches(),
@@ -30,7 +30,10 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
     contactFor(r.key),
     signedBy(r.key),
     activity(r.key),
+    skipped(),
   ]);
+  const ps = all.filter((p) => !skip[p.id]);
+  const gone = all.filter((p) => skip[p.id]).map((p) => ({ id: p.id, title: p.title }));
   const who = new Map(people.rows.map((x) => [x.id, x]));
   const worth = new Set(t?.yes ?? []);
   const cards: Card[] = ps
@@ -87,7 +90,7 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
     >
       <RecruiterTabs on={r.key} />
       <p className="muted small" style={{ margin: 0 }}>
-        {ps.length} open jobs on{" "}
+        {all.length} open jobs on{" "}
         <a href={r.board} target="_blank" rel="noreferrer">
           {r.name}&apos;s board
         </a>
@@ -123,7 +126,7 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
           </Link>
         ))}
       </div>
-      <Board view={view} rec={r.key} name={r.name} cards={cards} others={others} approved={approved} waiting={waiting} checked={!!t} />
+      <Board gone={gone} view={view} rec={r.key} name={r.name} cards={cards} others={others} approved={approved} waiting={waiting} checked={!!t} />
       {view === "matched" && (
         <Send
           rec={r.key}

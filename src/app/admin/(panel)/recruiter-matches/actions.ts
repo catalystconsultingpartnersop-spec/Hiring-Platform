@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireStaff, staffActor } from "@/lib/session";
-import { recruiter, syncRecruiter, triage, matchNext, matchThese, setApproved } from "@/lib/recruiterOpenings";
+import { recruiter, syncRecruiter, triage, matchNext, matchThese, setApproved, setSkipped } from "@/lib/recruiterOpenings";
 import { setMatchHidden } from "@/lib/matchHidden";
 import { getPosition } from "@/lib/positions";
 
@@ -92,4 +92,11 @@ export async function sendList(key: string, via: "email" | "whatsapp") {
   }
   const to = digits.length === 10 ? `1${digits}` : digits;
   return { url: `https://wa.me/${to}?text=${encodeURIComponent(P.sendText(r, c, n))}` };
+}
+
+export async function notInterested(positionId: string, on: boolean) {
+  await requireStaff();
+  if (!ok(positionId)) return;
+  await setSkipped(positionId, on);
+  revalidatePath("/admin/recruiter-matches");
 }

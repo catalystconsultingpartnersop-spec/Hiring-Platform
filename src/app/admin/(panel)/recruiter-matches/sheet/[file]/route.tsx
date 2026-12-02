@@ -1,5 +1,5 @@
 import { currentStaff } from "@/lib/session";
-import { recruiter, recruiterPositions, approvals } from "@/lib/recruiterOpenings";
+import { recruiter, recruiterPositions, approvals, skipped } from "@/lib/recruiterOpenings";
 import { groupsFor } from "@/lib/recruiterPortal";
 import { sheetImage } from "@/lib/recruiterSheet";
 
@@ -9,7 +9,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ file: string }>
   const m = /^([a-z]+)-(\d+)\.png$/.exec((await ctx.params).file);
   const r = m ? recruiter(m[1]) : null;
   if (!m || !r) return new Response("Not found", { status: 404 });
-  const [ps, ok] = await Promise.all([recruiterPositions(r.key), approvals()]);
-  const items = Object.fromEntries(ps.map((p) => [p.id, ok[p.id] ?? []]));
+  const [ps, ok, skip] = await Promise.all([recruiterPositions(r.key), approvals(), skipped()]);
+  const items = Object.fromEntries(ps.filter((p) => !skip[p.id]).map((p) => [p.id, ok[p.id] ?? []]));
   return sheetImage(r, await groupsFor(r.key, items), Number(m[2]), new URL(req.url).origin, "Tap anyone who looks interesting to see them in full.");
 }

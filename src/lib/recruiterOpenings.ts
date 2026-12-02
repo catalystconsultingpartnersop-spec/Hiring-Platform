@@ -193,6 +193,18 @@ export async function matchThese(r: Recruiter, ids: string[]) {
   return done.filter(Boolean).length;
 }
 
+// Openings Heshy isn't interested in: hidden from both lists until brought back.
+const SKIP = "rec_skip";
+export async function skipped(): Promise<Record<string, true>> {
+  return getSetting<Record<string, true>>(SKIP, {});
+}
+export async function setSkipped(positionId: string, on: boolean) {
+  const all = await skipped();
+  if (on) all[positionId] = true;
+  else delete all[positionId];
+  await setSetting(SKIP, all);
+}
+
 // Approved pairs (opening → candidates) that go on a recruiter's sheet.
 const OK = "rec_approved";
 export async function approvals(): Promise<Record<string, string[]>> {

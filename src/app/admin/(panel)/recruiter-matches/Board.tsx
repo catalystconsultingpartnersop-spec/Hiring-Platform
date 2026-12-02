@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { approve, notThis, checkBoard, matchPicked, matchAgain } from "./actions";
+import { notInterested, approve, notThis, checkBoard, matchPicked, matchAgain } from "./actions";
 
 export type Pick = {
   id: string;
@@ -26,6 +26,7 @@ export type Card = {
 export type Other = { id: string; title: string; meta: string; worth: boolean };
 
 export function Board({
+  gone,
   view,
   rec,
   name,
@@ -35,6 +36,7 @@ export function Board({
   waiting,
   checked,
 }: {
+  gone: { id: string; title: string }[];
   view: "open" | "matched";
   rec: string;
   name: string;
@@ -124,6 +126,9 @@ export function Board({
                 onClick={() => run(async () => (await matchAgain(c.id), "Matched again."))}
               >
                 match again
+              </button>
+              <button type="button" className="btn btn-ghost btn-small" disabled={pending} onClick={() => start(async () => notInterested(c.id, true))}>
+                Not interested ✕
               </button>
             </div>
             {c.picks.map((x) => (
@@ -252,6 +257,19 @@ export function Board({
                   <strong>{o.title}</strong> <span className="small muted">{o.meta}</span>
                   {o.worth ? null : <span className="small muted"> · not flagged as worth matching</span>}
                 </span>
+                <button
+                  type="button"
+                  title="Not interested"
+                  className="small muted"
+                  style={{ marginLeft: "auto", background: "none", border: 0, cursor: "pointer", color: "inherit", whiteSpace: "nowrap" }}
+                  disabled={pending}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    start(async () => notInterested(o.id, true));
+                  }}
+                >
+                  Not interested ✕
+                </button>
               </label>
             ))}
             {!shown.length && <span className="small muted">Nothing found.</span>}
@@ -281,6 +299,28 @@ export function Board({
             <span className="small muted">Up to 10 at a time, all at once. Only what you pick gets matched.</span>
           </div>
         </div>
+      )}
+
+      {gone.length > 0 && (
+        <details className="small muted">
+          <summary style={{ cursor: "pointer" }}>Not interested ({gone.length})</summary>
+          <div style={{ display: "grid", gap: 4, marginTop: 6 }}>
+            {gone.map((g) => (
+              <span key={g.id}>
+                {g.title}{" "}
+                <button
+                  type="button"
+                  className="small"
+                  style={{ background: "none", border: 0, textDecoration: "underline", cursor: "pointer", color: "inherit" }}
+                  disabled={pending}
+                  onClick={() => start(async () => notInterested(g.id, false))}
+                >
+                  bring back
+                </button>
+              </span>
+            ))}
+          </div>
+        </details>
       )}
 
       {view === "matched" && (
