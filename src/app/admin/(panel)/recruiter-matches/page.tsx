@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/session";
-import { skipped, RECRUITERS, recruiter, recruiterPositions, triaged, approvals } from "@/lib/recruiterOpenings";
+import { greatPairs, skipped, RECRUITERS, recruiter, recruiterPositions, triaged, approvals } from "@/lib/recruiterOpenings";
 import { aiMatches } from "@/lib/aiMatch";
 import { manualMatches } from "@/lib/openings";
 import { hiddenMatches, pairKey } from "@/lib/matchHidden";
@@ -35,6 +35,7 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
     skipped(),
   ]);
   const manual = await manualMatches();
+  const chosen = new Set(await greatPairs(r.key));
   const ps = all.filter((p) => !skip[p.id]);
   const gone = all.filter((p) => skip[p.id]).map((p) => ({ id: p.id, title: p.title }));
   const who = new Map(people.rows.map((x) => [x.id, x]));
@@ -77,7 +78,7 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
     .filter((p) => ai[p.id])
     .flatMap((p) =>
       ai[p.id].list
-        .filter((x) => (x.sure ?? (x.fit === "strong" && !x.flag)) && who.has(x.id) && !hidden[pairKey(p.id, x.id)] && !(ok[p.id] ?? []).includes(x.id))
+        .filter((x) => (x.sure || chosen.has(`${p.id}:${x.id}`)) && who.has(x.id) && !hidden[pairKey(p.id, x.id)] && !(ok[p.id] ?? []).includes(x.id))
         .map((x) => {
           const c = who.get(x.id)!;
           return {
@@ -89,6 +90,7 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
             no: c.no,
             exp: c.teaser?.exp || c.more.headline || c.role,
             why: x.why,
+            flag: x.flag ?? "",
             at: ai[p.id].at,
           };
         }),

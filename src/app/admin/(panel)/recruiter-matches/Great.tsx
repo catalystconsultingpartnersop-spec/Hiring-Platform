@@ -4,7 +4,7 @@ import { refCode } from "@/lib/format";
 import { useState, useTransition } from "react";
 import { approve, notThis } from "./actions";
 
-export type GreatItem = { positionId: string; candidateId: string; job: string; jobMeta: string; name: string; no: number; exp: string; why: string };
+export type GreatItem = { positionId: string; candidateId: string; job: string; jobMeta: string; name: string; no: number; exp: string; why: string; flag: string };
 
 // The matches the AI would bet on. Approve sends them to Matched; No hides the pair and teaches the matching.
 export function Great({ items }: { items: GreatItem[] }) {
@@ -37,6 +37,7 @@ export function Great({ items }: { items: GreatItem[] }) {
             </span>
             <span className="small muted">{g.jobMeta}</span>
             <span>{g.why}</span>
+            {g.flag && <span className="small" style={{ color: "#92400e" }}>Confirm: {g.flag}</span>}
             {no === key && (
               <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                 <input className="input" style={{ flex: 1, minWidth: 200 }} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Why not? (optional, it learns from this)" />

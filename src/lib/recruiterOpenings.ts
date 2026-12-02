@@ -203,6 +203,53 @@ export async function setSkipped(positionId: string, on: boolean) {
   await setSetting(SKIP, all);
 }
 
+// Great matches: one short pass over every strong pick for a recruiter, keeping only what they'd be excited about.
+// A detail to confirm is fine; a real mismatch (pay far off, part-time for full-time, wrong level, too far) is not.
+const GREAT = "rec_great";
+export type GreatStore = Record<string, { at: string; sig: string; pairs: string[] }>;
+export async function greatPairs(key: string): Promise<string[]> {
+  return (await getSetting<GreatStore>(GREAT, {}))[key]?.pairs ?? [];
+}
+export async function rankGreat(r: Recruiter) {
+  const { aiMatches } = await import("./aiMatch");
+  const [ps, ai, skip] = await Promise.all([recruiterPositions(r.key), aiMatches(), skipped()]);
+  const { data: cs } = await db().from("candidates").select("id, salary_min, salary_max, location_region, application").eq("status", "listed");
+  const cand = new Map((cs ?? []).map((c) => [c.id as string, c]));
+  const k = (n: number | null | undefined) => (n ? `$${Math.round(n / 1000)}k` : "?");
+  const rows: { pair: string; line: string }[] = [];
+  for (const p of ps) {
+    if (skip[p.id] || !ai[p.id]) continue;
+    for (const x of ai[p.id].list) {
+      const c = cand.get(x.id);
+      if (x.fit !== "strong" || !c) continue;
+      const a = (c.application ?? {}) as Record<string, string>;
+      rows.push({
+        pair: `${p.id}:${x.id}`,
+        line: `JOB "${p.title}" · ${p.location ?? "?"} · pays ${k(p.salary_min)}-${k(p.salary_max)} || PERSON wants ${k(c.salary_min as number | null)}-${k(c.salary_max as number | null)} · lives ${c.location_region ?? "?"} · ${a.hours === "part" ? "wants part-time" : a.hours === "full" ? "full-time" : "hours ?"} || WHY: ${x.why} || CATCH: ${x.flag || "none"}`,
+      });
+    }
+  }
+  const sig = rows.map((x) => x.pair).sort().join(",");
+  const store = await getSetting<GreatStore>(GREAT, {});
+  if (store[r.key]?.sig === sig) return store[r.key].pairs.length;
+  let pairs: string[] = [];
+  if (rows.length) {
+    const { text } = await askAI(`These are candidate-to-job matches for a recruiter. Pick only the ones the recruiter would be excited to see: the person has clearly done this kind of work or is plainly built for it, and pay, location and hours can work. A catch that is only a missing detail to confirm is fine. Leave out any real mismatch: pay far apart, wants part-time for a full-time job, wrong level, too far away, or a stretch. Be strict; it's fine to pick none.
+
+${rows.map((x, i) => `M${i + 1}: ${x.line}`).join("\n")}
+
+Reply with only JSON: {"great":["M2","M7"]}`);
+    try {
+      const got = (JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)).great ?? []) as string[];
+      pairs = got.map((m) => rows[Number(String(m).slice(1)) - 1]?.pair).filter(Boolean);
+    } catch {
+      return store[r.key]?.pairs.length ?? 0;
+    }
+  }
+  await setSetting(GREAT, { ...store, [r.key]: { at: new Date().toISOString(), sig, pairs } });
+  return pairs.length;
+}
+
 // Approved pairs (opening → candidates) that go on a recruiter's sheet.
 const OK = "rec_approved";
 export async function approvals(): Promise<Record<string, string[]>> {
@@ -248,5 +295,7 @@ export async function recruitersTick() {
   // Every opening worth a look gets matched in the background, a few at a time; only the sure ones reach Great matches.
   let n = 0;
   for (const r of RECRUITERS) n += await matchNext(r, 6 - n);
+  // Then re-pick the great ones (only when the strong picks changed).
+  for (const r of RECRUITERS) await rankGreat(r).catch((e) => console.error("great matches", e));
   return n;
 }
