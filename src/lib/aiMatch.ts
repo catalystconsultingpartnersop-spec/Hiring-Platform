@@ -57,6 +57,7 @@ export async function matchPool(): Promise<{ listed: Cand[]; unlisted: Cand[] }>
 }
 
 const money = (n: number | null) => (n ? `$${Math.round(n / 1000)}k` : "");
+let heshyWords: Record<string, string> = {};
 function brief(c: Cand, tag: string) {
   const app = c.application ?? {};
   const m = memoryOf(c);
@@ -68,6 +69,7 @@ function brief(c: Cand, tag: string) {
     ...(m.ready ? m.bullets : (c.highlights ?? []).slice(0, 3)),
     m.good_for?.length ? `Good for: ${m.good_for.join(", ")}` : "",
     app.rep_take && `Rep: ${app.rep_take.slice(0, 400)}`,
+    heshyWords[c.id] && `Heshy (knows them well): ${heshyWords[c.id]}`,
     app.looking_for && `Wants: ${app.looking_for.slice(0, 200)}`,
     resultInWords(c.working_genius) && `Strengths Assessment: ${resultInWords(c.working_genius)}`,
     !m.ready && c.summary && c.summary.slice(0, 300),
@@ -120,6 +122,8 @@ async function lessonsFor(p: Position, byId: Map<string, Cand>): Promise<Lessons
 
 export async function runMatch(p: Position, pool?: { listed: Cand[]; unlisted: Cand[] }): Promise<AiResult | null> {
   pool ??= await matchPool();
+  const teasers = await getSetting<Record<string, { title?: string; hook?: string; mine?: boolean }>>("recruiter_teasers", {});
+  heshyWords = Object.fromEntries(Object.entries(teasers).filter(([, t]) => t.mine && t.hook).map(([id, t]) => [id, `${t.title ? `${t.title}: ` : ""}${t.hook}`]));
   const prof = (await openingProfiles())[p.id];
   const card = await companyCard(p.company);
   const hidden = await hiddenMatches();
@@ -202,7 +206,7 @@ Reply with only JSON:
   const all = await aiMatches();
   all[p.id] = res;
   await setSetting(KEY, all);
-  await tellReps(p, res, [...pool.listed, ...pool.unlisted]);
+  if (!p.source?.startsWith("rec:")) await tellReps(p, res, [...pool.listed, ...pool.unlisted]);
   return res;
 }
 

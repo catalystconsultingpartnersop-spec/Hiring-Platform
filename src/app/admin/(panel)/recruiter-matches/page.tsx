@@ -1,0 +1,54 @@
+import Link from "next/link";
+import { requireAdmin } from "@/lib/session";
+import { RECRUITERS, recruiter, recruiterPositions, triaged, approvals } from "@/lib/recruiterOpenings";
+import { aiMatches } from "@/lib/aiMatch";
+import { hiddenMatches, pairKey } from "@/lib/matchHidden";
+import { rows } from "@/lib/recruiterList";
+import { Board, type Card } from "./Board";
+
+export const metadata = { title: "Recruiter matches" };
+export const maxDuration = 300;
+export const dynamic = "force-dynamic";
+
+const k = (n: number | null) => (n ? `$${Math.round(n / 1000)}K` : "");
+
+export default async function RecruiterMatches({ searchParams }: { searchParams: Promise<{ r?: string }> }) {
+  await requireAdmin();
+  const r = recruiter((await searchParams).r ?? "") ?? RECRUITERS[0];
+  const [ps, t, ai, ok, hidden, people] = await Promise.all([recruiterPositions(r.key), triaged(r.key), aiMatches(), approvals(), hiddenMatches(), rows()]);
+  const who = new Map(people.rows.map((x) => [x.id, x]));
+  const worth = new Set(t?.yes ?? []);
+  const cards: Card[] = ps
+    .filter((p) => worth.has(p.id) || (ok[p.id]?.length ?? 0) > 0)
+    .map((p) => {
+      const m = ai[p.id];
+      const picks = (m?.list ?? [])
+        .filter((x) => !hidden[pairKey(p.id, x.id)] && who.has(x.id))
+        .map((x) => {
+          const c = who.get(x.id)!;
+          return { id: c.id, no: c.no, name: c.name, exp: c.teaser?.exp || c.more.headline || c.role, code: c.code, where: c.where, pay: c.pay, fit: x.fit, why: x.why, flag: x.flag ?? "", approved: (ok[p.id] ?? []).includes(c.id) };
+        });
+      return { id: p.id, title: p.title, meta: [p.location, [k(p.salary_min), p.salary_max !== p.salary_min ? k(p.salary_max) : ""].filter(Boolean).join("–")].filter(Boolean).join(" · "), matched: !!m, picks };
+    })
+    .sort((a, b) => Number(b.picks.some((x) => x.fit === "strong")) - Number(a.picks.some((x) => x.fit === "strong")) || b.picks.length - a.picks.length);
+  const approved = cards.reduce((n, c) => n + c.picks.filter((x) => x.approved).length, 0);
+  const waiting = cards.filter((c) => !c.matched).length;
+  return (
+    <div style={{ display: "grid", gap: 14, paddingBlock: "8px 40px", maxWidth: 900 }}>
+      <h1 style={{ margin: 0 }}>Recruiter matches</h1>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {RECRUITERS.map((x) => (
+          <Link key={x.key} className={x.key === r.key ? "btn btn-gold btn-small" : "btn btn-ghost btn-small"} href={`/admin/recruiter-matches?r=${x.key}`}>
+            {x.name}
+          </Link>
+        ))}
+      </div>
+      <p className="muted small" style={{ margin: 0 }}>
+        {ps.length} open jobs on <a href={r.board} target="_blank" rel="noreferrer">{r.name}&apos;s board</a>
+        {t ? ` · ${worth.size} worth matching (checked ${new Date(t.at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })})` : " · not checked yet"}
+        {waiting ? ` · ${waiting} still being matched` : ""}
+      </p>
+      <Board rec={r.key} name={r.name} cards={cards} approved={approved} waiting={waiting} checked={!!t} />
+    </div>
+  );
+}

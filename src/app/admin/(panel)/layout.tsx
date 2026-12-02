@@ -52,6 +52,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       {admin && <Link href="/admin/calls">Calls</Link>}
       {admin && <Link href="/admin/clients">Clients</Link>}
       {admin && <Link href="/admin/recruiter-list">Recruiter list</Link>}
+      {admin && <Link href="/admin/recruiter-matches">Recruiter matches</Link>}
       {admin && <Link href="/admin/payments">Finance</Link>}
       {me.manager && <Link href="/admin/analytics">Analytics</Link>}
       {admin && <Link href="/admin/reps">Reps</Link>}

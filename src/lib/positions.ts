@@ -5,7 +5,8 @@ import { ROLE_LIST } from "./writingHelp";
 // Open positions: private, only for matching. Never shown on the public site.
 
 export async function openPositions(): Promise<Position[]> {
-  const { data, error } = await db().from("positions").select("*").eq("status", "open").order("created_at", { ascending: false });
+  // Recruiters' job boards live on their own page (Recruiter matches), not in the team's Matches.
+  const { data, error } = await db().from("positions").select("*").eq("status", "open").or("source.is.null,source.not.like.rec:*").order("created_at", { ascending: false });
   if (error) return [];
   return (data ?? []) as Position[];
 }
