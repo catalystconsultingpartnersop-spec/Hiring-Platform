@@ -21,7 +21,7 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
   const who = new Map(people.rows.map((x) => [x.id, x]));
   const worth = new Set(t?.yes ?? []);
   const cards: Card[] = ps
-    .filter((p) => worth.has(p.id) || (ok[p.id]?.length ?? 0) > 0)
+    .filter((p) => ai[p.id] || (ok[p.id]?.length ?? 0) > 0)
     .map((p) => {
       const m = ai[p.id];
       const picks = (m?.list ?? [])
@@ -34,7 +34,12 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
     })
     .sort((a, b) => Number(b.picks.some((x) => x.fit === "strong")) - Number(a.picks.some((x) => x.fit === "strong")) || b.picks.length - a.picks.length);
   const approved = cards.reduce((n, c) => n + c.picks.filter((x) => x.approved).length, 0);
-  const waiting = cards.filter((c) => !c.matched).length;
+  // Everything not matched yet, the ones worth matching first, for Heshy to tick.
+  const others = ps
+    .filter((p) => !ai[p.id])
+    .map((p) => ({ id: p.id, title: p.title, meta: [p.location, [k(p.salary_min), p.salary_max !== p.salary_min ? k(p.salary_max) : ""].filter(Boolean).join("–")].filter(Boolean).join(" · "), worth: worth.has(p.id) }))
+    .sort((a, b) => Number(b.worth) - Number(a.worth));
+  const waiting = others.filter((o) => o.worth).length;
   return (
     <div style={{ display: "grid", gap: 14, paddingBlock: "8px 40px", maxWidth: 900 }}>
       <RecruiterTabs on={r.key} />
@@ -43,7 +48,7 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
         {t ? ` · ${worth.size} worth matching (checked ${new Date(t.at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })})` : " · not checked yet"}
         {waiting ? ` · ${waiting} still being matched` : ""}
       </p>
-      <Board rec={r.key} name={r.name} cards={cards} approved={approved} waiting={waiting} checked={!!t} />
+      <Board rec={r.key} name={r.name} cards={cards} others={others} approved={approved} waiting={waiting} checked={!!t} />
       <Send
         rec={r.key}
         name={r.name}

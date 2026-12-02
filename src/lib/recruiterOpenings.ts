@@ -182,6 +182,17 @@ export async function matchNext(r: Recruiter, max = 3) {
   return n;
 }
 
+// The openings Heshy ticked, matched side by side (up to 10 at a time).
+export async function matchThese(r: Recruiter, ids: string[]) {
+  const want = new Set(ids.slice(0, 10));
+  const ps = (await recruiterPositions(r.key)).filter((p) => want.has(p.id));
+  if (!ps.length) return 0;
+  const { runMatch, matchPool } = await import("./aiMatch");
+  const pool = await matchPool();
+  const done = await Promise.all(ps.map((p) => runMatch(p, pool).catch(() => null)));
+  return done.filter(Boolean).length;
+}
+
 // Approved pairs (opening → candidates) that go on a recruiter's sheet.
 const OK = "rec_approved";
 export async function approvals(): Promise<Record<string, string[]>> {

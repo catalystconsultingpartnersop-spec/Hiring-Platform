@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin, staffActor } from "@/lib/session";
-import { recruiter, syncRecruiter, triage, matchNext, setApproved } from "@/lib/recruiterOpenings";
+import { recruiter, syncRecruiter, triage, matchNext, matchThese, setApproved } from "@/lib/recruiterOpenings";
 import { setMatchHidden } from "@/lib/matchHidden";
 import { getPosition } from "@/lib/positions";
 
@@ -27,6 +27,15 @@ export async function matchMore(key: string) {
   const r = recruiter(key);
   if (!r) return 0;
   const n = await matchNext(r, 4);
+  revalidatePath("/admin/recruiter-matches");
+  return n;
+}
+
+export async function matchPicked(key: string, ids: string[]) {
+  await requireAdmin();
+  const r = recruiter(key);
+  if (!r) return 0;
+  const n = await matchThese(r, ids.filter(ok));
   revalidatePath("/admin/recruiter-matches");
   return n;
 }

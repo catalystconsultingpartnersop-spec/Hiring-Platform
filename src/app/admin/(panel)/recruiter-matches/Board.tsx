@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { approve, notThis, checkBoard, matchMore, matchAgain } from "./actions";
+import { approve, notThis, checkBoard, matchPicked, matchAgain } from "./actions";
 
 export type Pick = { id: string; no: number; name: string; exp: string; code: string; where: string; pay: string; fit: string; why: string; flag: string; approved: boolean };
 export type Card = { id: string; title: string; meta: string; matched: boolean; picks: Pick[] };
+export type Other = { id: string; title: string; meta: string; worth: boolean };
 
-export function Board({ rec, name, cards, approved, waiting, checked }: { rec: string; name: string; cards: Card[]; approved: number; waiting: number; checked: boolean }) {
+export function Board({ rec, name, cards, others, approved, waiting, checked }: { rec: string; name: string; cards: Card[]; others: Other[]; approved: number; waiting: number; checked: boolean }) {
   // Same paging as the sheet: about six people a sheet, an opening never split.
   let sheets = 0,
     n = 0;
@@ -25,6 +26,12 @@ export function Board({ rec, name, cards, approved, waiting, checked }: { rec: s
   const [why, setWhy] = useState("");
   const withPicks = cards.filter((c) => c.picks.length);
   const run = (f: () => Promise<string>) => start(async () => setMsg(await f()));
+  const [ticked, setTicked] = useState<string[]>([]);
+  const [q, setQ] = useState("");
+  const [allJobs, setAllJobs] = useState(false);
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = others.filter((o) => (allJobs || o.worth || q) && words.every((w) => `${o.title} ${o.meta}`.toLowerCase().includes(w)));
+  const tick = (id: string) => setTicked((t) => (t.includes(id) ? t.filter((x) => x !== id) : t.length >= 10 ? t : [...t, id]));
 
   return (
     <div style={{ display: "grid", gap: 12 }}>
@@ -32,14 +39,9 @@ export function Board({ rec, name, cards, approved, waiting, checked }: { rec: s
         <button type="button" className="btn btn-ghost btn-small" disabled={pending} onClick={() => run(async () => { const r = await checkBoard(rec); return "error" in r && r.error ? r.error : `Checked: ${"jobs" in r ? r.jobs : 0} jobs, ${"added" in r ? r.added : 0} new, ${"worth" in r ? r.worth : 0} worth matching.`; })}>
           {pending ? "Working…" : checked ? "Check their board now" : "Read their board"}
         </button>
-        {waiting > 0 && (
-          <button type="button" className="btn btn-ghost btn-small" disabled={pending} onClick={() => run(async () => `Matched ${await matchMore(rec)} more.`)}>
-            {pending ? "Matching…" : `Match the next 4 (${waiting} left)`}
-          </button>
-        )}
       </div>
       {msg && <p className="notice small" style={{ margin: 0 }}>{msg}</p>}
-      {!withPicks.length && <p className="muted">{checked ? (waiting ? "Matches are on their way. They fill in through the day, or tap “Match the next 4”." : "No matches yet.") : "Tap “Read their board” to bring in their open jobs."}</p>}
+      {!withPicks.length && <p className="muted">{checked ? "No matches yet. Tick the openings you want below and press Match." : "Tap “Read their board” to bring in their open jobs."}</p>}
 
       {withPicks.map((c) => (
         <div key={c.id} className="panel" style={{ display: "grid", gap: 6 }}>
@@ -88,6 +90,37 @@ export function Board({ rec, name, cards, approved, waiting, checked }: { rec: s
           ))}
         </div>
       ))}
+
+      {others.length > 0 && (
+        <div className="panel" style={{ display: "grid", gap: 10 }}>
+          <strong>Pick openings to match</strong>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+            <input className="input" style={{ flex: "1 1 240px" }} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search: title, town, pay…" />
+            <label className="small" style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              <input type="checkbox" checked={allJobs} onChange={(e) => setAllJobs(e.target.checked)} />
+              Show all {others.length} (not only the {waiting} worth matching)
+            </label>
+          </div>
+          <div style={{ display: "grid", gap: 2, maxHeight: 420, overflow: "auto" }}>
+            {shown.map((o) => (
+              <label key={o.id} style={{ display: "flex", gap: 10, alignItems: "baseline", padding: "6px 4px", borderTop: "1px solid var(--line, #eef0f3)", cursor: "pointer" }}>
+                <input type="checkbox" checked={ticked.includes(o.id)} onChange={() => tick(o.id)} />
+                <span>
+                  <strong>{o.title}</strong> <span className="small muted">{o.meta}</span>
+                  {o.worth ? null : <span className="small muted"> · not flagged as worth matching</span>}
+                </span>
+              </label>
+            ))}
+            {!shown.length && <span className="small muted">Nothing found.</span>}
+          </div>
+          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+            <button type="button" className="btn btn-gold btn-small" disabled={pending || !ticked.length} onClick={() => run(async () => { const n = await matchPicked(rec, ticked); setTicked([]); return `Matched ${n} opening${n === 1 ? "" : "s"}. They're above.`; })}>
+              {pending ? `Matching ${ticked.length}… (about a minute)` : `Match ${ticked.length || ""} ticked`.replace("  ", " ")}
+            </button>
+            <span className="small muted">Up to 10 at a time, all at once. The rest also fill in on their own through the day.</span>
+          </div>
+        </div>
+      )}
 
       <div className="panel" style={{ position: "sticky", bottom: 12, display: "flex", gap: 10, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", boxShadow: "0 6px 24px rgba(0,0,0,.12)" }}>
         <span>

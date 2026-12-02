@@ -120,6 +120,8 @@ async function lessonsFor(p: Position, byId: Map<string, Cand>): Promise<Lessons
   return { here: here.slice(0, 12), general: general.slice(-15) };
 }
 
+let saving: Promise<void> = Promise.resolve();
+
 export async function runMatch(p: Position, pool?: { listed: Cand[]; unlisted: Cand[] }): Promise<AiResult | null> {
   pool ??= await matchPool();
   const teasers = await getSetting<Record<string, { title?: string; hook?: string; mine?: boolean }>>("recruiter_teasers", {});
@@ -203,9 +205,13 @@ Reply with only JSON:
     if (c && !almost.some((y) => y.id === c.id)) almost.push({ id: c.id, why: String(x.why ?? "").slice(0, 240), missing: String(x.missing ?? "").slice(0, 120) });
   }
   const res: AiResult = { sig, at: new Date().toISOString(), list: list.slice(0, 6), almost: almost.slice(0, 3) };
-  const all = await aiMatches();
-  all[p.id] = res;
-  await setSetting(KEY, all);
+  // Several openings can be matched at once: save one at a time so none overwrites another.
+  saving = saving.then(async () => {
+    const all = await aiMatches();
+    all[p.id] = res;
+    await setSetting(KEY, all);
+  });
+  await saving;
   if (!p.source?.startsWith("rec:")) await tellReps(p, res, [...pool.listed, ...pool.unlisted]);
   return res;
 }
