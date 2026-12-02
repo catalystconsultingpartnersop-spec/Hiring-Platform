@@ -5,6 +5,8 @@ import { aiMatches } from "@/lib/aiMatch";
 import { hiddenMatches, pairKey } from "@/lib/matchHidden";
 import { rows } from "@/lib/recruiterList";
 import { Board, type Card } from "./Board";
+import { Send } from "./Send";
+import { contactFor, portalLink, signedBy, activity } from "@/lib/recruiterPortal";
 
 export const metadata = { title: "Recruiter matches" };
 export const maxDuration = 300;
@@ -15,7 +17,7 @@ const k = (n: number | null) => (n ? `$${Math.round(n / 1000)}K` : "");
 export default async function RecruiterMatches({ searchParams }: { searchParams: Promise<{ r?: string }> }) {
   await requireAdmin();
   const r = recruiter((await searchParams).r ?? "") ?? RECRUITERS[0];
-  const [ps, t, ai, ok, hidden, people] = await Promise.all([recruiterPositions(r.key), triaged(r.key), aiMatches(), approvals(), hiddenMatches(), rows()]);
+  const [ps, t, ai, ok, hidden, people, contact, signed, events] = await Promise.all([recruiterPositions(r.key), triaged(r.key), aiMatches(), approvals(), hiddenMatches(), rows(), contactFor(r.key), signedBy(r.key), activity(r.key)]);
   const who = new Map(people.rows.map((x) => [x.id, x]));
   const worth = new Set(t?.yes ?? []);
   const cards: Card[] = ps
@@ -49,6 +51,15 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
         {waiting ? ` · ${waiting} still being matched` : ""}
       </p>
       <Board rec={r.key} name={r.name} cards={cards} approved={approved} waiting={waiting} checked={!!t} />
+      <Send
+        rec={r.key}
+        name={r.name}
+        approved={approved}
+        contact={{ person: contact.person, email: contact.email, phone: contact.phone }}
+        link={portalLink(contact)}
+        signed={signed ? `Agreement signed by ${signed.name}${signed.title ? `, ${signed.title}` : ""} on ${new Date(signed.at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York" })}.` : ""}
+        events={events.map((e) => ({ at: e.at, what: e.what }))}
+      />
     </div>
   );
 }

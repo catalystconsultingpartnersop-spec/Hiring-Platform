@@ -26,6 +26,7 @@ export type Thread = {
   headline: string | null;
   role: string | null;
   candidate_name: string | null;
+  rec: string | null; // a recruiter's conversation (their key), answered from their page on our site
 };
 export type Msg = { id: string; at: string; from: "owner" | "rep"; by: string; text: string; kind?: MsgKind };
 
@@ -82,6 +83,7 @@ const toThread = (row: { id: number | string; at: string; details: unknown }): T
     headline: (d.headline as string) ?? null,
     role: (d.role as string) ?? null,
     candidate_name: (d.candidate_name as string) ?? null,
+    rec: (d.rec as string) ?? null,
   };
 };
 
@@ -174,7 +176,7 @@ export async function ownerWrites(input: {
       role: cand.role_category,
       candidate_name: cand.full_name,
     });
-    t = { id, at: new Date().toISOString(), email, name, company, phone, candidate_id: cand.id, staff_id: rep.id, headline: cand.headline, role: cand.role_category, candidate_name: cand.full_name };
+    t = { id, at: new Date().toISOString(), email, name, company, phone, candidate_id: cand.id, staff_id: rep.id, headline: cand.headline, role: cand.role_category, candidate_name: cand.full_name, rec: null };
   }
   const when = input.when.trim().slice(0, 40);
   const text =
@@ -214,7 +216,7 @@ export async function repReplies(threadId: string, by: { id: string | null; name
       k.hi(th.t.name) +
         k.p(`${k.esc(first)} answered your message about ${about(th.t)}:`) +
         k.quote(body) +
-        k.button(ownerLink(threadId), "Read and reply"),
+        k.button(th.t.rec ? await recLink(th.t) : ownerLink(threadId), "Read and reply"),
       "owner",
     ),
   });
@@ -271,7 +273,7 @@ async function notifyRep(t: Thread, text: string, kind: MsgKind, isNew: boolean)
         ["Email", k.esc(t.email)],
       ]) +
       k.button(repLink(t.id), "Open the conversation") +
-      k.quiet("They've unlocked this candidate, so they already have their name, phone and resume. Answer in the conversation and the owner gets an email. If an owner starts taking advantage, “Set a limit” sends them a polite note and stops further messages."),
+      k.quiet(t.rec ? "A recruiter who signed our referral agreement. They have this candidate's name, phone and résumé. Answer in the conversation and they get an email; keep it all on the site so it's tracked." : "They've unlocked this candidate, so they already have their name, phone and resume. Answer in the conversation and the owner gets an email. If an owner starts taking advantage, “Set a limit” sends them a polite note and stops further messages."),
     "team",
   );
   const whoPlain = `${t.name}${t.company ? ` (${t.company})` : ""}`;
@@ -351,4 +353,36 @@ export async function overdueAlerts(now = Date.now()) {
     n++;
   }
   return { overdue: n };
+}
+
+async function recLink(t: Thread) {
+  const { contacts, portalLink } = await import("./recruiterPortal");
+  const c = (await contacts())[t.rec ?? ""];
+  return c ? `${portalLink(c)}/c/${t.candidate_id}#talk` : siteUrl();
+}
+
+// A recruiter's message from a candidate's page in their portal.
+export async function recruiterWrites(input: { rec: string; company: string; name: string; email: string; candidateId: string; text: string }) {
+  const body = input.text.trim().slice(0, 1500);
+  if (!body) return { ok: false as const, error: "Write a message first." };
+  const { data: cand } = await db().from("candidates").select("id, headline, role_category, full_name").eq("id", input.candidateId).maybeSingle();
+  if (!cand) return { ok: false as const, error: "We couldn't find that candidate." };
+  const email = input.email.trim().toLowerCase();
+  let t = await findThread(email, cand.id);
+  const isNew = !t;
+  if (!t) {
+    const rep = await repFor(cand.id);
+    const id = randomUUID();
+    const head = { thread: id, email, name: input.name, company: input.company, phone: null, candidate_id: cand.id, staff_id: rep.id, headline: cand.headline, role: cand.role_category, candidate_name: cand.full_name, rec: input.rec };
+    await logActivity("recruiter", "msg_thread", head);
+    t = { ...head, id, at: new Date().toISOString() };
+  }
+  await logActivity("recruiter", "msg", { thread: t.id, from: "owner", by: input.name, text: body, kind: isNew ? "question" : "other" });
+  await notifyRep(t, body, isNew ? "question" : "other", isNew);
+  return { ok: true as const, threadId: t.id };
+}
+
+export async function recruiterThread(email: string, candidateId: string) {
+  const t = await findThread(email.trim().toLowerCase(), candidateId);
+  return t ? getThread(t.id) : null;
 }
