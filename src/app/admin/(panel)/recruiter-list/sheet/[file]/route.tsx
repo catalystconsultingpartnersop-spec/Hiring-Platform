@@ -30,7 +30,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ file: string }>
   const part = ready.slice((page - 1) * PER_SHEET, page * PER_SHEET);
   const month = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "America/New_York" });
   const W = 1080;
-  const H = 230 + part.length * 300 + 110;
+  const H = 230 + part.length * 350 + 110;
   return new ImageResponse(
     (
       <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: "#ffffff", color: "#111827", fontFamily: "I", padding: "56px 56px 0" }}>
@@ -45,9 +45,10 @@ export async function GET(req: Request, ctx: { params: Promise<{ file: string }>
           {part.map((r) => {
             const t = r.teaser!;
             return (
-              <div key={r.id} style={{ display: "flex", height: 284, marginBottom: 16, border: "2px solid #e5e7eb", borderRadius: 22, padding: "22px 26px", gap: 24 }}>
+              <div key={r.id} style={{ display: "flex", height: 334, marginBottom: 16, border: "2px solid #e5e7eb", borderRadius: 22, padding: "22px 26px", gap: 24 }}>
                 <div style={{ display: "flex", width: 96, height: 96, borderRadius: 48, background: "#111827", color: "#fff", alignItems: "center", justifyContent: "center", fontFamily: "B", fontSize: 40, flexShrink: 0 }}>{r.no}</div>
                 <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+                  <div style={{ display: "flex", alignSelf: "flex-start", background: "#fef3c7", color: "#78350f", fontSize: 26, fontWeight: 700, borderRadius: 10, padding: "4px 14px", marginBottom: 8 }}>{r.where}</div>
                   <div style={{ display: "flex", alignItems: "baseline", gap: 14 }}>
                     <div style={{ fontFamily: "B", fontSize: 38, letterSpacing: -1 }}>{t.title}</div>
                     <div style={{ fontSize: 28, fontWeight: 700, color: "#4b5563" }}>{[t.industry, t.years].filter(Boolean).join(" · ")}</div>
@@ -61,7 +62,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ file: string }>
                     ))}
                   </div>
                   {t.skills.length ? <div style={{ display: "flex", fontSize: 24, color: "#4b5563", marginTop: 6 }}>{t.skills.join(" · ")}</div> : null}
-                  <div style={{ display: "flex", marginTop: "auto", fontSize: 26, fontWeight: 700 }}>{[r.pay, r.when, r.where].filter(Boolean).join("   ·   ")}</div>
+                  <div style={{ display: "flex", marginTop: "auto", fontSize: 26, fontWeight: 700 }}>{[r.pay, r.when].filter(Boolean).join("   ·   ")}</div>
                 </div>
               </div>
             );

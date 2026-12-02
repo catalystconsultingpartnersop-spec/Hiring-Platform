@@ -99,7 +99,7 @@ export async function rows(level: Level): Promise<{ rows: Row[]; missing: number
       teaser: t ?? null,
       pay: payOf(c.salary_min as number | null, c.salary_max as number | null),
       when: [a.available ? `Starts ${a.available}` : "", HOURS[a.hours ?? ""] ?? ""].filter(Boolean).join(" · ") || "Available now",
-      where: [c.location_region as string | null, MODE[(c.work_mode as string) ?? ""]].filter(Boolean).join(" · "),
+      where: `Based in ${(c.location_region as string | null) || "(ask)"}${MODE[(c.work_mode as string) ?? ""] ? ` · ${MODE[c.work_mode as string]}` : ""}`,
       langs: ((c.languages as string[] | null) ?? []).join(", "),
     };
   });
