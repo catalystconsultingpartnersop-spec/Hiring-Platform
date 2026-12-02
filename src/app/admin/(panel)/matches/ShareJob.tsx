@@ -14,6 +14,7 @@ export function ShareJob({ id, title, meta, lines, link, kind = "job" }: { id: s
   const [q, setQ] = useState("");
   const [th, setTh] = useState("navy");
   const [copied, setCopied] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => {
       const u = new URLSearchParams({ t, m, th });
@@ -26,7 +27,7 @@ export function ShareJob({ id, title, meta, lines, link, kind = "job" }: { id: s
   const checks = said.length ? `\n${said.map((x) => `✓ ${x}`).join("\n")}` : "";
   const caption = cand
     ? `Available now: ${t}${m ? ` (${m})` : ""}.\n\nIs this the personality you need?${checks}\n\nMet by our team. See the profile: ${link}`
-    : `Open position: ${t}${m ? ` (${m})` : ""}.\n\nDo you have the personality for this?${checks}\n\nSounds like you, or someone you know? Start here, it takes a couple of minutes:\n${link}`;
+    : `Open position: ${t}${m ? ` (${m})` : ""}.\n\nDo you have the personality for this?${checks}\n\nSounds like you, or someone you know? Apply here, it takes a couple of minutes:\n${link}`;
   const file = t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "job";
   return (
     <div className={styles.share}>
@@ -67,8 +68,20 @@ export function ShareJob({ id, title, meta, lines, link, kind = "job" }: { id: s
             {copied ? "Copied" : "Copy the text"}
           </button>
         </div>
+        {!cand && (
+          <div style={{ display: "grid", gap: 6, marginTop: 6 }}>
+            <span style={{ fontWeight: 700 }}>Apply link for this job</span>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              <code style={{ fontSize: 13, wordBreak: "break-all" }}>{link}</code>
+              <button type="button" className="btn btn-gold btn-small" onClick={() => navigator.clipboard?.writeText(link).then(() => setLinkCopied(true), () => null)}>
+                {linkCopied ? "Copied" : "Copy apply link"}
+              </button>
+            </div>
+            <span className={styles.muted}>Paste it under the poster on your status. It opens this job, and they apply right there.</span>
+          </div>
+        )}
         <p className={styles.muted} style={{ margin: 0 }}>
-          {cand ? "The text has your own link, so an owner who comes from it is yours. Their name never shows." : "The text has your own link, so anyone who signs up from it is yours. The company\u2019s name stays private."}
+          {cand ? "The text has your own link, so an owner who comes from it is yours. Their name never shows." : "The link is your own, so anyone who applies from it is yours, and you get an email when they do. The company\u2019s name stays private."}
         </p>
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}

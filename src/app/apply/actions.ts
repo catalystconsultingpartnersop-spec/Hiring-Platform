@@ -106,6 +106,12 @@ export async function submitApplication(_prev: ApplyState, form: FormData): Prom
     }
   }
   if (candidateId) await logActivity(`candidate:${email}`, "applied", { candidate_id: candidateId, agreement_signed: true });
+  // Applied from a job post: tie them to that job and tell whoever's link it was.
+  if (candidateId && get("job")) {
+    const { openJob, appliedToJob } = await import("@/lib/jobApply");
+    const job = await openJob(get("job")).catch(() => null);
+    if (job) await appliedToJob(candidateId, full_name, phone, job).catch((e) => console.error("job apply", e));
+  }
 
   // Heshy always gets the application by email, so nothing is ever lost.
   const adminMail = await emailAdmin(

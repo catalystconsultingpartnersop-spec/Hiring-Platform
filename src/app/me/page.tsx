@@ -177,6 +177,11 @@ export default async function MyPage({ searchParams }: PageProps<"/me">) {
               {DONE[sp.done]}
             </p>
           )}
+          {c.application?.job && c.application?.job_title && (
+            <p className="notice" style={{ marginTop: 0 }}>
+              You applied for <strong>{c.application.job_title}</strong>. <Link href={`/jobs/${c.application.job}?applied=1`}>See the job</Link>
+            </p>
+          )}
           {(c as Candidate & { promise_requested_at?: string | null }).promise_requested_at &&
             !(c as Candidate & { promise_signed_at?: string | null }).promise_signed_at && (
               <div className="notice notice-gold" style={{ marginTop: 0, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>

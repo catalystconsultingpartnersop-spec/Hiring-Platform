@@ -17,7 +17,9 @@ export function ApplyFlow({
   reps = [],
   referred = null,
   reach = false,
+  job = null,
 }: {
+  job?: { id: string; title: string } | null;
   reach?: boolean;
   times: string[];
   agreement: { how: string[]; ask: string[] };
@@ -59,6 +61,11 @@ export function ApplyFlow({
           </a>
         </div>
         {state.token && <Extras token={state.token} />}
+        {job && (
+          <p className="notice" style={{ marginTop: 18 }}>
+            You applied for <strong>{job.title}</strong>. <a href={`/jobs/${job.id}?applied=1`}>See the job</a>
+          </p>
+        )}
         <p className="notice" style={{ marginTop: 18 }}>
           <strong>You have your own page now.</strong> It shows where things stand, every step of the way.{" "}
           <a href="/me">See your page</a>
@@ -105,6 +112,11 @@ export function ApplyFlow({
         <ScrollHere />
         <p className="apply-step">Step 2 of 2</p>
         <h2>Thanks, {state.first}! Now pick a time to talk.</h2>
+        {job && (
+          <p className="notice">
+            You applied for <strong>{job.title}</strong>. <a href={`/jobs/${job.id}?applied=1`}>See the job</a>
+          </p>
+        )}
         <p>
           A friendly 30- to 45-minute video call with one of our team. We&rsquo;ll get to know you, talk through what you&rsquo;re
           great at and what you enjoy, and figure out the kind of role where you&rsquo;d really do well. No preparation
@@ -173,6 +185,14 @@ export function ApplyFlow({
     >
       <UploadHelper />
       <p className="apply-step">Step 1 of 2</p>
+      {job && (
+        <>
+          <input type="hidden" name="job" value={job.id} />
+          <p className="notice">
+            Applying for: <strong>{job.title}</strong>
+          </p>
+        </>
+      )}
       <h2>A few basics</h2>
       <p className="muted">Takes about a minute. {reach ? "Then we\u2019ll reach out to find a time to talk." : "Then you\u2019ll pick a time to talk."}</p>
 

@@ -13,9 +13,9 @@ import { loadMatches } from "../data";
 import { PositionForm } from "../PositionForm";
 import { SendToOwner } from "../SendToOwner";
 import { ShareJob } from "../ShareJob";
+import { jobLink } from "@/lib/jobApply";
 import { ShareJump } from "../ShareJump";
 import { jobPosterDefaults } from "@/lib/jobPoster";
-import { candidateLink } from "@/lib/shareKit";
 import { TalkBox } from "../../TalkBox";
 import { SixLetters } from "../../candidates/SixLetters";
 import { addNote, addPick, markNotAFit, rematch, saveCompanyCard, setPositionStatus } from "../actions";
@@ -300,7 +300,7 @@ export default async function OpeningPage({ params, searchParams }: PageProps<"/
           <summary style={{ cursor: "pointer", fontWeight: 700 }}>📣 Share this job: a poster for WhatsApp status</summary>
           {(() => {
             const d = jobPosterDefaults(p, prof);
-            return <ShareJob id={p.id} title={d.title} meta={d.meta} lines={d.lines} link={candidateLink(me.id ? me.name.split(" ")[0] || me.email.split("@")[0] : "")} />;
+            return <ShareJob id={p.id} title={d.title} meta={d.meta} lines={d.lines} link={jobLink(p.id, me.id ? me.name.split(" ")[0] || me.email.split("@")[0] : "")} />;
           })()}
         </details>
       )}

@@ -1,14 +1,16 @@
 import { availableTimes, repChoices } from "./actions";
 import { reachesOut } from "@/lib/reachOut";
 import { ApplyFlow } from "./ApplyFlow";
+import { openJob } from "@/lib/jobApply";
 import { HOW_IT_WORKS, YOUR_PART } from "@/lib/promise";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Find work that fits you" };
 
-export default async function ApplyPage() {
+export default async function ApplyPage({ searchParams }: { searchParams: Promise<{ job?: string }> }) {
   const [times, reps] = await Promise.all([availableTimes(), repChoices()]);
+  const job = await openJob(String((await searchParams).job ?? "")).catch(() => null);
   // The rep who sent them reaches out instead of showing times.
   const reach = await reachesOut(reps.referred).catch(() => false);
   return (
@@ -26,6 +28,7 @@ export default async function ApplyPage() {
         reps={reps.list}
         referred={reps.referred}
         reach={reach}
+        job={job ? { id: job.id, title: job.title } : null}
       />
     </div>
   );
