@@ -6,6 +6,7 @@ import type { Row } from "@/lib/recruiterList";
 import { writeTeasers } from "./actions";
 import { asText, PER_SHEET } from "./text";
 import { Video } from "./Video";
+import { TeaserEdit } from "./TeaserEdit";
 
 const LEVEL: Record<string, string> = { beginner: "Beginner", experienced: "Experienced", senior: "Senior" };
 
@@ -75,14 +76,24 @@ export function Picker({ rows }: { rows: Row[] }) {
             <input type="checkbox" checked={on.has(r.id)} onChange={() => flip(r.id)} style={{ marginTop: 4, width: 18, height: 18 }} />
             <span style={{ display: "grid", gap: 2, minWidth: 0 }}>
               <span>
-                <strong>{r.name}</strong> <span className="muted small">#{r.no}</span>
+                <a href={`/admin/candidates/${r.id}`} target="_blank" rel="noreferrer" style={{ fontWeight: 700, color: "inherit" }}>
+                  {r.name} ↗
+                </a>{" "}
+                <span className="muted small">#{r.no}</span>
               </span>
               <span className="small">{r.teaser?.exp || r.more.headline || [r.role, LEVEL[r.level ?? ""] ?? ""].filter(Boolean).join(" · ")}</span>
               {r.code && <span className="small muted" style={{ fontFamily: "ui-monospace, monospace", letterSpacing: 2 }}>{r.code}</span>}
               {on.has(r.id) && (
                 <span style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "baseline" }}>
                   <Video id={r.id} />
-                  {r.teaser && r.fresh ? <span className="small muted" style={{ fontStyle: "italic" }}>Sheet: “{r.teaser.hook}”</span> : <span className="small muted">Teaser not written yet</span>}
+                  {r.teaser && r.fresh ? (
+                    <span className="small muted" style={{ fontStyle: "italic" }}>
+                      Sheet: {r.teaser.title} · “{r.teaser.hook}”{r.teaser.mine ? " (yours)" : ""}
+                    </span>
+                  ) : (
+                    <span className="small muted">Teaser not written yet</span>
+                  )}
+                  <TeaserEdit id={r.id} title={r.teaser?.title ?? ""} hook={r.teaser?.hook ?? ""} />
                 </span>
               )}
             </span>
