@@ -36,6 +36,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <NavLink href={!admin && me.manager ? "/admin?mine=1" : "/admin"}>{admin ? "Dashboard" : "My dashboard"}</NavLink>
       <NavLink href="/admin/candidates">Browse candidates</NavLink>
       <NavLink href="/admin/matches">Matches</NavLink>
+      <NavLink href="/admin/recruiter-matches">Recruiters</NavLink>
       <NavLink href="/admin/quick-intro">Quick intro</NavLink>
       {admin && <NavLink href="/admin/agreements">Introductions</NavLink>}
       <NavLink href="/admin/inbox">
@@ -51,7 +52,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <>
       {admin && <Link href="/admin/calls">Calls</Link>}
       {admin && <Link href="/admin/clients">Clients</Link>}
-      <Link href="/admin/recruiter-matches">Recruiters</Link>
       {admin && <Link href="/admin/payments">Finance</Link>}
       {me.manager && <Link href="/admin/analytics">Analytics</Link>}
       {admin && <Link href="/admin/reps">Reps</Link>}

@@ -5,7 +5,12 @@ import { RECRUITERS } from "@/lib/recruiterOpenings";
 export function RecruiterTabs({ on }: { on: string }) {
   return (
     <div style={{ display: "grid", gap: 10 }}>
-      <h1 style={{ margin: 0 }}>Recruiters</h1>
+      <div>
+        <h1 style={{ margin: 0 }}>Recruiters</h1>
+        <p className="muted" style={{ margin: "2px 0 0" }}>
+          Recruiters&apos; job openings, matched to our candidates. Separate from Matches, which is our own listings.
+        </p>
+      </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {RECRUITERS.map((x) => (
           <Link key={x.key} className={x.key === on ? "btn btn-gold btn-small" : "btn btn-ghost btn-small"} href={`/admin/recruiter-matches?r=${x.key}`}>
