@@ -1,6 +1,6 @@
 import type { Row } from "@/lib/recruiterList";
 
-export const PER_SHEET = 6;
+export const PER_SHEET = 5;
 
 export function asText(rows: Row[]) {
   const head = "Candidates available now. Reply with a number for details.\n";

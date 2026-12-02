@@ -29,7 +29,7 @@ const money = (n: number) => (n >= 1000 ? `$${Math.round(n / 1000)}k` : `$${n}`)
 function payOf(min: number | null, max: number | null) {
   if (min && max && max !== min) return `${money(min)}–${money(max)}`;
   if (min || max) return money((min || max)!);
-  return "Open";
+  return "Pay: open";
 }
 const HOURS: Record<string, string> = { full: "Full-time", part: "Part-time", either: "Full or part-time" };
 const MODE: Record<string, string> = { "on-site": "On-site", hybrid: "Hybrid", remote: "Remote", flexible: "Flexible" };
@@ -117,7 +117,7 @@ Write it from what we know below. Rules:
 - Plain, confident, specific. No fluff words like "dynamic" or "passionate".
 
 Reply with only JSON:
-{"title":"the role, 2-4 words, e.g. Customer service specialist","industry":"1-3 words, e.g. Construction","years":"e.g. 6+ yrs, or ''","did":["2-3 short lines on what they've done, each under 12 words"],"skills":["up to 4 short skills or software"],"line":"one sentence, under 18 words, why a recruiter would want them"}
+{"title":"the role, 2-4 words, e.g. Customer service specialist","industry":"1-3 words, e.g. Construction","years":"e.g. 6+ yrs, or ''","did":["2-3 short lines on what they've done, each under 9 words"],"skills":["up to 3 short skills or software, 1-3 words each"],"line":"one sentence, under 18 words, why a recruiter would want them"}
 
 What we know:
 ${src}`;
