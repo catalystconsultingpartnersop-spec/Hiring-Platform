@@ -67,6 +67,14 @@ export function Board({
   const withPicks = cards.filter((c) => c.picks.length);
   const run = (f: () => Promise<string>) => start(async () => setMsg(await f()));
   const [ticked, setTicked] = useState<string[]>([]);
+  // One opening at a time, right from its row; several can run at once.
+  const [busy, setBusy] = useState<string[]>([]);
+  const matchOne = async (id: string) => {
+    setBusy((b) => [...b, id]);
+    const n = await matchPicked(rec, [id]).catch(() => 0);
+    setBusy((b) => b.filter((x) => x !== id));
+    setMsg(n ? "Matched. It's under Matched." : "Couldn't match that one. Try again.");
+  };
   const [q, setQ] = useState("");
   const [allJobs, setAllJobs] = useState(false);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -91,8 +99,8 @@ export function Board({
         </button>
       </div>
       {msg && (
-        <p className="notice small" style={{ margin: 0 }}>
-          {msg}
+        <p className="notice small" style={{ margin: 0, position: "fixed", top: 16, left: "50%", transform: "translateX(-50%)", zIndex: 50, boxShadow: "0 6px 24px rgba(0,0,0,.15)", cursor: "pointer" }} onClick={() => setMsg("")}>
+          {msg} ✕
         </p>
       )}
       {view === "matched" && !withPicks.length && (
@@ -262,9 +270,21 @@ export function Board({
                 </span>
                 <button
                   type="button"
+                  className="btn btn-gold btn-small"
+                  style={{ marginLeft: "auto", whiteSpace: "nowrap" }}
+                  disabled={busy.includes(o.id)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    matchOne(o.id);
+                  }}
+                >
+                  {busy.includes(o.id) ? "Matching…" : "Match"}
+                </button>
+                <button
+                  type="button"
                   title="Not interested"
                   className="small muted"
-                  style={{ marginLeft: "auto", background: "none", border: 0, cursor: "pointer", color: "inherit", whiteSpace: "nowrap" }}
+                  style={{ background: "none", border: 0, cursor: "pointer", color: "inherit", whiteSpace: "nowrap" }}
                   disabled={pending}
                   onClick={(e) => {
                     e.preventDefault();
@@ -283,6 +303,7 @@ export function Board({
               gap: 8,
               alignItems: "center",
               flexWrap: "wrap",
+              ...(ticked.length ? { position: "sticky", bottom: 12, background: "var(--card, #fff)", padding: 12, borderRadius: 14, boxShadow: "0 6px 24px rgba(0,0,0,.12)" } : {}),
             }}
           >
             <button
