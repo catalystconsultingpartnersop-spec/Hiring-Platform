@@ -15,7 +15,7 @@ function strengthsOf(raw: string | null) {
 // Each candidate keeps the same number for good, so "number 18" always means the same person.
 
 export type Level = "experienced" | "beginner";
-export type Teaser = { title: string; industry: string; years: string; hook: string; did?: string[]; skills?: string[]; line?: string; sig: string };
+export type Teaser = { title: string; industry: string; years: string; hook: string; exp?: string; did?: string[]; skills?: string[]; line?: string; sig: string };
 export type Row = {
   id: string;
   no: number;
@@ -25,6 +25,8 @@ export type Row = {
   strengths: string; // top two from the Strengths Assessment, for choosing (never on the sheet)
   teaser: Teaser | null;
   fresh: boolean;
+  code: string; // the six letters, strongest first (choosing only)
+  more: { headline: string; phone: string; email: string; rep: string; listed: string; highlights: string[] }; // for Heshy when ticked, never on the sheet
   pay: string;
   when: string;
   where: string;
@@ -89,12 +91,14 @@ function source(c: Cand) {
     `What they're looking for: ${a.looking_for ?? a.lookingFor ?? ""}`,
   ].join("\n");
 }
-const sigOf = (s: string) => createHash("sha1").update("v2" + s).digest("hex").slice(0, 12);
+const sigOf = (s: string) => createHash("sha1").update("v3" + s).digest("hex").slice(0, 12);
 
 export async function rows(ids?: string[]): Promise<{ rows: Row[]; missing: number }> {
   const cs = await listed(ids);
   const nums = await numbers(cs.map((c) => c.id));
   const teasers = await getSetting<Record<string, Teaser>>(TEASE_KEY, {});
+  const { data: staff } = await db().from("staff").select("id, full_name, email");
+  const repName = new Map((staff ?? []).map((x) => [x.id as string, ((x.full_name as string | null) || (x.email as string)).split(" ")[0]]));
   let missing = 0;
   const out = cs.map((c) => {
     const t = teasers[c.id];
@@ -110,6 +114,15 @@ export async function rows(ids?: string[]): Promise<{ rows: Row[]; missing: numb
       strengths: strengthsOf(c.working_genius as string | null),
       teaser: t?.hook ? t : null,
       fresh: !!fresh,
+      code: String(c.working_genius ?? "").toUpperCase().replace(/[^WIDGET]/g, "").slice(0, 6),
+      more: {
+        headline: String(c.headline ?? ""),
+        phone: String(c.phone ?? ""),
+        email: String(c.email ?? ""),
+        rep: repName.get(String(c.added_by ?? "")) ?? "",
+        listed: c.listed_at ? new Date(String(c.listed_at)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }) : "",
+        highlights: ((c.highlights as string[] | null) ?? []).slice(0, 3),
+      },
       pay: payOf(c.salary_min as number | null, c.salary_max as number | null),
       when: [a.available ? `Starts ${a.available}` : "", HOURS[a.hours ?? ""] ?? ""].filter(Boolean).join(" · ") || "Available now",
       where: `Based in ${(c.location_region as string | null) || "(ask)"}${MODE[(c.work_mode as string) ?? ""] ? ` · ${MODE[c.work_mode as string]}` : ""}`,
@@ -130,7 +143,7 @@ Rules:
 - No fluff ("dynamic", "passionate", "hard-working", "team player").
 
 Reply with only JSON:
-{"title":"the role, 2-4 words, e.g. Customer service rep","industry":"1-2 words, e.g. Construction","years":"e.g. 6 yrs, or '' if unclear","hook":"ONE line, max 10 words: their strongest concrete proof, e.g. 'Ran the phones for a 60-call-a-day supply house' or 'Grew a new store to $1.5M a year'"}
+{"title":"the role, 2-4 words, e.g. Customer service rep","industry":"1-2 words, e.g. Construction","years":"e.g. 6 yrs, or '' if unclear","exp":"for us, not the recruiter: their actual experience and for how long, max 12 words, e.g. '8 yrs account management at a construction supplier'","hook":"ONE line, max 10 words: their strongest concrete proof, e.g. 'Ran the phones for a 60-call-a-day supply house' or 'Grew a new store to $1.5M a year'"}
 
 What we know:
 ${src}`;
@@ -143,6 +156,7 @@ ${src}`;
       industry: s(j.industry, 40) || String(c.industry ?? ""),
       years: s(j.years, 20),
       hook: s(j.hook, 90),
+      exp: s(j.exp, 110),
       sig: sigOf(src),
     };
   } catch {

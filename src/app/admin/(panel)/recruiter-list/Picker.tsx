@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { Row } from "@/lib/recruiterList";
 import { writeTeasers } from "./actions";
 import { asText, PER_SHEET } from "./text";
+import { Video } from "./Video";
 
 const LEVEL: Record<string, string> = { beginner: "Beginner", experienced: "Experienced", senior: "Senior" };
 
@@ -45,6 +46,21 @@ export function Picker({ rows }: { rows: Row[] }) {
         <button type="button" className="btn btn-ghost btn-small" onClick={() => setOn(new Set([...on, ...seen.map((r) => r.id)]))}>
           Tick all shown
         </button>
+        {rows.some((r) => !r.fresh) && (
+          <button
+            type="button"
+            className="btn btn-ghost btn-small"
+            disabled={pending}
+            onClick={() =>
+              start(async () => {
+                await writeTeasers(rows.filter((r) => !r.fresh).map((r) => r.id));
+                router.refresh();
+              })
+            }
+          >
+            {pending ? "Writing… (a minute or two)" : `Fill in experience for all (${rows.filter((r) => !r.fresh).length})`}
+          </button>
+        )}
         {on.size > 0 && (
           <button type="button" className="btn btn-ghost btn-small" onClick={() => setOn(new Set())}>
             Clear
@@ -60,14 +76,13 @@ export function Picker({ rows }: { rows: Row[] }) {
               <span>
                 <strong>{r.name}</strong> <span className="muted small">#{r.no}</span>
               </span>
-              <span className="small">{[r.role, LEVEL[r.level ?? ""] ?? ""].filter(Boolean).join(" · ")}</span>
-              {r.strengths && <span className="small muted">Strengths: {r.strengths}</span>}
-              {r.teaser && r.fresh ? (
-                <span className="small" style={{ fontStyle: "italic" }}>
-                  “{r.teaser.hook}”
+              <span className="small">{r.teaser?.exp || r.more.headline || [r.role, LEVEL[r.level ?? ""] ?? ""].filter(Boolean).join(" · ")}</span>
+              {r.code && <span className="small muted" style={{ fontFamily: "ui-monospace, monospace", letterSpacing: 2 }}>{r.code}</span>}
+              {on.has(r.id) && (
+                <span style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "baseline" }}>
+                  <Video id={r.id} />
+                  {r.teaser && r.fresh ? <span className="small muted" style={{ fontStyle: "italic" }}>Sheet: “{r.teaser.hook}”</span> : <span className="small muted">Teaser not written yet</span>}
                 </span>
-              ) : (
-                <span className="small muted">Teaser not written yet</span>
               )}
             </span>
           </label>
