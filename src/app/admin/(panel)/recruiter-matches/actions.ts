@@ -100,3 +100,15 @@ export async function notInterested(positionId: string, on: boolean) {
   await setSkipped(positionId, on);
   revalidatePath("/admin/recruiter-matches");
 }
+
+// Someone the matching didn't pick: added by hand with why. Goes straight to approved, and future matching learns from it.
+export async function addOwnPick(positionId: string, candidateId: string, why: string) {
+  const me = await requireStaff();
+  if (!ok(positionId) || !ok(candidateId)) return { error: "Pick someone." };
+  if (!why.trim()) return { error: "Write why they're a good match." };
+  const { addManualMatch } = await import("@/lib/openings");
+  await addManualMatch(positionId, candidateId, me.name.split(" ")[0], why);
+  await setApproved(positionId, candidateId, true);
+  revalidatePath("/admin/recruiter-matches");
+  return { ok: true };
+}

@@ -173,7 +173,7 @@ Be helpful and a little creative, with logic: look past job titles to what peopl
 Rules:
 - "strong": you'd confidently suggest them. "good": a real option, worth a call. Leave out anyone weaker. Zero picks is fine.
 - At most 6 picks, best first, only from the L list.
-- "why": one plain sentence a busy recruiter reads in 3 seconds, about THIS job (what they've done or are like that fits).
+- "why": one plain sentence a busy recruiter reads in 3 seconds, about THIS job (what they've done or are like that fits). Never name anyone on our team (not "Heshy says"): say it as a fact, or "we".
 - "flag": only if there's a real catch to check (wants part-time, pay too low, too junior, far away). Otherwise "".
 - "almost": up to 3 from the U list who'd likely fit once their profile is finished; "missing" says what's needed in a few words.
 

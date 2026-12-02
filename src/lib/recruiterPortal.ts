@@ -191,8 +191,16 @@ export type PortalPerson = { id: string; no: number; role: string; exp: string; 
 export type PortalGroup = { id: string; job: string; jobMeta: string; people: PortalPerson[] };
 const kk = (n: number | null) => (n ? `$${Math.round(n / 1000)}K` : "");
 
+// What a recruiter reads never names our team.
+export const noNames = (s: string) =>
+  s
+    .replace(/\bHeshy (says|said|thinks|sees|calls|knows)\b/gi, (_, v: string) => v === "says" || v === "said" ? "we see that" : `we ${v.replace(/s$/, "")}`)
+    .replace(/\b(Heshy|Shloimy|Shlomi)('s)?\b/g, (_, __, pos) => (pos ? "our" : "we"))
+    .replace(/^\w/, (c) => c.toUpperCase());
+
 export async function groupsFor(key: string, items: Record<string, string[]>): Promise<PortalGroup[]> {
-  const [ps, ai, people] = await Promise.all([recruiterPositions(key), aiMatches(), rows()]);
+  const { manualMatches } = await import("./openings");
+  const [ps, ai, people, manual] = await Promise.all([recruiterPositions(key), aiMatches(), rows(), manualMatches()]);
   const who = new Map(people.rows.map((x) => [x.id, x]));
   return ps
     .map((p) => ({
@@ -203,7 +211,7 @@ export async function groupsFor(key: string, items: Record<string, string[]>): P
         .filter((id) => who.has(id))
         .map((id) => {
           const c = who.get(id)!;
-          return { id, no: c.no, role: c.teaser?.title || c.role || "Candidate", exp: c.teaser?.exp || "", where: c.where, pay: c.pay, why: ai[p.id]?.list.find((x) => x.id === id)?.why ?? c.teaser?.hook ?? "" };
+          return { id, no: c.no, role: c.teaser?.title || c.role || "Candidate", exp: c.teaser?.exp || "", where: c.where, pay: c.pay, why: noNames(manual[p.id]?.find((x) => x.id === id)?.why || ai[p.id]?.list.find((x) => x.id === id)?.why || c.teaser?.hook || "") };
         }),
     }))
     .filter((g) => g.people.length);

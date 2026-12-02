@@ -8,5 +8,5 @@ export async function GET(req: Request, ctx: { params: Promise<{ token: string; 
   if (!p) return new Response("Not found", { status: 404 });
   const groups = await groupsFor(p.r.key, await sentItems(p.r.key));
   if (!groups.length) return new Response("Not found", { status: 404 });
-  return sheetImage(p.r, groups, Number(n.replace(/\.png$/, "")) || 1, new URL(req.url).origin, "Tap anyone who looks interesting to see them in full.");
+  return sheetImage(p.r, groups, Number(n.replace(/\.png$/, "")) || 1, new URL(req.url).origin, "See anyone in full at the link we sent: name, résumé and a 30-second video.");
 }

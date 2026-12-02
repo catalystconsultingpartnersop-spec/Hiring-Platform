@@ -11,5 +11,5 @@ export async function GET(req: Request, ctx: { params: Promise<{ file: string }>
   if (!m || !r) return new Response("Not found", { status: 404 });
   const [ps, ok, skip] = await Promise.all([recruiterPositions(r.key), approvals(), skipped()]);
   const items = Object.fromEntries(ps.filter((p) => !skip[p.id]).map((p) => [p.id, ok[p.id] ?? []]));
-  return sheetImage(r, await groupsFor(r.key, items), Number(m[2]), new URL(req.url).origin, "Tap anyone who looks interesting to see them in full.");
+  return sheetImage(r, await groupsFor(r.key, items), Number(m[2]), new URL(req.url).origin, "See anyone in full at the link we sent: name, résumé and a 30-second video.");
 }

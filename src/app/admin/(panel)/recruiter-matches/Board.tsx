@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { notInterested, approve, notThis, checkBoard, matchPicked, matchAgain } from "./actions";
+import { addOwnPick, notInterested, approve, notThis, checkBoard, matchPicked, matchAgain } from "./actions";
 
 export type Pick = {
   id: string;
@@ -26,6 +26,7 @@ export type Card = {
 export type Other = { id: string; title: string; meta: string; worth: boolean };
 
 export function Board({
+  everyone,
   gone,
   view,
   rec,
@@ -36,6 +37,7 @@ export function Board({
   waiting,
   checked,
 }: {
+  everyone: { id: string; no: number; name: string; exp: string }[];
   gone: { id: string; title: string }[];
   view: "open" | "matched";
   rec: string;
@@ -156,7 +158,7 @@ export function Board({
                       {x.name} ↗
                     </a>{" "}
                     <span className="small muted">
-                      #{x.no} · {x.fit === "strong" ? "strong fit" : "good fit"}
+                      #{x.no} · {x.fit === "yours" ? "added by us" : x.fit === "strong" ? "strong fit" : "good fit"}
                     </span>
                   </span>
                   <span style={{ display: "flex", gap: 6 }}>
@@ -219,6 +221,7 @@ export function Board({
                 )}
               </div>
             ))}
+            <AddPick positionId={c.id} everyone={everyone.filter((p) => !c.picks.some((x) => x.id === p.id))} />
           </div>
         ))}
 
@@ -351,6 +354,72 @@ export function Board({
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+// Someone the matching missed: find them by name or number, say why, and they go on as approved.
+function AddPick({ positionId, everyone }: { positionId: string; everyone: { id: string; no: number; name: string; exp: string }[] }) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [who, setWho] = useState<string | null>(null);
+  const [why, setWhy] = useState("");
+  const [err, setErr] = useState("");
+  const [pending, start] = useTransition();
+  if (!open)
+    return (
+      <button type="button" className="small" style={{ justifySelf: "start", background: "none", border: 0, textDecoration: "underline", cursor: "pointer", color: "inherit", padding: "6px 0 0" }} onClick={() => setOpen(true)}>
+        + Add someone it didn&apos;t pick
+      </button>
+    );
+  const words = q.toLowerCase().replace("#", "").split(/\s+/).filter(Boolean);
+  const found = words.length ? everyone.filter((p) => words.every((w) => `${p.name} ${p.no} ${p.exp}`.toLowerCase().includes(w))).slice(0, 6) : [];
+  const picked = everyone.find((p) => p.id === who);
+  return (
+    <div style={{ borderTop: "1px solid var(--line, #e5e7eb)", paddingTop: 10, display: "grid", gap: 8 }}>
+      {picked ? (
+        <span>
+          <strong>{picked.name}</strong> <span className="small muted">#{picked.no} · {picked.exp}</span>{" "}
+          <button type="button" className="small" style={{ background: "none", border: 0, textDecoration: "underline", cursor: "pointer", color: "inherit" }} onClick={() => setWho(null)}>
+            change
+          </button>
+        </span>
+      ) : (
+        <>
+          <input className="input" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name or number…" />
+          {found.map((p) => (
+            <button key={p.id} type="button" className="small" style={{ textAlign: "left", background: "none", border: 0, cursor: "pointer", color: "inherit", padding: "2px 0" }} onClick={() => setWho(p.id)}>
+              <strong>{p.name}</strong> <span className="muted">#{p.no} · {p.exp}</span>
+            </button>
+          ))}
+        </>
+      )}
+      <textarea className="textarea" rows={2} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Why they're a good match (this is what the recruiter sees)" />
+      {err && <span className="small" style={{ color: "#b91c1c" }}>{err}</span>}
+      <span style={{ display: "flex", gap: 6 }}>
+        <button
+          type="button"
+          className="btn btn-gold btn-small"
+          disabled={pending || !who || !why.trim()}
+          onClick={() =>
+            start(async () => {
+              const r = await addOwnPick(positionId, who!, why);
+              if (r && "error" in r && r.error) setErr(r.error);
+              else {
+                setOpen(false);
+                setWho(null);
+                setWhy("");
+                setQ("");
+              }
+            })
+          }
+        >
+          {pending ? "Adding…" : "Add and approve"}
+        </button>
+        <button type="button" className="btn btn-ghost btn-small" onClick={() => setOpen(false)}>
+          Cancel
+        </button>
+      </span>
     </div>
   );
 }

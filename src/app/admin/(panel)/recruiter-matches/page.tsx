@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireStaff } from "@/lib/session";
 import { skipped, RECRUITERS, recruiter, recruiterPositions, triaged, approvals } from "@/lib/recruiterOpenings";
 import { aiMatches } from "@/lib/aiMatch";
+import { manualMatches } from "@/lib/openings";
 import { hiddenMatches, pairKey } from "@/lib/matchHidden";
 import { rows } from "@/lib/recruiterList";
 import { Board, type Card } from "./Board";
@@ -32,15 +33,18 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
     activity(r.key),
     skipped(),
   ]);
+  const manual = await manualMatches();
   const ps = all.filter((p) => !skip[p.id]);
   const gone = all.filter((p) => skip[p.id]).map((p) => ({ id: p.id, title: p.title }));
   const who = new Map(people.rows.map((x) => [x.id, x]));
   const worth = new Set(t?.yes ?? []);
   const cards: Card[] = ps
-    .filter((p) => ai[p.id] || (ok[p.id]?.length ?? 0) > 0)
+    .filter((p) => ai[p.id] || (ok[p.id]?.length ?? 0) > 0 || manual[p.id]?.length)
     .map((p) => {
       const m = ai[p.id];
-      const picks = (m?.list ?? [])
+      // Our own picks first (with our reason), then the matching's.
+      const mine = (manual[p.id] ?? []).map((x) => ({ id: x.id, fit: "yours", why: x.why, flag: "" }));
+      const picks = [...mine, ...(m?.list ?? []).filter((x) => !mine.some((y) => y.id === x.id))]
         .filter((x) => !hidden[pairKey(p.id, x.id)] && who.has(x.id))
         .map((x) => {
           const c = who.get(x.id)!;
@@ -70,7 +74,7 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
   const approved = cards.reduce((n, c) => n + c.picks.filter((x) => x.approved).length, 0);
   // Everything not matched yet, the ones worth matching first, for Heshy to tick.
   const others = ps
-    .filter((p) => !ai[p.id])
+    .filter((p) => !ai[p.id] && !manual[p.id]?.length)
     .map((p) => ({
       id: p.id,
       title: p.title,
@@ -126,7 +130,7 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
           </Link>
         ))}
       </div>
-      <Board gone={gone} view={view} rec={r.key} name={r.name} cards={cards} others={others} approved={approved} waiting={waiting} checked={!!t} />
+      <Board everyone={people.rows.map((x) => ({ id: x.id, no: x.no, name: x.name, exp: x.teaser?.exp || x.more.headline || x.role }))} gone={gone} view={view} rec={r.key} name={r.name} cards={cards} others={others} approved={approved} waiting={waiting} checked={!!t} />
       {view === "matched" && (
         <Send
           rec={r.key}
