@@ -15,7 +15,8 @@ export function TeaserEdit({ id, title, hook }: { id: string; title: string; hoo
   const go = (how: "exact" | "rewrite") =>
     start(async () => {
       setErr("");
-      const r = await changeTeaser(id, how, w, t);
+      // On a rewrite, the role is only kept if you changed it yourself; otherwise it can follow your words.
+      const r = await changeTeaser(id, how, w, how === "rewrite" && t === title ? "" : t);
       if (!r) return setErr(how === "rewrite" ? "The rewrite didn't come back. Try again, or use your words as they are." : "That didn't save. Try again.");
       if (how === "rewrite" && r.hook === hook) return setErr("It came back the same. Use my words to keep exactly what you typed.");
       setW(r.hook);
