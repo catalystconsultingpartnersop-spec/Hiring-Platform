@@ -70,7 +70,8 @@ export function Picker({ rows }: { rows: Row[] }) {
 
       <div style={{ display: "grid", gap: 6 }}>
         {seen.map((r) => (
-          <label key={r.id} className="panel" style={{ display: "flex", gap: 12, alignItems: "flex-start", cursor: "pointer", padding: "10px 14px", borderColor: on.has(r.id) ? "var(--gold, #e6b333)" : undefined }}>
+          <div key={r.id} className="panel" style={{ display: "flex", gap: 12, alignItems: "flex-start", padding: "10px 14px", borderColor: on.has(r.id) ? "var(--gold, #e6b333)" : undefined }}>
+          <label style={{ display: "flex", gap: 12, alignItems: "flex-start", cursor: "pointer", flex: 1, minWidth: 0 }}>
             <input type="checkbox" checked={on.has(r.id)} onChange={() => flip(r.id)} style={{ marginTop: 4, width: 18, height: 18 }} />
             <span style={{ display: "grid", gap: 2, minWidth: 0 }}>
               <span>
@@ -86,6 +87,11 @@ export function Picker({ rows }: { rows: Row[] }) {
               )}
             </span>
           </label>
+          {r.clip && (
+            // eslint-disable-next-line jsx-a11y/media-has-caption
+            <video src={`/api/admin/clip/${r.id}?kind=video`} poster={`/api/admin/clip/${r.id}?kind=photo`} controls preload="none" playsInline style={{ width: 120, height: 90, objectFit: "cover", borderRadius: 10, flexShrink: 0, background: "#111" }} />
+          )}
+          </div>
         ))}
       </div>
 

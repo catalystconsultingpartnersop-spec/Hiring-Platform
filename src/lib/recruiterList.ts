@@ -3,6 +3,7 @@ import { db } from "./db";
 import { getSetting, setSetting } from "./settings";
 import { askAI } from "./callDraft";
 import { memoryOf } from "./memory";
+import { clipOf } from "./clipInfo";
 import { profileOf, TRAITS } from "./strengths";
 
 function strengthsOf(raw: string | null) {
@@ -25,6 +26,7 @@ export type Row = {
   strengths: string; // top two from the Strengths Assessment, for choosing (never on the sheet)
   teaser: Teaser | null;
   fresh: boolean;
+  clip: boolean; // has a 30-second clip
   code: string; // the six letters, strongest first (choosing only)
   more: { headline: string; phone: string; email: string; rep: string; listed: string; highlights: string[] }; // for Heshy when ticked, never on the sheet
   pay: string;
@@ -114,6 +116,7 @@ export async function rows(ids?: string[]): Promise<{ rows: Row[]; missing: numb
       strengths: strengthsOf(c.working_genius as string | null),
       teaser: t?.hook ? t : null,
       fresh: !!fresh,
+      clip: !!clipOf(c.application),
       code: String(c.working_genius ?? "").toUpperCase().replace(/[^WIDGET]/g, "").slice(0, 6),
       more: {
         headline: String(c.headline ?? ""),
