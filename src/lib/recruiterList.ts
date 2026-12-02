@@ -148,7 +148,7 @@ Rules:
 Reply with only JSON:
 {"title":"the role, 2-4 words, e.g. Customer service rep","industry":"1-2 words, e.g. Construction","years":"e.g. 6 yrs, or '' if unclear","exp":"for us, not the recruiter: their actual experience and for how long, max 12 words, e.g. '8 yrs account management at a construction supplier'","hook":"ONE line, max 10 words: their strongest concrete proof, e.g. 'Ran the phones for a 60-call-a-day supply house' or 'Grew a new store to $1.5M a year'"}
 
-${words ? `Heshy wants it to say this. Use his words and meaning, tightened to fit the rules:\n${words}\n\n` : ""}What we know:\n${src}`;
+${words ? `IMPORTANT: Heshy wrote what he wants it to say. Build the hook from HIS words, not from the profile: keep every point he made, in his order, only tightened for a recruiter. The hook may run up to 20 words for this. Don't fall back to the old wording.\nHis words:\n${words}\n\n` : ""}What we know:\n${src}`;
   try {
     const { text } = await askAI(prompt);
     const j = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
@@ -157,7 +157,7 @@ ${words ? `Heshy wants it to say this. Use his words and meaning, tightened to f
       title: s(j.title, 40) || String(c.role_category ?? ""),
       industry: s(j.industry, 40) || String(c.industry ?? ""),
       years: s(j.years, 20),
-      hook: s(j.hook, 90),
+      hook: s(j.hook, words ? 160 : 90),
       exp: s(j.exp, 110),
       sig: sigOf(src),
     };
@@ -187,7 +187,7 @@ export async function editTeaser(id: string, how: "exact" | "rewrite", words: st
   const cur = (await getSetting<Record<string, Teaser>>(TEASE_KEY, {}))[id];
   let t: Teaser | null;
   if (how === "exact") {
-    t = { title: (title || cur?.title || String(c.role_category ?? "")).slice(0, 40), industry: cur?.industry ?? String(c.industry ?? ""), years: cur?.years ?? "", exp: cur?.exp, hook: words.trim().slice(0, 120), sig: sigOf(source(c)) };
+    t = { title: (title || cur?.title || String(c.role_category ?? "")).slice(0, 40), industry: cur?.industry ?? String(c.industry ?? ""), years: cur?.years ?? "", exp: cur?.exp, hook: words.trim().slice(0, 160), sig: sigOf(source(c)) };
   } else {
     t = await writeOne(c, words.trim().slice(0, 600));
     if (t && title) t.title = title.slice(0, 40);

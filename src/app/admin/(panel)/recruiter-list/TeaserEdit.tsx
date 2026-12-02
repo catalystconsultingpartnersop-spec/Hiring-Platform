@@ -16,7 +16,8 @@ export function TeaserEdit({ id, title, hook }: { id: string; title: string; hoo
     start(async () => {
       setErr("");
       const r = await changeTeaser(id, how, w, t);
-      if (!r) return setErr("That didn't save. Try again.");
+      if (!r) return setErr(how === "rewrite" ? "The rewrite didn't come back. Try again, or use your words as they are." : "That didn't save. Try again.");
+      if (how === "rewrite" && r.hook === hook) return setErr("It came back the same. Use my words to keep exactly what you typed.");
       setW(r.hook);
       setT(r.title);
       setOpen(false);
