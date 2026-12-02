@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireStaff } from "@/lib/session";
 import { RECRUITERS, recruiter, recruiterPositions, triaged, approvals } from "@/lib/recruiterOpenings";
 import { aiMatches } from "@/lib/aiMatch";
@@ -14,10 +15,22 @@ export const dynamic = "force-dynamic";
 
 const k = (n: number | null) => (n ? `$${Math.round(n / 1000)}K` : "");
 
-export default async function RecruiterMatches({ searchParams }: { searchParams: Promise<{ r?: string }> }) {
+export default async function RecruiterMatches({ searchParams }: { searchParams: Promise<{ r?: string; v?: string }> }) {
   await requireStaff();
-  const r = recruiter((await searchParams).r ?? "") ?? RECRUITERS[0];
-  const [ps, t, ai, ok, hidden, people, contact, signed, events] = await Promise.all([recruiterPositions(r.key), triaged(r.key), aiMatches(), approvals(), hiddenMatches(), rows(), contactFor(r.key), signedBy(r.key), activity(r.key)]);
+  const sp = await searchParams;
+  const r = recruiter(sp.r ?? "") ?? RECRUITERS[0];
+  const view = sp.v === "matched" ? "matched" : "open";
+  const [ps, t, ai, ok, hidden, people, contact, signed, events] = await Promise.all([
+    recruiterPositions(r.key),
+    triaged(r.key),
+    aiMatches(),
+    approvals(),
+    hiddenMatches(),
+    rows(),
+    contactFor(r.key),
+    signedBy(r.key),
+    activity(r.key),
+  ]);
   const who = new Map(people.rows.map((x) => [x.id, x]));
   const worth = new Set(t?.yes ?? []);
   const cards: Card[] = ps
@@ -28,36 +41,108 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
         .filter((x) => !hidden[pairKey(p.id, x.id)] && who.has(x.id))
         .map((x) => {
           const c = who.get(x.id)!;
-          return { id: c.id, no: c.no, name: c.name, exp: c.teaser?.exp || c.more.headline || c.role, code: c.code, where: c.where, pay: c.pay, fit: x.fit, why: x.why, flag: x.flag ?? "", approved: (ok[p.id] ?? []).includes(c.id) };
+          return {
+            id: c.id,
+            no: c.no,
+            name: c.name,
+            exp: c.teaser?.exp || c.more.headline || c.role,
+            code: c.code,
+            where: c.where,
+            pay: c.pay,
+            fit: x.fit,
+            why: x.why,
+            flag: x.flag ?? "",
+            approved: (ok[p.id] ?? []).includes(c.id),
+          };
         });
-      return { id: p.id, title: p.title, meta: [p.location, [k(p.salary_min), p.salary_max !== p.salary_min ? k(p.salary_max) : ""].filter(Boolean).join("–")].filter(Boolean).join(" · "), matched: !!m, picks };
+      return {
+        id: p.id,
+        title: p.title,
+        meta: [p.location, [k(p.salary_min), p.salary_max !== p.salary_min ? k(p.salary_max) : ""].filter(Boolean).join("–")].filter(Boolean).join(" · "),
+        matched: !!m,
+        picks,
+      };
     })
     .sort((a, b) => Number(b.picks.some((x) => x.fit === "strong")) - Number(a.picks.some((x) => x.fit === "strong")) || b.picks.length - a.picks.length);
   const approved = cards.reduce((n, c) => n + c.picks.filter((x) => x.approved).length, 0);
   // Everything not matched yet, the ones worth matching first, for Heshy to tick.
   const others = ps
     .filter((p) => !ai[p.id])
-    .map((p) => ({ id: p.id, title: p.title, meta: [p.location, [k(p.salary_min), p.salary_max !== p.salary_min ? k(p.salary_max) : ""].filter(Boolean).join("–")].filter(Boolean).join(" · "), worth: worth.has(p.id) }))
+    .map((p) => ({
+      id: p.id,
+      title: p.title,
+      meta: [p.location, [k(p.salary_min), p.salary_max !== p.salary_min ? k(p.salary_max) : ""].filter(Boolean).join("–")].filter(Boolean).join(" · "),
+      worth: worth.has(p.id),
+    }))
     .sort((a, b) => Number(b.worth) - Number(a.worth));
   const waiting = others.filter((o) => o.worth).length;
   return (
-    <div style={{ display: "grid", gap: 14, paddingBlock: "8px 40px", maxWidth: 900 }}>
+    <div
+      style={{
+        display: "grid",
+        gap: 14,
+        paddingBlock: "8px 40px",
+        maxWidth: 900,
+      }}
+    >
       <RecruiterTabs on={r.key} />
       <p className="muted small" style={{ margin: 0 }}>
-        {ps.length} open jobs on <a href={r.board} target="_blank" rel="noreferrer">{r.name}&apos;s board</a>
+        {ps.length} open jobs on{" "}
+        <a href={r.board} target="_blank" rel="noreferrer">
+          {r.name}&apos;s board
+        </a>
         {t ? ` · ${worth.size} worth matching (checked ${new Date(t.at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })})` : " · not checked yet"}
-        {waiting ? ` · ${waiting} still being matched` : ""}
       </p>
-      <Board rec={r.key} name={r.name} cards={cards} others={others} approved={approved} waiting={waiting} checked={!!t} />
-      <Send
-        rec={r.key}
-        name={r.name}
-        approved={approved}
-        contact={{ person: contact.person, email: contact.email, phone: contact.phone }}
-        link={portalLink(contact)}
-        signed={signed ? `Agreement signed by ${signed.name}${signed.title ? `, ${signed.title}` : ""} on ${new Date(signed.at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York" })}.` : ""}
-        events={events.map((e) => ({ at: e.at, what: e.what }))}
-      />
+      <div
+        style={{
+          display: "flex",
+          gap: 0,
+          borderBottom: "2px solid var(--line, #e5e7eb)",
+        }}
+      >
+        {(
+          [
+            ["open", `Open jobs (${others.length})`],
+            ["matched", `Matched (${cards.length})${approved ? ` · ${approved} approved` : ""}`],
+          ] as const
+        ).map(([v, label]) => (
+          <Link
+            key={v}
+            href={`/admin/recruiter-matches?r=${r.key}&v=${v}`}
+            style={{
+              padding: "8px 16px",
+              fontWeight: 700,
+              color: "inherit",
+              textDecoration: "none",
+              marginBottom: -2,
+              borderBottom: view === v ? "3px solid #e6b333" : "3px solid transparent",
+              opacity: view === v ? 1 : 0.6,
+            }}
+          >
+            {label}
+          </Link>
+        ))}
+      </div>
+      <Board view={view} rec={r.key} name={r.name} cards={cards} others={others} approved={approved} waiting={waiting} checked={!!t} />
+      {view === "matched" && (
+        <Send
+          rec={r.key}
+          name={r.name}
+          approved={approved}
+          contact={{
+            person: contact.person,
+            email: contact.email,
+            phone: contact.phone,
+          }}
+          link={portalLink(contact)}
+          signed={
+            signed
+              ? `Agreement signed by ${signed.name}${signed.title ? `, ${signed.title}` : ""} on ${new Date(signed.at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York" })}.`
+              : ""
+          }
+          events={events.map((e) => ({ at: e.at, what: e.what }))}
+        />
+      )}
     </div>
   );
 }

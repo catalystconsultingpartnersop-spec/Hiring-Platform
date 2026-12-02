@@ -227,7 +227,7 @@ export async function matchBacklog(max = 2) {
   return n;
 }
 
-// Called by the 10-minute job: the boards refresh once a day (around 9am New York), matching continues a little each run.
+// Called by the 10-minute job: the boards refresh once a day (around 9am New York). Nothing is matched on its own.
 export async function recruitersTick() {
   const last = await getSetting<string>("rec_last_sync", "");
   const hourNY = Number(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "America/New_York" }));
@@ -235,5 +235,6 @@ export async function recruitersTick() {
     await setSetting("rec_last_sync", new Date().toISOString());
     await dailyRecruiters();
   }
-  return matchBacklog(1);
+  // Matching happens only when someone picks openings on the Recruiters page.
+  return 0;
 }
