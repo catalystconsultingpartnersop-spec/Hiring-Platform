@@ -87,11 +87,11 @@ export async function sendList(key: string, via: "email" | "whatsapp") {
   if (!n) return { error: "Approve someone first." };
   revalidatePath("/admin/recruiter-matches");
   if (via === "email") {
-    const res = await P.emailList(r, c, n);
+    const res = await P.emailList(r, c, n, (await P.editsFor(key)).note ?? "");
     return res?.ok === false ? { error: `The email didn't go out: ${res.error}` } : { done: `Emailed to ${c.email}.` };
   }
   const to = digits.length === 10 ? `1${digits}` : digits;
-  return { url: `https://wa.me/${to}?text=${encodeURIComponent(P.sendText(r, c, n))}` };
+  return { url: `https://wa.me/${to}?text=${encodeURIComponent(P.sendText(r, c, n, (await P.editsFor(key)).note ?? ""))}` };
 }
 
 export async function notInterested(positionId: string, on: boolean) {
@@ -109,6 +109,16 @@ export async function addOwnPick(positionId: string, candidateId: string, why: s
   const { addManualMatch } = await import("@/lib/openings");
   await addManualMatch(positionId, candidateId, me.name.split(" ")[0], why);
   await setApproved(positionId, candidateId, true);
+  revalidatePath("/admin/recruiter-matches");
+  return { ok: true };
+}
+
+// The wording a recruiter reads, edited by hand: the note on top and each person's title, reason, experience and comment.
+export async function saveWording(key: string, v: { note: string; pairs: Record<string, { role: string; why: string; exp: string; comment: string }> }) {
+  await requireStaff();
+  if (!recruiter(key)) return { error: "Unknown recruiter." };
+  const { saveEdits } = await import("@/lib/recruiterPortal");
+  await saveEdits(key, v);
   revalidatePath("/admin/recruiter-matches");
   return { ok: true };
 }

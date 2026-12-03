@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { byToken, groupsFor, noteVisit, sentItems, signedBy } from "@/lib/recruiterPortal";
+import { byToken, editsFor, groupsFor, noteVisit, sentItems, signedBy } from "@/lib/recruiterPortal";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +18,7 @@ export default async function RecruiterPage({ params }: { params: Promise<{ toke
   const p = await byToken(token);
   if (!p) notFound();
   const [groups, signed] = await Promise.all([sentItems(p.r.key).then((it) => groupsFor(p.r.key, it)), signedBy(p.r.key)]);
+  const note = (await editsFor(p.r.key)).note ?? "";
   // Link previews (WhatsApp, email scanners) aren't the recruiter looking.
   const ua = (await headers()).get("user-agent") ?? "";
   if (!/bot|crawl|spider|preview|whatsapp|facebookexternalhit|slack|telegram|skype|googleimageproxy|curl|wget/i.test(ua)) await noteVisit(p.r.key);
@@ -33,6 +34,7 @@ export default async function RecruiterPage({ params }: { params: Promise<{ toke
           {signed ? "" : " You'll sign our referral agreement once, the first time."}
         </p>
       </div>
+      {note && groups.length > 0 && <p style={{ margin: 0, borderLeft: "4px solid #f2b705", paddingLeft: 14, whiteSpace: "pre-wrap", fontSize: 17 }}>{note}</p>}
       {groups.length === 0 && <div className="panel">Nothing here yet. We&apos;ll add candidates as we match them.</div>}
       {groups.map((g) => (
         <div key={g.id} className="panel" style={{ display: "grid", gap: 12 }}>
@@ -55,6 +57,7 @@ export default async function RecruiterPage({ params }: { params: Promise<{ toke
                 {x.pay && <span style={{ background: "#f3f4f6", borderRadius: 6, padding: "2px 8px", fontWeight: 700 }}>{x.pay}</span>}
               </span>
               {x.why && <span style={{ fontWeight: 700 }}>{x.why}</span>}
+              {x.comment && <span style={{ background: "#fffbeb", borderLeft: "3px solid #f2b705", borderRadius: 4, padding: "6px 10px" }}>{x.comment}</span>}
               {x.checks.length > 0 && (
                 <span className="small" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                   {x.checks.map((c) => (

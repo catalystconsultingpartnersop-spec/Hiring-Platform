@@ -117,6 +117,7 @@ export default async function RecruiterCandidate({ params, searchParams }: { par
         <div className="panel panel-wash" style={{ display: "grid", gap: 4 }}>
           <strong>Why we matched them{g ? ` to “${g.job}”` : ""}</strong>
           <span>{teaser.why}</span>
+          {teaser.comment && <span style={{ borderLeft: "3px solid #f2b705", paddingLeft: 10 }}>{teaser.comment}</span>}
         </div>
       )}
 

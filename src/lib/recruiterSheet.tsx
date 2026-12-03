@@ -35,7 +35,7 @@ export function pagesOf(groups: PortalGroup[]) {
 
 // A recruiter's sheet: their opening (with their job code) on a dark bar, then each person we matched to it:
 // reference code, the reason, the experience, and only the checks we can stand behind. No names.
-export async function sheetImage(r: { name: string }, groups: PortalGroup[], pageNo: number, origin: string, link: string) {
+export async function sheetImage(r: { name: string }, groups: PortalGroup[], pageNo: number, origin: string, link: string, note = "") {
   const pages = pagesOf(groups);
   const total = pages.length;
   const page = Math.min(Math.max(1, pageNo), total);
@@ -45,10 +45,11 @@ export async function sheetImage(r: { name: string }, groups: PortalGroup[], pag
   const IN = W - 100 - 48;
   const lines = (s: string, px: number, w: number) => Math.max(1, Math.ceil((s.length * px) / w));
   const chipRows = (checks: string[]) => (checks.length ? Math.ceil(checks.reduce((n, c) => n + c.length * 10.5 + 60, 0) / IN) : 0);
-  const personH = (x: PortalGroup["people"][number]) => 26 + 44 + lines(x.why, 13.4, IN) * 35 + 10 + (x.exp ? lines(x.exp, 11, IN) * 30 + 6 : 0) + lines(`${x.where} ${x.pay}`, 10.5, IN) * 30 + 6 + chipRows(x.checks) * 46 + 22;
+  const personH = (x: PortalGroup["people"][number]) => 26 + 44 + lines(x.why, 13.4, IN) * 35 + 10 + (x.exp ? lines(x.exp, 11, IN) * 30 + 6 : 0) + lines(`${x.where} ${x.pay}`, 10.5, IN) * 30 + 6 + chipRows(x.checks) * 46 + (x.comment ? lines(x.comment, 12, IN - 30) * 31 + 34 : 0) + 22;
   const barH = (g: PortalGroup) => 34 + lines(g.job, 14.5, IN - 260) * 34 + 18;
   const est = (g: PortalGroup) => barH(g) + g.people.reduce((n, x) => n + personH(x), 0) + 4;
-  const H = 50 + 150 + part.reduce((n, g) => n + est(g) + 22, 0) + 170;
+  const noteH = note && page === 1 ? lines(note, 12.6, W - 150) * 34 + 48 : 0;
+  const H = 50 + 150 + noteH + part.reduce((n, g) => n + est(g) + 22, 0) + 170;
   const shortLink = link.replace(/^https?:\/\/(www\.)?/, "");
   return new ImageResponse(
     (
@@ -60,6 +61,9 @@ export async function sheetImage(r: { name: string }, groups: PortalGroup[], pag
           </div>
           {total > 1 ? <div style={{ display: "flex", fontSize: 22, color: "#6b7280" }}>{`${page} of ${total}`}</div> : null}
         </div>
+        {noteH ? (
+          <div style={{ display: "flex", height: noteH - 22, marginTop: 22, borderLeft: "5px solid #f2b705", padding: "2px 0 2px 20px", fontSize: 24, lineHeight: 1.4, color: "#111827", whiteSpace: "pre-wrap" }}>{note}</div>
+        ) : null}
         <div style={{ display: "flex", flexDirection: "column", marginTop: 26 }}>
           {part.map((g) => (
             <div key={g.id} style={{ display: "flex", flexDirection: "column", height: est(g), marginBottom: 22, border: "2px solid #e5e7eb", borderRadius: 22, overflow: "hidden" }}>
@@ -79,6 +83,9 @@ export async function sheetImage(r: { name: string }, groups: PortalGroup[], pag
                   <div style={{ display: "flex", fontSize: 26, fontWeight: 700, lineHeight: 1.32, marginTop: 12 }}>{x.why}</div>
                   {x.exp ? <div style={{ display: "flex", fontSize: 21, color: "#4b5563", marginTop: 8 }}>{x.exp}</div> : null}
                   <div style={{ display: "flex", fontSize: 20, color: "#6b7280", marginTop: 6 }}>{[x.where, x.pay].filter(Boolean).join(" · ")}</div>
+                  {x.comment ? (
+                    <div style={{ display: "flex", marginTop: 14, background: "#fffbeb", borderLeft: "4px solid #f2b705", borderRadius: 6, padding: "8px 14px", fontSize: 21, lineHeight: 1.4, color: "#111827" }}>{x.comment}</div>
+                  ) : null}
                   {x.checks.length ? (
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 12 }}>
                       {x.checks.map((c) => (

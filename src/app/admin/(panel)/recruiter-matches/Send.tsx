@@ -62,6 +62,9 @@ export function Send({ rec, name, approved, contact, link, signed, events }: { r
             Save
           </button>
         )}
+        <a className="btn btn-ghost btn-small" href={`/admin/recruiter-matches/edit?r=${rec}`}>
+          Edit what they&apos;ll read
+        </a>
         <a className="small" href={link} target="_blank" rel="noreferrer">
           See their page ↗
         </a>

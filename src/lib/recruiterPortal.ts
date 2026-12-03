@@ -188,7 +188,7 @@ export async function activity(key: string): Promise<Event[]> {
 
 // The list on their page and on the picture: each opening (with their own job code) and the people we sent for it.
 // Every check is worked out from what we actually know; anything we can't confirm is left off.
-export type PortalPerson = { id: string; code: string; no: number; role: string; exp: string; where: string; pay: string; why: string; checks: string[] };
+export type PortalPerson = { comment: string; id: string; code: string; no: number; role: string; exp: string; where: string; pay: string; why: string; checks: string[] };
 export type PortalGroup = { id: string; job: string; jobCode: string | null; jobMeta: string; people: PortalPerson[] };
 const kk = (n: number | null) => (n ? `$${Math.round(n / 1000)}K` : "");
 
@@ -215,6 +215,22 @@ const stateOf = (s: string | null | undefined) => {
   return null;
 };
 
+// Our own wording for a recruiter's page: a personal note on top, and for each person the title, the reason,
+// the experience line and a comment. Whatever is set here is exactly what they read; sending freezes the rest.
+const EDITS = "rec_edits";
+export type PairEdit = { role?: string; why?: string; exp?: string; comment?: string };
+export type RecEdits = { note?: string; pairs: Record<string, PairEdit> };
+export async function editsFor(key: string): Promise<RecEdits> {
+  return (await getSetting<Record<string, RecEdits>>(EDITS, {}))[key] ?? { pairs: {} };
+}
+export async function saveEdits(key: string, v: RecEdits) {
+  const all = await getSetting<Record<string, RecEdits>>(EDITS, {});
+  const clean = (x: string | undefined, n: number) => (x ?? "").trim().slice(0, n);
+  const pairs: Record<string, PairEdit> = { ...(all[key]?.pairs ?? {}) };
+  for (const [k, e] of Object.entries(v.pairs)) pairs[k] = { role: clean(e.role, 80), why: clean(e.why, 400), exp: clean(e.exp, 200), comment: clean(e.comment, 400) };
+  await setSetting(EDITS, { ...all, [key]: { note: clean(v.note, 600), pairs } });
+}
+
 // What a recruiter reads never names our team.
 export const noNames = (s: string) =>
   s
@@ -226,7 +242,7 @@ export async function groupsFor(key: string, items: Record<string, string[]>): P
   const { manualMatches } = await import("./openings");
   const { clipOf } = await import("./clipInfo");
   const { refCode } = await import("./format");
-  const [ps, ai, people, manual] = await Promise.all([recruiterPositions(key), aiMatches(), rows(), manualMatches()]);
+  const [ps, ai, people, manual, ed] = await Promise.all([recruiterPositions(key), aiMatches(), rows(), manualMatches(), editsFor(key)]);
   const ids = [...new Set(Object.values(items).flat())];
   const { data: raw } = ids.length ? await db().from("candidates").select("id, salary_min, salary_max, location_region, work_mode, application").in("id", ids) : { data: [] };
   const facts = new Map((raw ?? []).map((c) => [c.id as string, c]));
@@ -256,15 +272,17 @@ export async function groupsFor(key: string, items: Record<string, string[]>): P
           if (/^(now|immediately|asap|right away|available now)$/i.test(String(app.available ?? "").trim())) checks.push("Can start now");
           if (app.hours === "full") checks.push("Full-time");
           if (clipOf(app)) checks.push("30-second video");
+          const e = ed.pairs[`${p.id}:${id}`] ?? {};
           return {
             id,
             code: refCode(id),
             no: c.no,
-            role: c.teaser?.title || c.role || "Candidate",
-            exp: c.teaser?.exp || "",
+            comment: e.comment ?? "",
+            role: e.role || c.teaser?.title || c.role || "Candidate",
+            exp: e.exp ?? c.teaser?.exp ?? "",
             where: c.where,
             pay: c.pay,
-            why: noNames(manual[p.id]?.find((x) => x.id === id)?.why || ai[p.id]?.list.find((x) => x.id === id)?.why || c.teaser?.hook || ""),
+            why: e.why || noNames(manual[p.id]?.find((x) => x.id === id)?.why || ai[p.id]?.list.find((x) => x.id === id)?.why || c.teaser?.hook || ""),
             checks,
           };
         }),
@@ -286,20 +304,26 @@ export async function markSent(key: string, via: "email" | "whatsapp" | "link") 
     count += ids.length;
   }
   await setSetting(SENT, { ...all, [key]: mine });
+  // Lock the wording: what they were sent stays as sent, even if matching runs again later.
+  const ed = await editsFor(key);
+  const frozen: Record<string, PairEdit> = {};
+  for (const g of await groupsFor(key, mine)) for (const x of g.people) frozen[`${g.id}:${x.id}`] = { role: x.role, why: x.why, exp: x.exp, comment: x.comment };
+  await saveEdits(key, { note: ed.note, pairs: frozen });
   await logActivity("admin", "rec_sent", { rec: key, via, count, items: mine });
   return count;
 }
 
-export function sendText(r: Recruiter, c: Contact, n: number) {
+export function sendText(r: Recruiter, c: Contact, n: number, note = "") {
+  if (note) return `${note}\n\n${portalLink(c)}`;
   const first = c.person.split(" ")[0] || "there";
   return `Hi ${first}, here are ${n === 1 ? "a candidate" : `${n} candidates`} we met and interviewed for ${r.name}'s open roles.\n\nTap anyone who looks interesting to see their full profile, résumé and a 30-second video. Questions about a candidate? Message us right on their page.\n\n${portalLink(c)}`;
 }
 
-export async function emailList(r: Recruiter, c: Contact, n: number) {
+export async function emailList(r: Recruiter, c: Contact, n: number, note = "") {
   const k = kit;
   const html = layout(
     k.hi(c.person) +
-      k.p(`Here ${n === 1 ? "is a candidate" : `are ${n} candidates`} we met and interviewed for ${k.esc(r.name)}'s open roles.`) +
+      (note ? `<p style="margin:0 0 14px;white-space:pre-wrap">${k.esc(note)}</p>` : k.p(`Here ${n === 1 ? "is a candidate" : `are ${n} candidates`} we met and interviewed for ${k.esc(r.name)}'s open roles.`)) +
       `<p style="margin:0 0 14px"><a href="${portalLink(c)}"><img src="${portalLink(c)}/sheet/1.png" alt="Candidates for your open roles" style="width:100%;max-width:560px;border:1px solid #e5e7eb;border-radius:12px"></a></p>` +
       k.button(portalLink(c), "See the candidates") +
       k.quiet("Tap anyone who looks interesting to see their full profile, résumé and a 30-second video. Questions about a candidate? Message us right on their page."),
