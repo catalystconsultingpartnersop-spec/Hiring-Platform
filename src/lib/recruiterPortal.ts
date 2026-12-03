@@ -40,6 +40,11 @@ export async function contactFor(key: string): Promise<Contact> {
 
 export async function saveContact(key: string, v: { person: string; email: string; phone: string }) {
   const c = await contactFor(key);
+  // A note written to one person never carries over to someone else at the firm.
+  if (c.person.trim() && c.person.trim().toLowerCase() !== v.person.trim().toLowerCase()) {
+    const e = await getSetting<Record<string, { note?: string; pairs: Record<string, unknown> }>>("rec_edits", {});
+    if (e[key]?.note) await setSetting("rec_edits", { ...e, [key]: { ...e[key], note: "" } });
+  }
   const all = await contacts();
   await setSetting(CONTACTS, { ...all, [key]: { ...c, person: v.person.trim().slice(0, 80), email: v.email.trim().toLowerCase().slice(0, 120), phone: v.phone.trim().slice(0, 30) } });
 }
