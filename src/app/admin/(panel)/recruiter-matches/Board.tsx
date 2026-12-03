@@ -17,6 +17,7 @@ export type Pick = {
   why: string;
   flag: string;
   approved: boolean;
+  pitched: boolean;
 };
 export type Card = {
   id: string;
@@ -183,6 +184,11 @@ export function Board({
                     >
                       {x.approved ? "✓ Approved" : "Approve"}
                     </button>
+                    {x.approved && (
+                      <a className="btn btn-gold btn-small" href={`/admin/recruiter-matches/pitch?r=${rec}&p=${c.id}&c=${x.id}`}>
+                        {x.pitched ? "Note sent · edit" : "Write the note"}
+                      </a>
+                    )}
                     <button
                       type="button"
                       className="btn btn-ghost btn-small"
@@ -382,15 +388,7 @@ export function Board({
           <span>
             Approved for {name}: <strong>{approved}</strong>
           </span>
-          {approved > 0 && (
-            <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-              {Array.from({ length: sheets }, (_, i) => (
-                <a key={i} className="btn btn-gold btn-small" href={`/admin/recruiter-matches/sheet/${rec}-${i + 1}.png`} target="_blank">
-                  {sheets > 1 ? `Sheet ${i + 1} of ${sheets}` : `Make ${name}\u2019s sheet`}
-                </a>
-              ))}
-            </span>
-          )}
+          <span className="small muted">Each approved person gets their own note to {name}: press Write the note.</span>
         </div>
       )}
     </div>

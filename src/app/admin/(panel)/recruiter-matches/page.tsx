@@ -41,6 +41,8 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
     activity(r.key),
     skipped(),
   ]);
+  const { pitches } = await import("@/lib/recruiterPitch");
+  const sentPitch = new Set(Object.values(await pitches()).filter((x) => x.rec === r.key && x.sentAt).map((x) => `${x.positionId}:${x.candidateId}`));
   const manual = await manualMatches();
   const chosen = new Set(await greatPairs(r.key));
   const ps = all.filter((p) => !skip[p.id]);
@@ -69,6 +71,7 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
             why: x.why,
             flag: x.flag ?? "",
             approved: (ok[p.id] ?? []).includes(c.id),
+            pitched: sentPitch.has(`${p.id}:${c.id}`),
           };
         });
       return {

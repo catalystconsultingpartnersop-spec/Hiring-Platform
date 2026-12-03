@@ -6,6 +6,7 @@ import { recruiterThread, repFor } from "@/lib/ownerMessages";
 import { describe } from "@/lib/strengths";
 import { refCode } from "@/lib/format";
 import { clipOf } from "@/lib/clipInfo";
+import { clipChosen, pitchFor } from "@/lib/recruiterPitch";
 import { Thread } from "@/components/Thread";
 import { SignForm, TalkForm, UpdateForm } from "../../Forms";
 
@@ -25,6 +26,11 @@ export default async function RecruiterCandidate({ params, searchParams }: { par
   const groups = await groupsFor(p.r.key, items);
   const g = groups.find((x) => x.id === posId) ?? groups.find((x) => x.people.some((y) => y.id === id));
   const teaser = g?.people.find((x) => x.id === id);
+  const pitch = g ? await pitchFor(p.r.key, g.id, id) : null;
+  if (teaser && pitch) {
+    teaser.role = pitch.headline || teaser.role;
+    teaser.why = pitch.whyHim || teaser.why;
+  }
   const signed = await signedBy(p.r.key);
   const back = (
     <p className="small" style={{ margin: 0 }}>
@@ -55,7 +61,8 @@ export default async function RecruiterCandidate({ params, searchParams }: { par
   ]);
   if (!c) notFound();
   const d = describe(c.working_genius as string | null);
-  const hasClip = !!clipOf(c.application);
+  // The clip shows only where we chose to include it.
+  const hasClip = !!clipOf(c.application) && (await clipChosen(p.r.key, id));
   const highlights = ((c.highlights as string[] | null) ?? []).filter(Boolean);
   const last = ups?.[0]?.details as { status?: keyof typeof UPDATES; note?: string } | undefined;
 

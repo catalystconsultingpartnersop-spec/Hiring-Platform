@@ -122,3 +122,41 @@ export async function saveWording(key: string, v: { note: string; pairs: Record<
   revalidatePath("/admin/recruiter-matches");
   return { ok: true };
 }
+
+// The personal note for one opening and one person: open (draft once), save, send.
+export async function openPitch(key: string, positionId: string, candidateId: string) {
+  const me = await requireStaff();
+  if (!recruiter(key) || !ok(positionId) || !ok(candidateId)) return null;
+  const P = await import("@/lib/recruiterPitch");
+  return (await P.pitchFor(key, positionId, candidateId)) ?? (await P.savePitch(await P.draft(key, positionId, candidateId, me.name.split(" ")[0])));
+}
+
+export async function savePitchText(id: string, v: { message: string; headline: string; did: string; whyHim: string; basics: string; showClip: boolean }) {
+  await requireStaff();
+  const P = await import("@/lib/recruiterPitch");
+  const p = await P.pitchById(id);
+  if (!p) return { error: "Not found." };
+  await P.savePitch({ ...p, ...v, showClip: v.showClip && (await P.hasClip(p.candidateId)) });
+  return { ok: true };
+}
+
+export async function sendPitch(id: string, via: "whatsapp" | "email") {
+  const me = await requireStaff();
+  const P = await import("@/lib/recruiterPitch");
+  const { contactFor } = await import("@/lib/recruiterPortal");
+  const p = await P.pitchById(id);
+  if (!p) return { error: "Not found." };
+  const c = await contactFor(p.rec);
+  const digits = c.phone.replace(/\D/g, "");
+  if (via === "whatsapp" && digits.length < 10) return { error: "Add their WhatsApp number on the Matched tab first." };
+  if (via === "email" && !c.email) return { error: "Add their email on the Matched tab first." };
+  if (via === "email") {
+    const res = await P.emailPitch(p, { name: me.name, email: me.email });
+    if (res?.ok === false) return { error: `The email didn't go out: ${res.error}` };
+  }
+  const sent = await P.markPitchSent(p, via);
+  revalidatePath("/admin/recruiter-matches");
+  if (via === "email") return { done: `Emailed to ${c.email}.` };
+  const to = digits.length === 10 ? `1${digits}` : digits;
+  return { url: `https://wa.me/${to}?text=${encodeURIComponent(`${sent.message}\n${await P.pitchLink(sent)}`)}` };
+}
