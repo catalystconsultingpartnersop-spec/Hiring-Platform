@@ -108,6 +108,10 @@ export async function addOwnPick(positionId: string, candidateId: string, why: s
   if (!why.trim()) return { error: "Write why they're a good match." };
   const { addManualMatch } = await import("@/lib/openings");
   await addManualMatch(positionId, candidateId, me.name.split(" ")[0], why);
+  // If this pair was turned down before ("Not this one"), adding them by hand brings them back.
+  const { setMatchHidden } = await import("@/lib/matchHidden");
+  await setMatchHidden(positionId, candidateId, false, me.name);
+  await setSkipped(positionId, false);
   await setApproved(positionId, candidateId, true);
   revalidatePath("/admin/recruiter-matches");
   return { ok: true };

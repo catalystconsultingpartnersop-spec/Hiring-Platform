@@ -238,7 +238,7 @@ export function Board({
                 )}
               </div>
             ))}
-            <AddPick notYet={notYet} positionId={c.id} everyone={everyone.filter((p) => !c.picks.some((x) => x.id === p.id))} />
+            <AddPick onDone={setMsg} notYet={notYet} positionId={c.id} everyone={everyone.filter((p) => !c.picks.some((x) => x.id === p.id))} />
           </div>
         ))}
 
@@ -314,7 +314,7 @@ export function Board({
                   Not interested ✕
                 </button>
               </label>
-              {addFor === o.id && <AddPick notYet={notYet} positionId={o.id} everyone={everyone} startOpen onClose={() => setAddFor(null)} />}
+              {addFor === o.id && <AddPick onDone={setMsg} notYet={notYet} positionId={o.id} everyone={everyone} startOpen onClose={() => setAddFor(null)} />}
               </div>
             ))}
             {!shown.length && <span className="small muted">Nothing found.</span>}
@@ -400,7 +400,7 @@ export function Board({
 }
 
 // Someone the matching missed: find them by name or number, say why, and they go on as approved.
-function AddPick({ notYet, positionId, everyone, startOpen, onClose }: { notYet: { id: string; name: string; status: string }[]; positionId: string; everyone: { id: string; no: number; name: string; exp: string }[]; startOpen?: boolean; onClose?: () => void }) {
+function AddPick({ onDone, notYet, positionId, everyone, startOpen, onClose }: { onDone: (m: string) => void; notYet: { id: string; name: string; status: string }[]; positionId: string; everyone: { id: string; no: number; name: string; exp: string }[]; startOpen?: boolean; onClose?: () => void }) {
   const [open, setOpenRaw] = useState(!!startOpen);
   const setOpen = (v: boolean) => {
     setOpenRaw(v);
@@ -461,6 +461,7 @@ function AddPick({ notYet, positionId, everyone, startOpen, onClose }: { notYet:
               const r = await addOwnPick(positionId, who!, why);
               if (r && "error" in r && r.error) setErr(r.error);
               else {
+                onDone(`${picked?.name ?? "They"} is added and approved. Find them under Matched.`);
                 setOpen(false);
                 setWho(null);
                 setWhy("");
