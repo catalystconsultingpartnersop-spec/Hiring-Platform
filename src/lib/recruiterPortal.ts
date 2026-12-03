@@ -236,6 +236,17 @@ export async function saveEdits(key: string, v: RecEdits) {
   await setSetting(EDITS, { ...all, [key]: { note: clean(v.note, 600), pairs } });
 }
 
+// Our own reminders to check something ("tenure unconfirmed", "years not stated") never reach a recruiter.
+const CHECK_WORDS = /unconfirm|not (stated|recorded|confirmed|on file)|unknown|\bconfirm\b|\bask\b|unclear/i;
+export const forRecruiter = (s: string) =>
+  s
+    .replace(/\s*\(([^)]*)\)/g, (m, inner: string) => (CHECK_WORDS.test(inner) ? "" : m))
+    .split(";")
+    .map((x) => x.trim())
+    .filter((x) => x && !CHECK_WORDS.test(x))
+    .join("; ")
+    .replace(/[;,]\s*$/, "");
+
 // What a recruiter reads never names our team.
 export const noNames = (s: string) =>
   s
@@ -284,9 +295,10 @@ export async function groupsFor(key: string, items: Record<string, string[]>): P
             no: c.no,
             comment: e.comment ?? "",
             role: e.role || c.teaser?.title || c.role || "Candidate",
-            exp: e.exp ?? c.teaser?.exp ?? "",
-            where: c.where,
-            pay: c.pay,
+            exp: e.exp ?? forRecruiter(c.teaser?.exp ?? ""),
+            // Unknowns stay off what a recruiter reads.
+            where: c.where.includes("(ask)") ? (c.where.includes(" · ") ? c.where.split(" · ").slice(1).join(" · ") : "") : c.where,
+            pay: /^Pay: open$/i.test(c.pay) ? "" : c.pay,
             why: e.why || noNames(manual[p.id]?.find((x) => x.id === id)?.why || ai[p.id]?.list.find((x) => x.id === id)?.why || c.teaser?.hook || ""),
             checks,
           };

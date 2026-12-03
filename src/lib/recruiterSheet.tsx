@@ -45,8 +45,8 @@ export async function sheetImage(r: { name: string }, groups: PortalGroup[], pag
   const IN = W - 100 - 48;
   const lines = (s: string, px: number, w: number) => Math.max(1, Math.ceil((s.length * px) / w));
   const chipRows = (checks: string[]) => (checks.length ? Math.ceil(checks.reduce((n, c) => n + c.length * 10.5 + 60, 0) / IN) : 0);
-  const personH = (x: PortalGroup["people"][number]) => 26 + 44 + lines(x.why, 13.4, IN) * 35 + 10 + (x.exp ? lines(x.exp, 11, IN) * 30 + 6 : 0) + lines(`${x.where} ${x.pay}`, 10.5, IN) * 30 + 6 + chipRows(x.checks) * 46 + (x.comment ? lines(x.comment, 12, IN - 30) * 31 + 34 : 0) + 22;
-  const barH = (g: PortalGroup) => 34 + lines(g.job, 14.5, IN - 260) * 34 + 18;
+  const personH = (x: PortalGroup["people"][number]) => 26 + 44 + lines(x.why, 13.4, IN) * 35 + 10 + (x.exp ? lines(x.exp, 11, IN) * 30 + 6 : 0) + (x.where || x.pay ? lines(`${x.where} ${x.pay}`, 10.5, IN) * 30 + 6 : 0) + chipRows(x.checks) * 46 + (x.comment ? lines(x.comment, 12, IN - 30) * 31 + 34 : 0) + 22;
+  const barH = (g: PortalGroup) => 34 + lines(g.job, 14.5, IN - 320) * 34 + 18;
   const est = (g: PortalGroup) => barH(g) + g.people.reduce((n, x) => n + personH(x), 0) + 4;
   const noteH = note && page === 1 ? lines(note, 12.6, W - 150) * 34 + 48 : 0;
   const H = 50 + 150 + noteH + part.reduce((n, g) => n + est(g) + 22, 0) + 170;
@@ -68,11 +68,11 @@ export async function sheetImage(r: { name: string }, groups: PortalGroup[], pag
           {part.map((g) => (
             <div key={g.id} style={{ display: "flex", flexDirection: "column", height: est(g), marginBottom: 22, border: "2px solid #e5e7eb", borderRadius: 22, overflow: "hidden" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", background: "#111827", color: "#fff", padding: "16px 24px", height: barH(g) }}>
-                <div style={{ display: "flex", flexDirection: "column", width: IN - 260 }}>
+                <div style={{ display: "flex", flexDirection: "column", width: IN - 320 }}>
                   <div style={{ display: "flex", fontSize: 15, fontWeight: 700, letterSpacing: 1.5, color: "#f2c94c" }}>{g.jobCode ? `YOUR OPENING · JOB ${g.jobCode}` : "YOUR OPENING"}</div>
                   <div style={{ display: "flex", fontSize: 27, fontWeight: 700, marginTop: 2, lineHeight: 1.25 }}>{g.job}</div>
                 </div>
-                <div style={{ display: "flex", fontSize: 20, color: "#cbd5e1", marginTop: 20 }}>{g.jobMeta || " "}</div>
+                <div style={{ display: "flex", flexShrink: 0, whiteSpace: "nowrap", fontSize: 20, color: "#cbd5e1", marginTop: 20 }}>{g.jobMeta || " "}</div>
               </div>
               {g.people.map((x, i) => (
                 <div key={x.id} style={{ display: "flex", flexDirection: "column", height: personH(x), padding: "22px 24px 0", borderTop: i ? "2px solid #eef0f3" : "0" }}>
@@ -82,7 +82,7 @@ export async function sheetImage(r: { name: string }, groups: PortalGroup[], pag
                   </div>
                   <div style={{ display: "flex", fontSize: 26, fontWeight: 700, lineHeight: 1.32, marginTop: 12 }}>{x.why}</div>
                   {x.exp ? <div style={{ display: "flex", fontSize: 21, color: "#4b5563", marginTop: 8 }}>{x.exp}</div> : null}
-                  <div style={{ display: "flex", fontSize: 20, color: "#6b7280", marginTop: 6 }}>{[x.where, x.pay].filter(Boolean).join(" · ")}</div>
+                  {x.where || x.pay ? <div style={{ display: "flex", fontSize: 20, color: "#6b7280", marginTop: 6 }}>{[x.where, x.pay].filter(Boolean).join(" · ")}</div> : null}
                   {x.comment ? (
                     <div style={{ display: "flex", marginTop: 14, background: "#fffbeb", borderLeft: "4px solid #f2b705", borderRadius: 6, padding: "8px 14px", fontSize: 21, lineHeight: 1.4, color: "#111827" }}>{x.comment}</div>
                   ) : null}
