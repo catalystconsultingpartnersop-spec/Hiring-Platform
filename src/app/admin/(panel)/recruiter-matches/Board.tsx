@@ -411,8 +411,8 @@ function AddPick({ positionId, everyone, startOpen, onClose }: { positionId: str
   const [pending, start] = useTransition();
   if (!open)
     return (
-      <button type="button" className="small" style={{ justifySelf: "start", background: "none", border: 0, textDecoration: "underline", cursor: "pointer", color: "inherit", padding: "6px 0 0" }} onClick={() => setOpen(true)}>
-        + Add someone it didn&apos;t pick
+      <button type="button" className="btn btn-ghost btn-small" style={{ justifySelf: "start", marginTop: 8 }} onClick={() => setOpen(true)}>
+        + Add one of your candidates
       </button>
     );
   const words = q.toLowerCase().replace("#", "").split(/\s+/).filter(Boolean);
