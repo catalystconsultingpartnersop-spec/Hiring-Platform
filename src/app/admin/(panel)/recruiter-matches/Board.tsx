@@ -73,6 +73,7 @@ export function Board({
   const [ticked, setTicked] = useState<string[]>([]);
   // One opening at a time, right from its row; several can run at once.
   const [busy, setBusy] = useState<string[]>([]);
+  const [addFor, setAddFor] = useState<string | null>(null);
   const matchOne = async (id: string) => {
     setBusy((b) => [...b, id]);
     const n = await matchPicked(rec, [id]).catch(() => 0);
@@ -256,8 +257,8 @@ export function Board({
           </div>
           <div style={{ display: "grid", gap: 2 }}>
             {shown.map((o) => (
+              <div key={o.id}>
               <label
-                key={o.id}
                 style={{
                   display: "flex",
                   gap: 10,
@@ -286,6 +287,17 @@ export function Board({
                 </button>
                 <button
                   type="button"
+                  className="btn btn-ghost btn-small"
+                  style={{ whiteSpace: "nowrap" }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setAddFor(addFor === o.id ? null : o.id);
+                  }}
+                >
+                  + Add someone
+                </button>
+                <button
+                  type="button"
                   title="Not interested"
                   className="small muted"
                   style={{ background: "none", border: 0, cursor: "pointer", color: "inherit", whiteSpace: "nowrap" }}
@@ -298,6 +310,8 @@ export function Board({
                   Not interested ✕
                 </button>
               </label>
+              {addFor === o.id && <AddPick positionId={o.id} everyone={everyone} startOpen onClose={() => setAddFor(null)} />}
+              </div>
             ))}
             {!shown.length && <span className="small muted">Nothing found.</span>}
           </div>
@@ -384,8 +398,12 @@ export function Board({
 }
 
 // Someone the matching missed: find them by name or number, say why, and they go on as approved.
-function AddPick({ positionId, everyone }: { positionId: string; everyone: { id: string; no: number; name: string; exp: string }[] }) {
-  const [open, setOpen] = useState(false);
+function AddPick({ positionId, everyone, startOpen, onClose }: { positionId: string; everyone: { id: string; no: number; name: string; exp: string }[]; startOpen?: boolean; onClose?: () => void }) {
+  const [open, setOpenRaw] = useState(!!startOpen);
+  const setOpen = (v: boolean) => {
+    setOpenRaw(v);
+    if (!v) onClose?.();
+  };
   const [q, setQ] = useState("");
   const [who, setWho] = useState<string | null>(null);
   const [why, setWhy] = useState("");
