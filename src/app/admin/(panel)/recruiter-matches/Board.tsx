@@ -31,6 +31,7 @@ export type Card = {
 export type Other = { id: string; title: string; url: string; details: string; meta: string; worth: boolean };
 
 export function Board({
+  notYet,
   everyone,
   gone,
   view,
@@ -42,6 +43,7 @@ export function Board({
   waiting,
   checked,
 }: {
+  notYet: { id: string; name: string; status: string }[];
   everyone: { id: string; no: number; name: string; exp: string }[];
   gone: { id: string; title: string }[];
   view: "open" | "matched";
@@ -236,7 +238,7 @@ export function Board({
                 )}
               </div>
             ))}
-            <AddPick positionId={c.id} everyone={everyone.filter((p) => !c.picks.some((x) => x.id === p.id))} />
+            <AddPick notYet={notYet} positionId={c.id} everyone={everyone.filter((p) => !c.picks.some((x) => x.id === p.id))} />
           </div>
         ))}
 
@@ -312,7 +314,7 @@ export function Board({
                   Not interested ✕
                 </button>
               </label>
-              {addFor === o.id && <AddPick positionId={o.id} everyone={everyone} startOpen onClose={() => setAddFor(null)} />}
+              {addFor === o.id && <AddPick notYet={notYet} positionId={o.id} everyone={everyone} startOpen onClose={() => setAddFor(null)} />}
               </div>
             ))}
             {!shown.length && <span className="small muted">Nothing found.</span>}
@@ -398,7 +400,7 @@ export function Board({
 }
 
 // Someone the matching missed: find them by name or number, say why, and they go on as approved.
-function AddPick({ positionId, everyone, startOpen, onClose }: { positionId: string; everyone: { id: string; no: number; name: string; exp: string }[]; startOpen?: boolean; onClose?: () => void }) {
+function AddPick({ notYet, positionId, everyone, startOpen, onClose }: { notYet: { id: string; name: string; status: string }[]; positionId: string; everyone: { id: string; no: number; name: string; exp: string }[]; startOpen?: boolean; onClose?: () => void }) {
   const [open, setOpenRaw] = useState(!!startOpen);
   const setOpen = (v: boolean) => {
     setOpenRaw(v);
@@ -417,6 +419,7 @@ function AddPick({ positionId, everyone, startOpen, onClose }: { positionId: str
     );
   const words = q.toLowerCase().replace("#", "").split(/\s+/).filter(Boolean);
   const found = words.length ? everyone.filter((p) => words.every((w) => `${p.name} ${refCode(p.id)} ${p.exp}`.toLowerCase().includes(w))).slice(0, 6) : [];
+  const off = words.length ? notYet.filter((p) => words.every((w) => p.name.toLowerCase().includes(w))).slice(0, 4) : [];
   const picked = everyone.find((p) => p.id === who);
   return (
     <div style={{ borderTop: "1px solid var(--line, #e5e7eb)", paddingTop: 10, display: "grid", gap: 8 }}>
@@ -435,6 +438,15 @@ function AddPick({ positionId, everyone, startOpen, onClose }: { positionId: str
               <strong>{p.name}</strong> <span className="muted">{refCode(p.id)} · {p.exp}</span>
             </button>
           ))}
+          {off.map((p) => (
+            <span key={p.id} className="small muted">
+              <strong>{p.name}</strong> isn&apos;t on the site yet ({p.status}). Once they&apos;re listed they can be added here.{" "}
+              <a href={`/admin/candidates/${p.id}`} target="_blank" rel="noreferrer">
+                Open their page ↗
+              </a>
+            </span>
+          ))}
+          {words.length > 0 && !found.length && !off.length && <span className="small muted">Nobody by that name. Try part of the name, or their C- code.</span>}
         </>
       )}
       <textarea className="textarea" rows={2} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Why they're a good match (this is what the recruiter sees)" />

@@ -1,3 +1,4 @@
+import { db } from "@/lib/db";
 import Link from "next/link";
 import { requireStaff } from "@/lib/session";
 import { greatPairs, skipped, RECRUITERS, recruiter, recruiterPositions, triaged, approvals } from "@/lib/recruiterOpenings";
@@ -43,6 +44,9 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
   ]);
   const sentPitch = await (await import("@/lib/recruiterLetters")).sentPairs(r.key);
   const manual = await manualMatches();
+  // People who aren't on the site yet: shown in the add box with the reason, so nobody wonders where they went.
+  const { data: offSite } = await db().from("candidates").select("id, full_name, status").neq("status", "listed").limit(2000);
+  const notYet = (offSite ?? []).map((c) => ({ id: c.id as string, name: (c.full_name as string) ?? "", status: String(c.status ?? "").replace(/_/g, " ") }));
   const chosen = new Set(await greatPairs(r.key));
   const ps = all.filter((p) => !skip[p.id]);
   const gone = all.filter((p) => skip[p.id]).map((p) => ({ id: p.id, title: p.title }));
@@ -172,7 +176,7 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
         ))}
       </div>
       {view === "great" && <Great items={great} />}
-      {view !== "great" && <Board everyone={people.rows.map((x) => ({ id: x.id, no: x.no, name: x.name, exp: x.teaser?.exp || x.more.headline || x.role }))} gone={gone} view={view} rec={r.key} name={r.name} cards={cards} others={others} approved={approved} waiting={waiting} checked={!!t} />}
+      {view !== "great" && <Board notYet={notYet} everyone={people.rows.map((x) => ({ id: x.id, no: x.no, name: x.name, exp: x.teaser?.exp || x.more.headline || x.role }))} gone={gone} view={view} rec={r.key} name={r.name} cards={cards} others={others} approved={approved} waiting={waiting} checked={!!t} />}
       {view === "matched" && (
         <Send
           rec={r.key}
