@@ -388,7 +388,18 @@ export function Board({
           <span>
             Approved for {name}: <strong>{approved}</strong>
           </span>
-          <span className="small muted">Each approved person gets their own note to {name}: press Write the note.</span>
+          {approved > 0 && (
+            <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              <a className="btn btn-gold btn-small" href={`/admin/recruiter-matches/send?r=${rec}`}>
+                Send to {name}
+              </a>
+              {Array.from({ length: sheets }, (_, i) => (
+                <a key={i} className="small" href={`/admin/recruiter-matches/sheet/${rec}-${i + 1}.png`} target="_blank">
+                  {sheets > 1 ? `Sheet ${i + 1}` : "Sheet"}
+                </a>
+              ))}
+            </span>
+          )}
         </div>
       )}
     </div>

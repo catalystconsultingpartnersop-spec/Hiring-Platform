@@ -160,3 +160,45 @@ export async function sendPitch(id: string, via: "whatsapp" | "email") {
   const to = digits.length === 10 ? `1${digits}` : digits;
   return { url: `https://wa.me/${to}?text=${encodeURIComponent(`${sent.message}\n${await P.pitchLink(sent)}`)}` };
 }
+
+export async function openAll(key: string) {
+  const me = await requireStaff();
+  if (!recruiter(key)) return null;
+  const P = await import("@/lib/recruiterPitch");
+  const { approvals, recruiterPositions, skipped } = await import("@/lib/recruiterOpenings");
+  const [ok, ps, skip, all] = await Promise.all([approvals(), recruiterPositions(key), skipped(), P.pitches()]);
+  const sent = new Set(Object.values(all).filter((p) => p.rec === key && p.sentAt).map((p) => `${p.positionId}:${p.candidateId}`));
+  const pairs = ps.filter((p) => !skip[p.id]).flatMap((p) => (ok[p.id] ?? []).filter((c) => !sent.has(`${p.id}:${c}`)).map((c) => ({ positionId: p.id, candidateId: c })));
+  if (!pairs.length) return null;
+  return P.openBundle(key, pairs, me.name.split(" ")[0]);
+}
+
+export async function saveBundleText(id: string, message: string) {
+  await requireStaff();
+  const P = await import("@/lib/recruiterPitch");
+  const b = await P.bundleById(id);
+  if (!b) return { error: "Not found." };
+  await P.saveBundle({ ...b, message });
+  return { ok: true };
+}
+
+export async function sendBundle(id: string, via: "whatsapp" | "email") {
+  const me = await requireStaff();
+  const P = await import("@/lib/recruiterPitch");
+  const { contactFor } = await import("@/lib/recruiterPortal");
+  const b = await P.bundleById(id);
+  if (!b) return { error: "Not found." };
+  const c = await contactFor(b.rec);
+  const digits = c.phone.replace(/\D/g, "");
+  if (via === "whatsapp" && digits.length < 10) return { error: "Add their WhatsApp number on the Matched tab first." };
+  if (via === "email" && !c.email) return { error: "Add their email on the Matched tab first." };
+  if (via === "email") {
+    const res = await P.emailBundle(b, { name: me.name, email: me.email });
+    if (res?.ok === false) return { error: `The email didn't go out: ${res.error}` };
+  }
+  const sent = await P.markBundleSent(b, via);
+  revalidatePath("/admin/recruiter-matches");
+  if (via === "email") return { done: `Emailed to ${c.email}.` };
+  const to = digits.length === 10 ? `1${digits}` : digits;
+  return { url: `https://wa.me/${to}?text=${encodeURIComponent(`${sent.message}\n${await P.bundleLink(sent)}`)}` };
+}

@@ -120,3 +120,62 @@ export async function emailPitch(p: Pitch, from: { name: string; email: string }
   // From the person who wrote it, and replies go straight back to them.
   return sendEmail({ to: c.email, subject: `${job}: I have someone for it`, audience: "owner", html, fromName: from.name, replyTo: from.email });
 }
+
+// Several people in one send: one message with a short personal paragraph for each, and one page with each note in turn.
+export type Bundle = { id: string; rec: string; pairs: string[]; message: string; by: string; sentAt?: string; via?: "whatsapp" | "email" };
+const BKEY = "rec_bundles";
+export async function bundles(): Promise<Record<string, Bundle>> {
+  return getSetting<Record<string, Bundle>>(BKEY, {});
+}
+export async function bundleById(id: string) {
+  return (await bundles())[id] ?? null;
+}
+export async function saveBundle(b: Bundle) {
+  const all = await bundles();
+  all[b.id] = { ...b, message: b.message.trim().slice(0, 4000) };
+  await setSetting(BKEY, all);
+  return all[b.id];
+}
+export const bundleLink = async (b: Bundle) => `${portalLink(await contactFor(b.rec))}/b/${b.id}`;
+
+// Everyone approved and not sent yet gets a note drafted; the open (unsent) bundle is reused so edits aren't lost.
+export async function openBundle(rec: string, pairs: { positionId: string; candidateId: string }[], by: string) {
+  // Draft the missing notes, then write them in one go (two page loads at once must not lose each other's notes).
+  const have = await pitches();
+  const find = (x: { positionId: string; candidateId: string }) => Object.values(have).find((p) => p.rec === rec && p.positionId === x.positionId && p.candidateId === x.candidateId);
+  const fresh = await Promise.all(pairs.filter((x) => !find(x)).map((x) => draft(rec, x.positionId, x.candidateId, by)));
+  if (fresh.length) {
+    const now = await pitches();
+    for (const f of fresh) if (!Object.values(now).some((p) => p.rec === rec && p.positionId === f.positionId && p.candidateId === f.candidateId)) now[f.id] = f;
+    await setSetting(KEY, now);
+  }
+  const ps = (await Promise.all(pairs.map((x) => pitchFor(rec, x.positionId, x.candidateId)))).filter((p): p is Pitch => !!p);
+  const ids = ps.map((p) => `${p.positionId}:${p.candidateId}`);
+  const open = Object.values(await bundles()).find((b) => b.rec === rec && !b.sentAt);
+  const jobs = await recruiterPositions(rec);
+  const contact = await contactFor(rec);
+  const first = contact.person.split(" ")[0];
+  const para = (p: Pitch) => `${jobs.find((j) => j.id === p.positionId)?.title ?? "Your opening"}: ${p.whyHim}`;
+  const message = `Hi${first ? ` ${first}` : ""}, I was going through your openings and a few of them made me think of people we know.\n\n${ps.map(para).join("\n\n")}\n\nThe link has more on each one:`;
+  if (open && (open.pairs ?? []).join() === ids.join()) return open;
+  return saveBundle({ id: open?.id ?? randomBytes(9).toString("base64url"), rec, pairs: ids, message, by });
+}
+
+export async function bundleNotes(b: Bundle) {
+  const all = Object.values(await pitches());
+  return (b.pairs ?? []).map((k) => all.find((p) => p.rec === b.rec && `${p.positionId}:${p.candidateId}` === k)).filter((p): p is Pitch => !!p);
+}
+
+export async function markBundleSent(b: Bundle, via: "whatsapp" | "email") {
+  for (const p of await bundleNotes(b)) await markPitchSent(p, via);
+  return saveBundle({ ...b, sentAt: new Date().toISOString(), via });
+}
+
+export async function emailBundle(b: Bundle, from: { name: string; email: string }) {
+  const c = await contactFor(b.rec);
+  const k = kit;
+  const link = await bundleLink(b);
+  const n = (b.pairs ?? []).length;
+  const html = layout(`<p style="margin:0 0 14px;white-space:pre-wrap">${k.esc(b.message)}</p>` + k.button(link, n === 1 ? "See who it is" : `See all ${n}`), "owner");
+  return sendEmail({ to: c.email, subject: n === 1 ? "I have someone for your opening" : `${n} people for your openings`, audience: "owner", html, fromName: from.name, replyTo: from.email });
+}
