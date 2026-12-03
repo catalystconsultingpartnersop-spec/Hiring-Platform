@@ -47,7 +47,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ token: string; 
     return new NextResponse(new Uint8Array(pdf), { headers: { "Content-Type": type, "Content-Disposition": `${ext === "pdf" ? "inline" : "attachment"}; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(filename)}`, "Cache-Control": "private, no-store" } });
   }
   const k = kind === "photo" ? "photo" : "video";
-  const { clipChosen } = await import("@/lib/recruiterPitch");
+  const { clipChosen } = await import("@/lib/recruiterLetters");
   if (!(await clipChosen(p.r.key, id))) return new NextResponse("Not found", { status: 404 });
   const { data } = await db().storage.from("resumes").download(clipPath(id, k));
   if (!data) return new NextResponse("Not found", { status: 404 });

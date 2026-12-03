@@ -184,11 +184,7 @@ export function Board({
                     >
                       {x.approved ? "✓ Approved" : "Approve"}
                     </button>
-                    {x.approved && (
-                      <a className="btn btn-gold btn-small" href={`/admin/recruiter-matches/pitch?r=${rec}&p=${c.id}&c=${x.id}`}>
-                        {x.pitched ? "Note sent · edit" : "Write the note"}
-                      </a>
-                    )}
+                    {x.pitched && <span className="small muted" style={{ alignSelf: "center" }}>letter sent</span>}
                     <button
                       type="button"
                       className="btn btn-ghost btn-small"
@@ -390,14 +386,9 @@ export function Board({
           </span>
           {approved > 0 && (
             <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-              <a className="btn btn-gold btn-small" href={`/admin/recruiter-matches/send?r=${rec}`}>
-                Send to {name}
+              <a className="btn btn-gold btn-small" href={`/admin/recruiter-matches/letters?r=${rec}`}>
+                Write to {name}
               </a>
-              {Array.from({ length: sheets }, (_, i) => (
-                <a key={i} className="small" href={`/admin/recruiter-matches/sheet/${rec}-${i + 1}.png`} target="_blank">
-                  {sheets > 1 ? `Sheet ${i + 1}` : "Sheet"}
-                </a>
-              ))}
             </span>
           )}
         </div>

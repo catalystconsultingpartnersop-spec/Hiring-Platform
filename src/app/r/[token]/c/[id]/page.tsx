@@ -6,7 +6,7 @@ import { recruiterThread, repFor } from "@/lib/ownerMessages";
 import { describe } from "@/lib/strengths";
 import { refCode } from "@/lib/format";
 import { clipOf } from "@/lib/clipInfo";
-import { clipChosen, pitchFor } from "@/lib/recruiterPitch";
+import { clipChosen, letterFor } from "@/lib/recruiterLetters";
 import { Thread } from "@/components/Thread";
 import { SignForm, TalkForm, UpdateForm } from "../../Forms";
 
@@ -26,11 +26,7 @@ export default async function RecruiterCandidate({ params, searchParams }: { par
   const groups = await groupsFor(p.r.key, items);
   const g = groups.find((x) => x.id === posId) ?? groups.find((x) => x.people.some((y) => y.id === id));
   const teaser = g?.people.find((x) => x.id === id);
-  const pitch = g ? await pitchFor(p.r.key, g.id, id) : null;
-  if (teaser && pitch) {
-    teaser.role = pitch.headline || teaser.role;
-    teaser.why = pitch.whyHim || teaser.why;
-  }
+  const letter = g ? await letterFor(p.r.key, g.id, id) : null;
   const signed = await signedBy(p.r.key);
   const back = (
     <p className="small" style={{ margin: 0 }}>
@@ -120,13 +116,17 @@ export default async function RecruiterCandidate({ params, searchParams }: { par
         </div>
       )}
 
-      {teaser?.why && (
-        <div className="panel panel-wash" style={{ display: "grid", gap: 4 }}>
-          <strong>Why we matched them{g ? ` to “${g.job}”` : ""}</strong>
-          <span>{teaser.why}</span>
-          {teaser.comment && <span style={{ borderLeft: "3px solid #f2b705", paddingLeft: 10 }}>{teaser.comment}</span>}
+      {letter ? (
+        <div className="panel panel-wash" style={{ display: "grid", gap: 6, fontFamily: "Georgia, serif", fontSize: 17, lineHeight: 1.6 }}>
+          <span style={{ whiteSpace: "pre-wrap" }}>{letter.body}</span>
+          <span style={{ fontStyle: "italic" }}>{letter.sign}</span>
         </div>
-      )}
+      ) : teaser?.why ? (
+        <div className="panel panel-wash" style={{ display: "grid", gap: 4 }}>
+          <strong>Why we thought of them{g ? ` for “${g.job}”` : ""}</strong>
+          <span>{teaser.why}</span>
+        </div>
+      ) : null}
 
       {(d || highlights.length > 0 || c.summary) && (
         <div style={{ display: "grid", gap: 8 }}>
