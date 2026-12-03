@@ -98,7 +98,9 @@ export async function openPacket(rec: string, by: string): Promise<Packet | null
   const [ok, ps, skip, done, all, contact] = await Promise.all([approvals(), recruiterPositions(rec), skipped(), sentPairs(rec), packets(), contactFor(rec)]);
   const pairs = ps.filter((p) => !skip[p.id]).flatMap((p) => (ok[p.id] ?? []).map((c) => ({ positionId: p.id, candidateId: c }))).filter((x) => !done.has(pageKey(x)));
   const open = Object.values(all).find((k) => k.rec === rec && !k.sentAt);
-  if (!pairs.length) return open && open.pages.length ? open : null;
+  // Whoever has it open signs it (unless the signature was changed by hand).
+  const signFor = (k?: Packet) => (!k || k.sign === k.by ? by : k.sign);
+  if (!pairs.length) return open && open.pages.length ? (open.by === by ? open : put({ ...open, sign: signFor(open), by })) : null;
   const have = new Map((open?.pages ?? []).map((p) => [pageKey(p), p]));
   const missing = pairs.filter((x) => !have.has(pageKey(x)));
   let fresh: LetterPage[] = [];
@@ -135,7 +137,7 @@ export async function openPacket(rec: string, by: string): Promise<Packet | null
   const kept = new Map((now?.pages ?? []).map((p) => [pageKey(p), p]));
   for (const f of fresh) if (!kept.has(pageKey(f))) kept.set(pageKey(f), f);
   const pages = pairs.map((x) => kept.get(pageKey(x))).filter((p): p is LetterPage => !!p);
-  return put({ id: now?.id ?? randomBytes(9).toString("base64url"), rec, greeting: now?.greeting ?? (first ? `${first},` : "Hi,"), sign: now?.sign ?? by, pages, by });
+  return put({ id: now?.id ?? randomBytes(9).toString("base64url"), rec, greeting: now?.greeting ?? (first ? `${first},` : "Hi,"), sign: signFor(now), pages, by });
 }
 
 export async function saveWords(id: string, v: { greeting: string; sign: string; pages: { key: string; re: string; body: string; showClip: boolean; out: boolean }[] }) {
