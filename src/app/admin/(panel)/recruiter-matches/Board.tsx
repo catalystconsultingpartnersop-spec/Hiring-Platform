@@ -2,6 +2,7 @@
 
 import { refCode } from "@/lib/format";
 import { useState, useTransition } from "react";
+import { JobTitle } from "./JobTitle";
 import { addOwnPick, notInterested, approve, notThis, checkBoard, matchPicked, matchAgain } from "./actions";
 
 export type Pick = {
@@ -20,11 +21,13 @@ export type Pick = {
 export type Card = {
   id: string;
   title: string;
+  url: string;
+  details: string;
   meta: string;
   matched: boolean;
   picks: Pick[];
 };
-export type Other = { id: string; title: string; meta: string; worth: boolean };
+export type Other = { id: string; title: string; url: string; details: string; meta: string; worth: boolean };
 
 export function Board({
   everyone,
@@ -120,7 +123,7 @@ export function Board({
               }}
             >
               <div>
-                <strong>{c.title}</strong>
+                <JobTitle title={c.title} url={c.url} details={c.details} />
                 <div className="small muted">{[name, c.meta].filter(Boolean).join(" · ")}</div>
               </div>
               <button
@@ -266,7 +269,7 @@ export function Board({
               >
                 <input type="checkbox" checked={ticked.includes(o.id)} onChange={() => tick(o.id)} />
                 <span>
-                  <strong>{o.title}</strong> <span className="small muted">{o.meta}</span>
+                  <JobTitle title={o.title} url={o.url} details={o.details} /> <span className="small muted">{o.meta}</span>
                   {o.worth ? null : <span className="small muted"> · not flagged as worth matching</span>}
                 </span>
                 <button

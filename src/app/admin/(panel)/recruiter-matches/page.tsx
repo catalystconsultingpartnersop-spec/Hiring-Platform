@@ -15,6 +15,13 @@ export const metadata = { title: "Recruiters" };
 export const maxDuration = 300;
 export const dynamic = "force-dynamic";
 
+// Their posting's link and what it says (we keep both in the opening's description).
+const postUrl = (d: string | null) => [...String(d ?? "").matchAll(/https?:\/\/\S+/g)].pop()?.[0] ?? "";
+const postText = (d: string | null) =>
+  String(d ?? "")
+    .replace(/\n*Posted on [^\n]*job board: \S+\s*$/, "")
+    .trim()
+    .slice(0, 1500);
 const k = (n: number | null) => (n ? `$${Math.round(n / 1000)}K` : "");
 
 export default async function RecruiterMatches({ searchParams }: { searchParams: Promise<{ r?: string; v?: string }> }) {
@@ -67,6 +74,8 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
       return {
         id: p.id,
         title: p.title,
+        url: postUrl(p.description),
+        details: postText(p.description),
         meta: [p.location, [k(p.salary_min), p.salary_max !== p.salary_min ? k(p.salary_max) : ""].filter(Boolean).join("–")].filter(Boolean).join(" · "),
         matched: !!m,
         picks,
@@ -85,6 +94,8 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
             positionId: p.id,
             candidateId: c.id,
             job: p.title,
+            url: postUrl(p.description),
+            details: postText(p.description),
             jobMeta: [p.location, [k(p.salary_min), p.salary_max !== p.salary_min ? k(p.salary_max) : ""].filter(Boolean).join("–")].filter(Boolean).join(" · "),
             name: c.name,
             no: c.no,
@@ -103,6 +114,8 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
     .map((p) => ({
       id: p.id,
       title: p.title,
+      url: postUrl(p.description),
+      details: postText(p.description),
       meta: [p.location, [k(p.salary_min), p.salary_max !== p.salary_min ? k(p.salary_max) : ""].filter(Boolean).join("–")].filter(Boolean).join(" · "),
       worth: worth.has(p.id),
     }))

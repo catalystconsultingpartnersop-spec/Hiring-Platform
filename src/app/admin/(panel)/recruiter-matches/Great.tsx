@@ -3,8 +3,9 @@
 import { refCode } from "@/lib/format";
 import { useState, useTransition } from "react";
 import { approve, notThis } from "./actions";
+import { JobTitle } from "./JobTitle";
 
-export type GreatItem = { positionId: string; candidateId: string; job: string; jobMeta: string; name: string; no: number; exp: string; why: string; flag: string };
+export type GreatItem = { positionId: string; candidateId: string; job: string; url: string; details: string; jobMeta: string; name: string; no: number; exp: string; why: string; flag: string };
 
 // The matches the AI would bet on. Approve sends them to Matched; No hides the pair and teaches the matching.
 export function Great({ items }: { items: GreatItem[] }) {
@@ -18,8 +19,10 @@ export function Great({ items }: { items: GreatItem[] }) {
         const key = `${g.positionId}:${g.candidateId}`;
         return (
           <div key={key} className="panel" style={{ display: "grid", gap: 4, borderColor: "#f2d27a", background: "#fffbeb" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-              <strong style={{ fontSize: 17 }}>{g.job}</strong>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "flex-start" }}>
+              <span style={{ flex: "1 1 320px", minWidth: 0 }}>
+                <JobTitle title={g.job} url={g.url} details={g.details} big />
+              </span>
               <span style={{ display: "flex", gap: 6 }}>
                 <button type="button" className="btn btn-gold btn-small" disabled={pending} onClick={() => start(async () => approve(g.positionId, g.candidateId, true))}>
                   Approve
