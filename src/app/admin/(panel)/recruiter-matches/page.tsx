@@ -175,7 +175,7 @@ export default async function RecruiterMatches({ searchParams }: { searchParams:
           </Link>
         ))}
       </div>
-      {view === "great" && <Great items={great} />}
+      {view === "great" && <Great items={great} notYet={notYet} everyone={people.rows.map((x) => ({ id: x.id, no: x.no, name: x.name, exp: x.teaser?.exp || x.more.headline || x.role }))} jobs={all.map((p) => ({ id: p.id, title: p.title, meta: [p.location, [k(p.salary_min), p.salary_max !== p.salary_min ? k(p.salary_max) : ""].filter(Boolean).join("–")].filter(Boolean).join(" · ") }))} />}
       {view !== "great" && <Board notYet={notYet} everyone={people.rows.map((x) => ({ id: x.id, no: x.no, name: x.name, exp: x.teaser?.exp || x.more.headline || x.role }))} gone={gone} view={view} rec={r.key} name={r.name} cards={cards} others={others} approved={approved} waiting={waiting} checked={!!t} />}
       {view === "matched" && (
         <Send

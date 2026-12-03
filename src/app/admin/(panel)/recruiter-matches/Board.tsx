@@ -400,7 +400,7 @@ export function Board({
 }
 
 // Someone the matching missed: find them by name or number, say why, and they go on as approved.
-function AddPick({ onDone, notYet, positionId, everyone, startOpen, onClose }: { onDone: (m: string) => void; notYet: { id: string; name: string; status: string }[]; positionId: string; everyone: { id: string; no: number; name: string; exp: string }[]; startOpen?: boolean; onClose?: () => void }) {
+export function AddPick({ onDone, notYet, positionId, everyone, startOpen, onClose }: { onDone: (m: string) => void; notYet: { id: string; name: string; status: string }[]; positionId: string; everyone: { id: string; no: number; name: string; exp: string }[]; startOpen?: boolean; onClose?: () => void }) {
   const [open, setOpenRaw] = useState(!!startOpen);
   const setOpen = (v: boolean) => {
     setOpenRaw(v);
