@@ -123,7 +123,8 @@ export async function syncRecruiter(r: Recruiter) {
     if (!error) added++;
   }
   const live = new Set(jobs.map((j) => j.ext));
-  const gone = (data ?? []).filter((p) => p.status === "open" && !live.has(String(p.source).slice(prefix.length))).map((p) => p.id);
+  // Jobs we added from a flyer aren't on the board; they stay open until we close them.
+  const gone = (data ?? []).filter((p) => p.status === "open" && !String(p.source).slice(prefix.length).startsWith("flyer-") && !live.has(String(p.source).slice(prefix.length))).map((p) => p.id);
   if (gone.length) await db().from("positions").update({ status: "closed" }).in("id", gone);
   await logActivity("system", "recruiter_sync", { recruiter: r.key, jobs: jobs.length, added, closed: gone.length });
   return { jobs: jobs.length, added, closed: gone.length };
@@ -293,7 +294,11 @@ export async function recruitersTick() {
     await dailyRecruiters();
   }
   // Every opening worth a look gets matched in the background, a few at a time; only the sure ones reach Great matches.
-  let n = 0;
+  // Jobs from a recruiter's flyer go first.
+  let n = await (await import("./recruiterFlyer")).flyerTick(8).catch((e) => {
+    console.error("flyer jobs", e);
+    return 0;
+  });
   for (const r of RECRUITERS) n += await matchNext(r, 6 - n);
   // Then re-pick the great ones (only when the strong picks changed).
   for (const r of RECRUITERS) await rankGreat(r).catch((e) => console.error("great matches", e));
