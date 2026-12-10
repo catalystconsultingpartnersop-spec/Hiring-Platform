@@ -8,7 +8,7 @@ const ERRORS: Record<string, string> = {
   "google-cancelled": "Google sign-in was cancelled. Try again whenever you're ready.",
 };
 
-export const metadata = { title: "Sign in" };
+export const metadata = { title: "Sign in", robots: { index: false, follow: false } };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const sp = await searchParams;

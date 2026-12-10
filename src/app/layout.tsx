@@ -16,6 +16,9 @@ import { candidateOnly } from "@/lib/candidateMode";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
+  // Tells Google the one true address of every page: the page's own path with nothing after the "?".
+  // Without it, links like ?applied=1 or ?c=… count as separate copies of the same page.
+  alternates: { canonical: "./" },
   title: { default: `${brandName()} | A revolutionary way to hire`, template: `%s | ${brandName()}` },
   description:
     "Looking to hire? We already met your next candidate. Tell us what you need, and half an hour later you can have a qualified candidate to consider.",

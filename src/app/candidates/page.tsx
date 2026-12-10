@@ -3,6 +3,7 @@ import { WATCH_WORDS } from "@/lib/roleWatch";
 import { ROLE_LIST } from "@/lib/writingHelp";
 import { Seen } from "@/components/Seen";
 import { HelpPill } from "./HelpPill";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { currentOwner } from "@/lib/session";
 import { OwnerMatchNote } from "@/components/OwnerMatchNote";
@@ -37,7 +38,24 @@ function href(f: CatalogFilters, change: Partial<CatalogFilters>) {
   return s ? `/candidates?${s}` : "/candidates";
 }
 
-export const metadata = { title: "Browse candidates" };
+// Every filter combination is its own address, and Google was reading over a thousand of them as copies of one page.
+// So: the plain page and each role page ("bookkeeper candidates") are real pages Google may list. Any other mix of
+// filters points back to its role page (or the plain page) and is marked "don't list", while its links stay followable.
+export async function generateMetadata({ searchParams }: PageProps<"/candidates">): Promise<Metadata> {
+  const sp = await searchParams;
+  const used = KEYS.filter((k) => typeof sp[k] === "string" && sp[k]);
+  const asked = typeof sp.role === "string" ? sp.role : "";
+  // Only a role that listed candidates actually have gets its own page; a made-up ?role=… never does.
+  const real = asked ? (await allListed()).rows.some((c) => rolesOf(c).includes(asked)) : false;
+  const role = real ? asked : "";
+  const main = role ? `/candidates?role=${encodeURIComponent(role)}` : "/candidates";
+  const plain = used.length === 0 || (used.length === 1 && used[0] === "role" && real);
+  return {
+    title: role ? `${role} candidates` : "Browse candidates",
+    alternates: { canonical: main },
+    ...(plain ? {} : { robots: { index: false, follow: true } }),
+  };
+}
 
 export default async function Catalog({ searchParams }: PageProps<"/candidates">) {
   const sp = await searchParams;
