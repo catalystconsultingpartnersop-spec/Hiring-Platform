@@ -29,7 +29,19 @@ export function ApplyFlow({
   startFirst?: string;
 }) {
   const [state, action, pending] = useActionState<ApplyState, FormData>(
-    submitApplication,
+    // A weak connection can drop the upload. Try once more quietly; if it still doesn't go through,
+    // say so on the form and keep everything they typed, instead of sending them to an error page.
+    async (prev, fd) => {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          return await submitApplication(prev, fd);
+        } catch (e) {
+          if (!(e instanceof TypeError) && !/fetch|network|load failed/i.test(String((e as Error)?.message ?? ""))) throw e;
+          if (attempt === 0) await new Promise((r) => setTimeout(r, 1500));
+        }
+      }
+      return { ...prev, error: "That didn't go through. It looks like the connection dropped. Everything you typed is still here: please press the button again." };
+    },
     startToken ? { ok: true, token: startToken, first: startFirst } : {},
   );
   const [booked, setBooked] = useState<{ when: string; manage: string } | null>(null);

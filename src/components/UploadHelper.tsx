@@ -53,6 +53,9 @@ export function UploadHelper() {
           return;
         }
       }
+      // Wait a tick first. When nothing needed shrinking we get here while the browser is still in the middle of the
+      // first submit, and Chrome ignores a second submit asked for at that moment (the button then needs a second tap).
+      await new Promise((r) => setTimeout(r, 0));
       ready = true;
       form.requestSubmit((e.submitter as HTMLElement | null) ?? undefined);
     };
