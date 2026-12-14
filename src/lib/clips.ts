@@ -475,19 +475,20 @@ export async function makeWaitingClips(max = 1) {
     .limit(300);
   // First, a quick look at who was on calls not counted yet: that's how the site learns who our own team is.
   await learnTeam(((calls ?? []) as unknown as { candidate_id: string; meet_space: string }[]), 25).catch(() => {});
-  const rows = (calls ?? []) as unknown as { candidate_id: string; candidates: { application: Record<string, string> | null } | null }[];
+  const rows = (calls ?? []) as unknown as { candidate_id: string; ends_at: string; candidates: { application: Record<string, string> | null } | null }[];
   const seen = new Set<string>();
   const uniq = rows.filter((r) => r.candidates && !seen.has(r.candidate_id) && seen.add(r.candidate_id));
   const done = uniq.filter((r) => clipOf(r.candidates!.application)).length;
   // A failed one waits six hours before another try (half an hour if it only ran out of time), unless the failure was a setting on Google's side
   // (then it's tried again as soon as that's fixed).
-  const resting = (a: Record<string, string> | null) =>
-    !!a?.clip_tried_at && Date.now() - Date.parse(a.clip_tried_at) < (/took too long|^ffmpeg null/i.test(a.clip_error ?? "") ? 30 * 60e3 : 6 * 36e5) && !/has not been used|is disabled|isn't connected/i.test(a.clip_error ?? "") &&
+  // A call from more than three days ago won't change on Google's side any more: it's looked at once a week, not four times a day.
+  const resting = (a: Record<string, string> | null, endsAt?: string) =>
+    !!a?.clip_tried_at && Date.now() - Date.parse(a.clip_tried_at) < (/took too long|^ffmpeg null/i.test(a.clip_error ?? "") ? 30 * 60e3 : endsAt && Date.now() - Date.parse(endsAt) > 3 * 864e5 ? 7 * 864e5 : 6 * 36e5) && !/has not been used|is disabled|isn't connected/i.test(a.clip_error ?? "") &&
     // Notes written before the site learned to handle calls with no written record: those get a new try now.
     !/is the candidate\.$|without the rep\.$|\(best: candidate 0s, others 0s|shown as "[^"]*"\)\.$|^No 30 seconds where the candidate does most/.test(a.clip_error ?? "");
   // Older clips that should be made again the careful way go first, then calls that have none yet.
-  const fresh = uniq.filter((r) => !clipOf(r.candidates!.application) && !resting(r.candidates!.application));
-  const redo = uniq.filter((r) => clipIsOld(clipOf(r.candidates!.application)) && !resting(r.candidates!.application));
+  const fresh = uniq.filter((r) => !clipOf(r.candidates!.application) && !resting(r.candidates!.application, r.ends_at));
+  const redo = uniq.filter((r) => clipIsOld(clipOf(r.candidates!.application)) && !resting(r.candidates!.application, r.ends_at));
   // A call with no recording fails in a second: don't let those use up the run. Keep going
   // until enough clips are made or the time is nearly up.
   const began = Date.now();

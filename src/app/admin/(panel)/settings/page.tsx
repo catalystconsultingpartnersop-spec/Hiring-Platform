@@ -77,7 +77,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
           </a>
         ) : (
           <p className="notice" style={{ margin: 0 }}>
-            Not set up yet. Google needs this return address on file: <code>{callsRedirectUri()}</code>
+            Not set up yet. Google needs this return address on file: <code style={{ overflowWrap: "anywhere" }}>{callsRedirectUri()}</code>
           </p>
         )}
       </section>

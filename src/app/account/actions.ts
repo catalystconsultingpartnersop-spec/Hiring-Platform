@@ -45,6 +45,23 @@ export async function saveOwnerPosition(_prev: SetupState, form: FormData): Prom
   };
   const { ROLE_LIST } = await import("@/lib/writingHelp");
   const role = ROLE_LIST.find((r) => title.toLowerCase().includes(r.toLowerCase())) ?? null;
+  // Sent twice (a double tap, or coming back and saving again)? Keep one: the same open position is updated, not added again.
+  const { data: mine } = await db().from("positions").select("id, title").eq("owner_id", owner.id).eq("status", "open");
+  const same = (mine ?? []).find((p) => String(p.title ?? "").trim().toLowerCase() === title.toLowerCase());
+  if (same) {
+    const { error: e2 } = await db()
+      .from("positions")
+      .update({
+        location: get("location").slice(0, 120) || null,
+        salary_min: num(get("salary_min")),
+        salary_max: num(get("salary_max")),
+        needs: get("needs").slice(0, 300) || null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", same.id);
+    if (e2) return { error: "Couldn't save that just now. Try again in a minute." };
+    redirect("/account?hiring=saved#hiring");
+  }
   const { error } = await db()
     .from("positions")
     .insert({
