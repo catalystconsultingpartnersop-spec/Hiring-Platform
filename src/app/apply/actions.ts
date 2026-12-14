@@ -31,6 +31,7 @@ export type ApplyState = {
   token?: string | null; // lets them book a call without signing in
   first?: string;
   fields?: Record<string, string>;
+  resumeMissed?: boolean; // we took the application without the file their phone couldn't send
   reachOut?: string; // their rep's first name, when that rep reaches out instead of showing times
 };
 
@@ -54,7 +55,9 @@ export async function submitApplication(_prev: ApplyState, form: FormData): Prom
 
   const resume = form.get("resume");
   const hasResume = resume instanceof File && resume.size > 0;
-  const noResume = form.get("no_resume") === "on";
+  // Their phone couldn't send the file (some phones and filters block uploads): take the application anyway and say so.
+  const resumeFailed = form.get("resume_failed") === "on";
+  const noResume = form.get("no_resume") === "on" || resumeFailed;
   if (!hasResume && !noResume) return fail("Please attach your resume, or tick that you don't have one yet.");
   if (hasResume) {
     if (resume.size > MAX_RESUME) return fail("That resume is over 4 MB. Try a smaller PDF.");
@@ -75,7 +78,7 @@ export async function submitApplication(_prev: ApplyState, form: FormData): Prom
         phone,
         application: {
           looking_for,
-          ...(hasResume ? {} : { no_resume: "yes" }),
+          ...(hasResume ? {} : resumeFailed ? { resume_failed: "yes" } : { no_resume: "yes" }),
           ...(cleanAvailability(form.get("available")) ? { available: cleanAvailability(form.get("available")) } : {}),
           ...(cleanHours(form.get("hours")) ? { hours: cleanHours(form.get("hours")) } : {}),
         },
@@ -118,7 +121,7 @@ export async function submitApplication(_prev: ApplyState, form: FormData): Prom
     `New candidate: ${full_name}${candidateId ? "" : " (not saved on the site; details below)"}`,
     `<p><strong>${escapeHtml(full_name)}</strong>, ${escapeHtml(email)}, ${escapeHtml(phone)}</p>
 <p>Looking for: ${escapeHtml(looking_for)}</p>
-${hasResume ? "" : "<p><strong>No resume yet.</strong> They said they don't have one; the rep will build it with them on the call.</p>"}
+${hasResume ? "" : resumeFailed ? "<p><strong>Their resume didn't upload.</strong> They have one, but their phone couldn't send it. Ask them to email or WhatsApp it.</p>" : "<p><strong>No resume yet.</strong> They said they don't have one; the rep will build it with them on the call.</p>"}
 ${candidateId ? `<p><a href="${teamUrl()}/admin/candidates/${candidateId}">Open in admin</a></p>` : "<p><strong>This application couldn't be saved to the site, so this email is the only copy.</strong> The resume, if they sent one, is attached.</p>"}`,
     {
       replyTo: email,

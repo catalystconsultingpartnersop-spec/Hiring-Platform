@@ -32,13 +32,37 @@ export function ApplyFlow({
     // A weak connection can drop the upload. Try once more quietly; if it still doesn't go through,
     // say so on the form and keep everything they typed, instead of sending them to an error page.
     async (prev, fd) => {
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          return await submitApplication(prev, fd);
-        } catch (e) {
-          if (!(e instanceof TypeError) && !/fetch|network|load failed/i.test(String((e as Error)?.message ?? ""))) throw e;
-          if (attempt === 0) await new Promise((r) => setTimeout(r, 1500));
+      const flaky = (e: unknown) => e instanceof TypeError || /fetch|network|load failed/i.test(String((e as Error)?.message ?? ""));
+      const send = async (data: FormData) => {
+        for (let attempt = 0; ; attempt++) {
+          try {
+            return await submitApplication(prev, data);
+          } catch (e) {
+            if (!flaky(e)) throw e;
+            if (attempt === 1) return null;
+            await new Promise((r) => setTimeout(r, 1500));
+          }
         }
+      };
+      // Read the resume into memory first: a file that lives in a cloud folder on the phone can fail halfway through sending.
+      const file = fd.get("resume");
+      const hasFile = file instanceof File && file.size > 0;
+      if (hasFile) {
+        try {
+          fd.set("resume", new File([await file.arrayBuffer()], file.name, { type: file.type }));
+        } catch {
+          return { ...prev, error: "We couldn't open that file from your phone. Pick it again, or take a clear photo of your resume instead." };
+        }
+      }
+      const first = await send(fd);
+      if (first) return first;
+      // Some phones and filters don't let a file upload through. Don't lose the person over it: send everything else.
+      if (hasFile) {
+        const bare = new FormData();
+        for (const [k, val] of fd.entries()) if (k !== "resume") bare.append(k, val);
+        bare.set("resume_failed", "on");
+        const second = await send(bare);
+        if (second) return second.ok ? { ...second, resumeMissed: true } : second;
       }
       return { ...prev, error: "That didn't go through. It looks like the connection dropped. Everything you typed is still here: please press the button again." };
     },
@@ -92,6 +116,11 @@ export function ApplyFlow({
     return (
       <div className="apply-card">
         <ScrollHere />
+        {state.resumeMissed && (
+          <p className="notice" style={{ margin: "0 0 14px" }}>
+            <strong>We have your details.</strong> Your resume didn&rsquo;t come through from this phone, and that&rsquo;s fine: we&rsquo;ll get it from you when we talk.
+          </p>
+        )}
         <p className="apply-step">You&rsquo;re all set</p>
         <h2>Thanks, {state.first}! {state.reachOut} will reach out to you.</h2>
         <p>
@@ -122,6 +151,11 @@ export function ApplyFlow({
     return (
       <div className="apply-card">
         <ScrollHere />
+        {state.resumeMissed && (
+          <p className="notice" style={{ margin: "0 0 14px" }}>
+            <strong>We have your details.</strong> Your resume didn&rsquo;t come through from this phone, and that&rsquo;s fine: we&rsquo;ll get it from you when we talk.
+          </p>
+        )}
         <p className="apply-step">Step 2 of 2</p>
         <h2>Thanks, {state.first}! Now pick a time to talk.</h2>
         {job && (
