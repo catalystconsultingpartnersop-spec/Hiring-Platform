@@ -417,7 +417,10 @@ export async function makeClip(candidateId: string): Promise<{ ok: boolean; erro
     const raw = ((e as Error).message ?? String(e)).slice(0, 300);
     // "ffmpeg null" is the video tool being stopped for taking too long: a slow moment, not a real problem.
     const slow = /^ffmpeg null/.test(raw);
-    const error = slow ? "The recording took too long to read. Trying again soon." : raw;
+    // Google takes a while to finish a recording after a call: on the day of the call that's a wait, not a problem.
+    const { data: last } = await db().from("onboarding_calls").select("ends_at").eq("candidate_id", candidateId).neq("status", "cancelled").not("meet_space", "is", null).order("starts_at", { ascending: false }).limit(1);
+    const today = !!last?.[0]?.ends_at && Date.now() - Date.parse(last[0].ends_at as string) < 864e5;
+    const error = slow ? "The recording took too long to read. Trying again soon." : today && /no finished recording/i.test(raw) ? "Google is still preparing the recording. Checking again every 15 minutes." : raw;
     const { data: fresh } = await db().from("candidates").select("application").eq("id", candidateId).maybeSingle();
     const app = { ...((fresh?.application as Record<string, string>) ?? {}) };
     app.clip_error = error;
@@ -483,7 +486,7 @@ export async function makeWaitingClips(max = 1) {
   // (then it's tried again as soon as that's fixed).
   // A call from more than three days ago won't change on Google's side any more: it's looked at once a week, not four times a day.
   const resting = (a: Record<string, string> | null, endsAt?: string) =>
-    !!a?.clip_tried_at && Date.now() - Date.parse(a.clip_tried_at) < (/took too long|^ffmpeg null/i.test(a.clip_error ?? "") ? 30 * 60e3 : endsAt && Date.now() - Date.parse(endsAt) > 3 * 864e5 ? 7 * 864e5 : 6 * 36e5) && !/has not been used|is disabled|isn't connected/i.test(a.clip_error ?? "") &&
+    !!a?.clip_tried_at && Date.now() - Date.parse(a.clip_tried_at) < (/took too long|^ffmpeg null/i.test(a.clip_error ?? "") ? 30 * 60e3 : /no finished recording|still preparing/i.test(a.clip_error ?? "") && endsAt && Date.now() - Date.parse(endsAt) < 864e5 ? 15 * 60e3 : endsAt && Date.now() - Date.parse(endsAt) > 3 * 864e5 ? 7 * 864e5 : 6 * 36e5) && !/has not been used|is disabled|isn't connected/i.test(a.clip_error ?? "") &&
     // Notes written before the site learned to handle calls with no written record: those get a new try now.
     !/is the candidate\.$|without the rep\.$|\(best: candidate 0s, others 0s|shown as "[^"]*"\)\.$|^No 30 seconds where the candidate does most/.test(a.clip_error ?? "");
   // Older clips that should be made again the careful way go first, then calls that have none yet.
