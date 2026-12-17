@@ -132,3 +132,38 @@ const KEEP_CAPS = /\b(hr|it|aba|ot|pt|cpa|qa|ap|ar|cna|rn|lpn|lmsw|lcsw|bcba|rbt
 export function lowerRole(role: string): string {
   return role.toLowerCase().replace(KEEP_CAPS, (m) => m.toUpperCase());
 }
+
+// One way to write a place, however it was typed: "Brooklyn", "Brooklyn NY" and "brooklyn, ny" all read "Brooklyn, NY".
+// More than one place ("Lakewood/ Monsey") stays more than one: "Lakewood, NJ / Monsey, NY".
+const STATE_SHORT: Record<string, string> = { "new york": "NY", "new jersey": "NJ", connecticut: "CT", pennsylvania: "PA", florida: "FL", california: "CA", indiana: "IN", maryland: "MD", ohio: "OH", illinois: "IL", michigan: "MI", texas: "TX" };
+const STATE_FULL: Record<string, string> = Object.fromEntries(Object.entries(STATE_SHORT).map(([full, short]) => [short, full.replace(/\b\w/g, (m) => m.toUpperCase())]));
+const HOME_STATE: Record<string, string> = { brooklyn: "NY", monsey: "NY", "staten island": "NY", bronx: "NY", queens: "NY", manhattan: "NY", monroe: "NY", "kiryas joel": "NY", "far rockaway": "NY", "five towns": "NY", "spring valley": "NY", lakewood: "NJ", linden: "NJ", passaic: "NJ", teaneck: "NJ", jackson: "NJ", "toms river": "NJ", deal: "NJ" };
+
+export function areaParts(raw: string | null | undefined): string[] {
+  const one = (s: string) => {
+    let t = s.replace(/\s+/g, " ").replace(/\s*,\s*/g, ", ").trim().replace(/[.,]+$/, "");
+    if (!t) return "";
+    const low = t.toLowerCase();
+    if (STATE_SHORT[low]) return STATE_FULL[STATE_SHORT[low]];
+    if (STATE_FULL[t.toUpperCase()] && t.length === 2) return STATE_FULL[t.toUpperCase()];
+    // The state at the end, spelled out or short, with or without a comma.
+    let state = "";
+    const m = low.match(/^(.*?)[, ]+(new york|new jersey|connecticut|pennsylvania|florida|california|indiana|maryland|ohio|illinois|michigan|texas|[a-z]{2})$/);
+    if (m && m[1].trim() && (STATE_SHORT[m[2]] || STATE_FULL[m[2].toUpperCase()])) {
+      state = STATE_SHORT[m[2]] ?? m[2].toUpperCase();
+      t = t.slice(0, m[1].length).trim().replace(/,$/, "");
+    }
+    const city = t.replace(/\b[a-z]/g, (x) => x.toUpperCase());
+    state ||= HOME_STATE[city.toLowerCase()] ?? "";
+    return state ? `${city}, ${state}` : city;
+  };
+  const parts = [...new Set(String(raw ?? "").split(/\s*(?:\/|\bor\b|&|\band\b)\s*/i).map(one).filter(Boolean))];
+  // "New York / Brooklyn": the city already says the state.
+  const cities = parts.filter((p) => p.includes(", "));
+  return parts.filter((p) => p.includes(", ") || !cities.some((c) => STATE_FULL[c.split(", ").pop()!] === p));
+}
+
+export function tidyArea(raw: string | null | undefined): string | null {
+  const parts = areaParts(raw);
+  return parts.length ? parts.join(" / ") : null;
+}

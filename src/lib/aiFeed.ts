@@ -1,6 +1,6 @@
 import { allListed, applyFilters, getTiers, industriesOf, rolesOf, type CatalogFilters } from "@/lib/catalog";
 import type { FeeTier, PublicCandidate } from "@/lib/db";
-import { feeFor, LEVEL_LABEL, refCode, salaryRange, siteUrl, WORK_MODE_LABEL } from "@/lib/format";
+import { areaParts, feeFor, LEVEL_LABEL, refCode, salaryRange, siteUrl, WORK_MODE_LABEL } from "@/lib/format";
 import { profileOf, TRAITS } from "@/lib/strengths";
 
 // The collection, written plainly for AI assistants that are sent to find someone for a business owner.
@@ -58,7 +58,7 @@ export function aiCandidate(c: PublicCandidate, tiers: FeeTier[]): AiCandidate {
 export async function aiCandidates(f: CatalogFilters = {}) {
   const [{ rows }, tiers] = await Promise.all([allListed(), getTiers()]);
   const found = applyFilters(rows, f, (c) => feeFor(c, tiers));
-  return { total: rows.length, roles: [...new Set(rows.flatMap(rolesOf))].sort(), areas: [...new Set(rows.map((c) => c.location_region).filter((x): x is string => !!x))].sort(), found: found.map((c) => aiCandidate(c, tiers)) };
+  return { total: rows.length, roles: [...new Set(rows.flatMap(rolesOf))].sort(), areas: [...new Set(rows.flatMap((c) => areaParts(c.location_region)))].sort(), found: found.map((c) => aiCandidate(c, tiers)) };
 }
 
 // What goes in the page itself, so an assistant reading one candidate's page gets the facts labeled.

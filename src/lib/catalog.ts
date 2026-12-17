@@ -1,6 +1,6 @@
 import { freshHeadline } from "./strengths";
 import { tidyHeadline, tidyRoles } from "./roles";
-import { isAnyIndustry } from "./format";
+import { areaParts, isAnyIndustry, tidyArea } from "./format";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { asPosition, scoreMatch } from "./matching";
 import { db, FeeTier, PublicCandidate, PUBLIC_CANDIDATE_COLUMNS } from "./db";
@@ -57,9 +57,9 @@ const cachedListed = unstable_cache(
     if (error) throw error;
     // Privately introduced candidates (Quick intro) stay off Browse.
     const hidden = await privateIds();
-    return ((data ?? []) as unknown as PublicCandidate[]).filter((c) => !hidden.has(c.id)).map(tidyRoles);
+    return ((data ?? []) as unknown as PublicCandidate[]).filter((c) => !hidden.has(c.id)).map(tidyRoles).map((c) => ({ ...c, location_region: tidyArea(c.location_region) }));
   },
-  ["catalog-listed", "v4-private"],
+  ["catalog-listed", "v5-area"],
   { revalidate: 30, tags: [CATALOG_TAG] },
 );
 
@@ -137,7 +137,8 @@ function valueOf(c: PublicCandidate, key: FilterKey): string[] {
     case "mode":
       return c.work_mode ? [c.work_mode] : [];
     case "region":
-      return c.location_region ? [c.location_region] : [];
+      // Someone open to two places counts under each.
+      return areaParts(c.location_region);
     case "strength":
       return strengthsOf(c);
     case "industry":
@@ -156,7 +157,9 @@ function valueOf(c: PublicCandidate, key: FilterKey): string[] {
 function matches(c: PublicCandidate, f: CatalogFilters, skip?: FilterKey) {
   for (const k of FILTER_KEYS) {
     if (k === skip || !f[k]) continue;
-    if (!valueOf(c, k).includes(f[k]!)) return false;
+    // An area typed or linked the old way ("Brooklyn NY") still finds the same people.
+    const want = k === "region" ? (areaParts(f[k])[0] ?? f[k]!) : f[k]!;
+    if (!valueOf(c, k).includes(want)) return false;
   }
   const budget = Number(f.maxpay);
   if (budget > 0) {
@@ -255,6 +258,7 @@ export async function getListed(id: string): Promise<PublicCandidate | null> {
     const { never_show_to, ...pub } = data as unknown as PublicCandidate & { never_show_to: string | null };
     pub.headline = tidyHeadline(freshHeadline(pub.headline));
     Object.assign(pub, tidyRoles(pub as PublicCandidate));
+    pub.location_region = tidyArea(pub.location_region);
     if (never_show_to && isBlockedFor(never_show_to, await currentOwner().catch(() => null))) return null;
     return pub as PublicCandidate;
   } catch {
