@@ -17,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/", 1),
     page("/join", 0.9),
     page("/candidates", 0.9),
+    page("/llms.txt", 0.5),
     page("/how-it-works", 0.8),
     page("/billing", 0.5),
     page("/mission", 0.7),

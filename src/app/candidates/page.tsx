@@ -52,7 +52,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/candidates"
   const plain = used.length === 0 || (used.length === 1 && used[0] === "role" && real);
   return {
     title: role ? `${role} candidates` : "Browse candidates",
-    alternates: { canonical: main },
+    alternates: { canonical: main, types: { "application/json": "/candidates.json", "text/plain": "/llms.txt" } },
     ...(plain ? {} : { robots: { index: false, follow: true } }),
   };
 }

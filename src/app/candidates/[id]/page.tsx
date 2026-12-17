@@ -1,4 +1,5 @@
 import { languagesText } from "@/lib/languages";
+import { candidateLd } from "@/lib/aiFeed";
 import { hoursLabel } from "@/lib/hours";
 import Link from "next/link";
 import { availabilityLabel } from "@/lib/availability";
@@ -121,7 +122,13 @@ export default async function CandidatePage({ params, searchParams }: PageProps<
   // A Quick intro: the rep knows them personally (no onboarding call).
   const { data: app } = await db().from("candidates").select("application").eq("id", id).maybeSingle();
   const known = !!(app as { application?: Record<string, unknown> } | null)?.application?.quick_intro;
-  return <Teaser c={c} page={page} fee={feeFor(c, tiers)} similar={similar} rep={repInfo} known={known} />;
+  return (
+    <>
+      {/* The same facts, labeled, for AI assistants and search engines reading the page. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(candidateLd(c, tiers)).replace(/</g, "\\u003c") }} />
+      <Teaser c={c} page={page} fee={feeFor(c, tiers)} similar={similar} rep={repInfo} known={known} />
+    </>
+  );
 }
 
 // The few facts an owner checks first, as tiles.
