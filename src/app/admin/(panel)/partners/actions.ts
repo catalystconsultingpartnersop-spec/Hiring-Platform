@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { logActivity } from "@/lib/db";
-import { addPartner, allReferrers, PARTNER_DEFAULT_CENTS, setReferrerOff } from "@/lib/referrers";
+import { addPartner, allReferrers, PARTNER_DEFAULT_CENTS, setPartnerContact, setReferrerOff } from "@/lib/referrers";
 import { requireStaff, staffActor } from "@/lib/session";
 
 // A team member brings on a partner: someone outside the team who sends us business owners.
@@ -30,5 +30,17 @@ export async function pausePartner(code: string, off: boolean) {
   if (me.role !== "admin" && r.rep_id !== me.id) return;
   await setReferrerOff(code, off);
   await logActivity(staffActor(me), off ? "referrer_off" : "referrer_on", { code });
+  revalidatePath("/admin/partners");
+}
+
+// Their email, phone and how they're paid. Only whoever looks after them, or Heshy.
+export async function savePartnerContact(code: string, form: FormData) {
+  const me = await requireStaff();
+  const r = (await allReferrers())[code];
+  if (!r || !r.leads) return;
+  if (me.role !== "admin" && r.rep_id !== me.id) return;
+  const t = (k: string) => String(form.get(k) ?? "").trim().slice(0, 160);
+  await setPartnerContact(code, { email: t("email"), phone: t("phone"), pay: t("pay") });
+  await logActivity(staffActor(me), "partner_contact_saved", { code });
   revalidatePath("/admin/partners");
 }

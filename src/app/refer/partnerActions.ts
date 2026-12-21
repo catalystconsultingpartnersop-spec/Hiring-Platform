@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { logActivity } from "@/lib/db";
 import { fileCallback } from "@/lib/ownerLeads";
-import { ownerKnown, referrerByToken, signPartner } from "@/lib/referrers";
+import { sendEmail } from "@/lib/email";
+import { kit } from "@/lib/emailKit";
+import { ownerKnown, partnerPage, referrerByToken, signPartner } from "@/lib/referrers";
 import { allow, SLOW_DOWN } from "@/lib/throttle";
 
 export type PartnerState = { ok?: string; known?: boolean; error?: string; fields?: Record<string, string> };
@@ -15,9 +17,24 @@ export async function signPartnerAgreement(token: string, _: PartnerState, form:
   if (r.signed) return {};
   const name = String(form.get("name") ?? "").trim().slice(0, 120);
   if (name.split(/\s+/).length < 2) return { error: "Type your full name to sign." };
+  const email = String(form.get("email") ?? "").trim().slice(0, 160).toLowerCase();
+  const phone = String(form.get("phone") ?? "").trim().slice(0, 40);
+  const pay = String(form.get("pay") ?? "").trim().slice(0, 160);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Add your email, so we can reach you and send you this page." };
   if (!form.get("agree")) return { error: "Tick the box to agree." };
   if (!(await allow("partner-sign", 8, 60))) return { error: SLOW_DOWN };
-  await signPartner(r.code, name);
+  await signPartner(r.code, name, { email, phone, pay });
+  // Their page, in their own inbox, so it's never lost.
+  await sendEmail({
+    to: email,
+    subject: "Your page at The Candidate Collection",
+    audience: "owner",
+    html:
+      kit.hi(name) +
+      kit.p("Thank you for signing. This is your own page: your link to send to business owners who are hiring, everyone you've brought, and what you've earned.") +
+      kit.button(partnerPage(r), "Open my page") +
+      kit.quiet("Keep this email. The button takes you to your page any time."),
+  }).catch(() => null);
   await logActivity(`partner:${r.code}`, "partner_signed", { code: r.code, name });
   revalidatePath(`/refer/${token}`);
   return {};

@@ -11,6 +11,20 @@ export function SignForm({ token }: { token: string }) {
         <span>Type your full name to sign</span>
         <input className="input" name="name" required autoComplete="name" />
       </label>
+      <div className="grid-2">
+        <label className="field">
+          <span>Your email</span>
+          <input className="input" name="email" type="email" required autoComplete="email" />
+        </label>
+        <label className="field">
+          <span>Your phone (optional)</span>
+          <input className="input" name="phone" type="tel" autoComplete="tel" />
+        </label>
+      </div>
+      <label className="field">
+        <span>How should we pay you? (optional)</span>
+        <input className="input" name="pay" placeholder="Zelle to my phone number" />
+      </label>
       <label className="small" style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
         <input type="checkbox" name="agree" required style={{ marginTop: 3 }} /> I&rsquo;ve read this and I agree.
       </label>

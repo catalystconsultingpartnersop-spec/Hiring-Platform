@@ -6,7 +6,7 @@ import { partnerBoard, PARTNER_STATUS } from "@/lib/partnerBoard";
 import { allReferrers, partnerPage, PARTNER_DEFAULT_CENTS, PARTNER_MONTHS } from "@/lib/referrers";
 import { requireStaff } from "@/lib/session";
 import { CopyLink } from "../CopyLink";
-import { addMyPartner, pausePartner } from "./actions";
+import { addMyPartner, pausePartner, savePartnerContact } from "./actions";
 
 export const metadata: Metadata = { title: "Partners" };
 export const dynamic = "force-dynamic";
@@ -85,7 +85,9 @@ export default async function Partners() {
               ) : (
                 <strong>Hasn&rsquo;t signed the agreement yet. Send them their page.</strong>
               )}
-              {r.phone || r.email ? <span className="muted"> {[r.phone, r.email].filter(Boolean).join(" · ")}</span> : null}
+            </p>
+            <p className="small muted" style={{ margin: "-6px 0 12px" }}>
+              {[r.email || "No email yet", r.phone || "no phone yet", r.pay ? `pay by: ${r.pay}` : "how to pay: not given yet"].join(" · ")}
             </p>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <a className="btn btn-gold btn-small" href={wa} target="_blank" rel="noreferrer">
@@ -130,6 +132,24 @@ export default async function Partners() {
                 ))}
               </ul>
             )}
+            <details style={{ marginTop: 14 }}>
+              <summary className="small" style={{ cursor: "pointer", fontWeight: 600 }}>Edit their email, phone and how they&rsquo;re paid</summary>
+              <form action={savePartnerContact.bind(null, r.code)} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10, alignItems: "end", marginTop: 10 }}>
+                <label className="field">
+                  <span>Email</span>
+                  <input className="input" name="email" type="email" defaultValue={r.email} />
+                </label>
+                <label className="field">
+                  <span>Phone</span>
+                  <input className="input" name="phone" type="tel" defaultValue={r.phone} />
+                </label>
+                <label className="field">
+                  <span>How they&rsquo;re paid</span>
+                  <input className="input" name="pay" defaultValue={r.pay} placeholder="Zelle to their number" />
+                </label>
+                <button className="btn btn-ghost btn-small" type="submit">Save</button>
+              </form>
+            </details>
             <form action={pausePartner.bind(null, r.code, !r.off)} style={{ marginTop: 14 }}>
               {r.off ? (
                 <button className="btn btn-ghost btn-small" type="submit">Turn their page back on</button>

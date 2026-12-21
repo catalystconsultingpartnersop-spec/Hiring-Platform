@@ -92,10 +92,13 @@ export async function addPartner(o: { name: string; email: string; phone: string
   return r;
 }
 
-export async function signPartner(code: string, name: string) {
+export async function signPartner(code: string, name: string, contact?: { email?: string; phone?: string; pay?: string }) {
   const all = await allReferrers();
   if (!all[code] || all[code].signed) return;
   all[code].signed = { name, at: new Date().toISOString() };
+  if (contact?.email) all[code].email = contact.email.toLowerCase();
+  if (contact?.phone) all[code].phone = contact.phone;
+  if (contact?.pay) all[code].pay = contact.pay;
   await setSetting(KEY, all);
 }
 
@@ -160,4 +163,14 @@ export function partnerTerms(r: Referrer): { title: string; text: string }[] {
     { title: "Your name", text: "We don't publish your name. It isn't on your page or in your link." },
     { title: "Ending", text: `Either of us can end this at any time by telling the other. What you earned on introductions already made is still paid, for hires within those ${PARTNER_MONTHS} months.` },
   ];
+}
+
+// Whoever looks after a partner keeps their contact details up to date.
+export async function setPartnerContact(code: string, o: { email: string; phone: string; pay: string }) {
+  const all = await allReferrers();
+  if (!all[code]) return;
+  all[code].email = o.email.toLowerCase();
+  all[code].phone = o.phone;
+  all[code].pay = o.pay;
+  await setSetting(KEY, all);
 }
