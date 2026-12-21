@@ -159,10 +159,10 @@ export function partnerTerms(r: Referrer): { title: string; text: string }[] {
     { title: "What you earn", text: `${amount}, one time, for each business owner you introduce who hires through The Candidate Collection. It is paid on that owner's first hire, when it comes within ${PARTNER_MONTHS} months of your introduction.` },
     { title: "When you're paid", text: "Within 30 days after we collect our fee and the person starts work. If a hire doesn't go ahead and the fee goes back to the owner, nothing is owed for it." },
     { title: "What counts", text: "An introduction counts when it is the first time we hear about that owner. If we already know them, your page tells you. Introductions are recorded on the site, and that record is what we both go by." },
-    { title: "Candidates", text: "Candidates' names and details stay between us and the owner. You don't contact people you learn about through us, or present them anywhere else." },
-    { title: "Speaking about us", text: "You are independent: not our employee or agent. Please describe The Candidate Collection the way the site does, and leave fees, timing and commitments to us." },
+    { title: "Candidates", text: "Candidates' names and details stay between us and the owner. You don't contact people you learn about through us, or present them anywhere else, unless we agree otherwise in writing." },
+    { title: "You're independent", text: "You are independent, not our employee or agent. Fees and commitments to owners come from us." },
     { title: "Your other commitments", text: "You confirm that making these introductions doesn't go against any agreement or duty you have to anyone else, including an employer." },
-    { title: "Your name", text: "We don't publish your name. It isn't on your page or in your link." },
+    { title: "Your name", text: "Your name stays confidential. It isn't on your page or in your link, and we share your part only with the owners you introduce." },
     { title: "Ending", text: `Either of us can end this at any time by telling the other. What you earned on introductions already made is still paid, when the owner's first hire comes within those ${PARTNER_MONTHS} months.` },
   ];
 }
