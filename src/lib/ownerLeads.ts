@@ -175,9 +175,16 @@ export async function fileCallback(o: {
   const { textTeam } = await import("./texts");
   const key = `${o.phone.replace(/\D/g, "")}:${new Date().toISOString().slice(0, 16)}`;
   for (const l of await leaders().catch(() => [])) await textTeam.callBack(l.id, o.name, o.role, o.phone, key);
-  for (const l of await callbackAnswerers())
+  // A partner's owner also goes to whoever on the team looks after that partner.
+  const to = (await callbackAnswerers()).map((l) => l.email);
+  if (ref && /^intro-/.test(ref)) {
+    const repId = (await (await import("./referrers")).allReferrers())[ref]?.rep_id;
+    const { data: rep } = repId ? await db().from("staff").select("email, active").eq("id", repId).maybeSingle() : { data: null };
+    if (rep?.email && rep.active !== false && !to.includes(rep.email)) to.push(rep.email);
+  }
+  for (const email of to)
     await sendEmail({
-      to: l.email,
+      to: email,
       subject: o.partner ? `Introduction: ${o.name}, hiring for ${o.role}` : `Call back: ${o.name}, hiring for ${o.role}`,
       audience: "team",
       html:

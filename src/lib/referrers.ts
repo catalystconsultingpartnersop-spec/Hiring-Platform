@@ -26,6 +26,7 @@ export type Referrer = {
   leads?: boolean;
   signed?: { name: string; at: string };
   added_by?: string;
+  rep_id?: string; // the team member who looks after this partner
 };
 const KEY = "referrers";
 
@@ -78,12 +79,14 @@ export const referrerCents = (r: Referrer | undefined, feeCents: number, pct: nu
 export const PARTNER_MONTHS = 12;
 
 // A partner set up by the team. The code carries no name, so nothing in a link says who they are.
-export async function addPartner(o: { name: string; email: string; phone: string; flatCents: number; by: string }): Promise<Referrer> {
+export const PARTNER_DEFAULT_CENTS = 100000;
+
+export async function addPartner(o: { name: string; email: string; phone: string; flatCents: number; by: string; repId?: string }): Promise<Referrer> {
   const all = await allReferrers();
   let code = "";
   do code = `intro-${randomBytes(2).toString("hex").slice(0, 3)}`;
   while (all[code]);
-  const r: Referrer = { code, token: randomBytes(18).toString("base64url"), name: o.name, email: o.email.toLowerCase(), phone: o.phone, pay: "", created_at: new Date().toISOString(), flat_cents: o.flatCents, leads: true, added_by: o.by };
+  const r: Referrer = { code, token: randomBytes(18).toString("base64url"), name: o.name, email: o.email.toLowerCase(), phone: o.phone, pay: "", created_at: new Date().toISOString(), flat_cents: o.flatCents, leads: true, added_by: o.by, rep_id: o.repId };
   all[code] = r;
   await setSetting(KEY, all);
   return r;
