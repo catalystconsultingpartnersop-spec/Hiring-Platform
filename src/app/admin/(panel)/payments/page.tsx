@@ -322,7 +322,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
       <details className="panel panel-wash" style={{ margin: "0 0 12px" }}>
         <summary style={{ cursor: "pointer", fontWeight: 600 }}>Add a partner with a set amount per hire</summary>
         <p className="small muted" style={{ margin: "8px 0" }}>
-          They get their own page: a short how-it-works they accept with one tap, then a form for sending us business owners who are hiring. Their name stays here. It is not on their page or in their link.
+          They get their own page: an agreement to sign, then their link to send to business owners, a form for passing an owner along, and a running list of who they brought and what they earned. They never see candidates. Their name stays here. It is not on their page or in their link.
         </p>
         <form action={addLeadPartner} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10, alignItems: "end" }}>
           <label className="field">
@@ -372,7 +372,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
                     <div className="small muted">Pay by: {r.pay || "not given"} · joined {dateShort(r.created_at)}</div>
                     {r.leads && (
                       <div className="small muted">
-                        {money(r.flat_cents ?? 0)} per hire · {r.signed ? `said yes to the terms ${dateShort(r.signed.at)}` : "hasn't opened their page yet"}
+                        {money(r.flat_cents ?? 0)} per hire · {r.signed ? `agreement signed ${dateShort(r.signed.at)} by ${r.signed.name}` : "agreement not signed yet"}
                       </div>
                     )}
                   </td>

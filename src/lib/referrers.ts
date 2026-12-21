@@ -98,17 +98,19 @@ export async function signPartner(code: string, name: string) {
 
 const last10 = (s: string | null | undefined) => (s ?? "").replace(/\D/g, "").slice(-10);
 
-export type PartnerLead = { id: string; at: string; code: string; name: string; business: string; role: string; phone: string; email: string; known: boolean };
+export type PartnerLead = { id: string; at: string; code: string; form: boolean; name: string; business: string; role: string; phone: string; email: string; known: boolean };
 
-// Business owners a partner sent us through their page. All partners, or one.
+// Business owners who reached us through a partner: sent in on the partner's page, or asking
+// for a call after coming through the partner's link. All partners, or one.
 export async function partnerLeads(code?: string): Promise<PartnerLead[]> {
-  let q = db().from("activity_log").select("id, at, details").eq("action", "owner_callback_request").not("details->>partner", "is", null).order("at", { ascending: false }).limit(1000);
-  if (code) q = q.eq("details->>partner", code);
+  let q = db().from("activity_log").select("id, at, details").eq("action", "owner_callback_request").like("details->>ref", "intro-%").order("at", { ascending: false }).limit(1000);
+  if (code) q = q.eq("details->>ref", code);
   const { data } = await q;
   return ((data ?? []) as { id: number | string; at: string; details: Record<string, string | undefined> }[]).map((r) => ({
     id: String(r.id),
     at: r.at,
-    code: r.details.partner ?? "",
+    code: r.details.ref ?? "",
+    form: !!r.details.partner,
     name: r.details.name ?? "",
     business: r.details.business ?? "",
     role: r.details.role ?? "",
@@ -141,14 +143,18 @@ export async function ownerKnown(o: { email: string; phone: string }, notCode: s
   return (await partnerLeads()).some((l) => l.code !== notCode && !l.known && ((!!email && l.email === email) || (!!phone && last10(l.phone) === phone)));
 }
 
-// What a partner agrees to on their page: short and friendly, one tap to accept.
-export function partnerTerms(r: Referrer): string[] {
+// The agreement a partner signs on their page. Plain words, warm and clear.
+export function partnerTerms(r: Referrer): { title: string; text: string }[] {
   const amount = `$${((r.flat_cents ?? 0) / 100).toLocaleString("en-US")}`;
   return [
-    "Send us a business owner who is hiring.",
-    `If they hire through us, you get ${amount}. The same goes for every hire they make with us over the next ${PARTNER_MONTHS} months.`,
-    "We pay you within 30 days of the person starting.",
-    "If we already know the owner, we tell you right away.",
-    "Your name stays private.",
+    { title: "What you do", text: "You introduce business owners who are hiring to The Candidate Collection: by sending them your link, or by passing us their details on your page once they've said that's fine." },
+    { title: "What you earn", text: `${amount} for each hire made through The Candidate Collection by an owner you introduced. That covers every hire that owner makes with us in the ${PARTNER_MONTHS} months after your introduction.` },
+    { title: "When you're paid", text: "Within 30 days after we collect our fee and the person starts work. If a fee is returned to the owner, nothing is owed for that hire." },
+    { title: "What counts", text: "An introduction counts when it is the first time we hear about that owner. If we already know them, your page tells you. Introductions are recorded on the site, and that record is what we both go by." },
+    { title: "Candidates", text: "Candidates' names and details stay between us and the owner. You don't contact people you learn about through us, or present them anywhere else." },
+    { title: "Speaking about us", text: "You are independent: not our employee or agent. Please describe The Candidate Collection the way the site does, and leave fees, timing and commitments to us." },
+    { title: "Your other commitments", text: "You confirm that making these introductions doesn't go against any agreement or duty you have to anyone else, including an employer." },
+    { title: "Your name", text: "We don't publish your name. It isn't on your page or in your link." },
+    { title: "Ending", text: `Either of us can end this at any time by telling the other. What you earned on introductions already made is still paid, for hires within those ${PARTNER_MONTHS} months.` },
   ];
 }

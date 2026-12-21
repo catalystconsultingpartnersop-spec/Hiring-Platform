@@ -8,12 +8,14 @@ import { allow, SLOW_DOWN } from "@/lib/throttle";
 
 export type PartnerState = { ok?: string; known?: boolean; error?: string; fields?: Record<string, string> };
 
-// The partner says yes on their page with one tap. We keep when they did.
-export async function signPartnerAgreement(token: string, _: PartnerState, _form: FormData): Promise<PartnerState> {
+// The partner signs the agreement on their page: their typed name is the signature.
+export async function signPartnerAgreement(token: string, _: PartnerState, form: FormData): Promise<PartnerState> {
   const r = await referrerByToken(token);
   if (!r || !r.leads || r.off) return { error: "This page isn't active. Reach us through the Contact page." };
   if (r.signed) return {};
-  const name = r.name;
+  const name = String(form.get("name") ?? "").trim().slice(0, 120);
+  if (name.split(/\s+/).length < 2) return { error: "Type your full name to sign." };
+  if (!form.get("agree")) return { error: "Tick the box to agree." };
   if (!(await allow("partner-sign", 8, 60))) return { error: SLOW_DOWN };
   await signPartner(r.code, name);
   await logActivity(`partner:${r.code}`, "partner_signed", { code: r.code, name });
@@ -50,6 +52,7 @@ export async function sendIntroduction(token: string, _: PartnerState, form: For
   if (fields.phone.replace(/\D/g, "").length < 10) return { error: "Add the best number to reach the owner.", fields };
   if (fields.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) return { error: "That email doesn't look quite right.", fields };
   if (fields.role.length < 3) return { error: "Add the position they're hiring for.", fields };
+  if (!form.get("expected")) return { error: "Check with the owner first, then tick the box: we only call owners who know to expect us.", fields };
   if (!(await allow(`partner-lead:${r.code}`, 30, 60))) return { error: SLOW_DOWN, fields };
 
   const known = await ownerKnown({ email: fields.email, phone: fields.phone }, r.code);
@@ -62,7 +65,7 @@ export async function sendIntroduction(token: string, _: PartnerState, form: For
     email: fields.email || undefined,
     business: fields.business,
     from: "partner",
-    partner: { code: r.code, name: r.name, known, expected: !!form.get("expected") },
+    partner: { code: r.code, name: r.name, known, expected: true },
     job: {
       location: fields.location || null,
       work_mode: MODES.includes(fields.mode) ? fields.mode : null,

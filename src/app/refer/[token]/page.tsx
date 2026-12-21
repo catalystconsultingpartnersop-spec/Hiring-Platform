@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 import { finderSharesFor, loadAgreements } from "@/lib/adminData";
 import { REFERRER_PCT as FINDER_PCT } from "@/lib/finder";
 import { money } from "@/lib/format";
-import { ownersReferredBy, partnerLeads, partnerTerms, PARTNER_MONTHS, referLink, referrerByToken, referrerCents } from "@/lib/referrers";
+import { ownersReferredBy, partnerTerms, PARTNER_MONTHS, referLink, referrerByToken, referrerCents } from "@/lib/referrers";
+import { partnerBoard, PARTNER_STATUS } from "@/lib/partnerBoard";
 import { dateShort } from "@/lib/format";
-import { db } from "@/lib/db";
 import { IntroForm, SignForm } from "./PartnerForms";
 import { ShareBox } from "./ShareBox";
 
@@ -39,65 +39,76 @@ export default async function ReferrerPage({ params, searchParams }: PageProps<"
       return (
         <div className="wrap narrow" style={{ maxWidth: 720, paddingBottom: 56 }}>
           <div className="page-head">
-            <h1>Know a business owner who is hiring?</h1>
-            <p>Send them our way. We take it from there, and you earn {per} for every hire.</p>
+            <h1>Welcome. Here&rsquo;s how we work together</h1>
+            <p>You introduce business owners who are hiring. We take it from there, and you earn {per} for every hire.</p>
           </div>
           <div className="panel">
-            <h2 style={{ fontSize: 18, margin: "0 0 10px" }}>How it works</h2>
-            <ul style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 8 }}>
+            <dl style={{ margin: 0, display: "grid", gap: 12 }}>
               {partnerTerms(r).map((t) => (
-                <li key={t}>{t}</li>
+                <div key={t.title}>
+                  <dt style={{ fontWeight: 700 }}>{t.title}</dt>
+                  <dd style={{ margin: "2px 0 0" }}>{t.text}</dd>
+                </div>
               ))}
-            </ul>
+            </dl>
             <SignForm token={token} />
           </div>
         </div>
       );
-    const leads = await partnerLeads(r.code);
-    const { data: doneRows } = leads.length ? await db().from("activity_log").select("details").eq("action", "owner_lead_done").in("details->>lead_id", leads.map((l) => l.id)) : { data: [] };
-    const reached = new Set(((doneRows ?? []) as { details: { lead_id?: string } }[]).map((d) => String(d.details.lead_id)));
+    const board = await partnerBoard(r);
+    const link = referLink(r);
+    const message = `Hi! If you're hiring, take a look at The Candidate Collection: ${link}\nEvery candidate there has been personally met by their team, and you browse them yourself. A flat $5,000 fee, only if you hire.`;
     return (
       <div className="wrap narrow" style={{ maxWidth: 720, paddingBottom: 56 }}>
         <div className="page-head">
-          <h1>Introduce a business owner</h1>
-          <p>Tell us who is hiring and for what. Fill in what you know; the owner and the position are enough to start.</p>
+          <h1>Your page</h1>
+          <p>Your link, the owners you&rsquo;ve brought, and what you&rsquo;ve earned. Save this page: it&rsquo;s yours.</p>
         </div>
-        <IntroForm token={token} />
+        <ShareBox link={link} message={message} />
         <div className="panel" style={{ marginTop: 18 }}>
-          <h2 style={{ fontSize: 18, margin: "0 0 10px" }}>Your introductions</h2>
+          <h2 style={{ fontSize: 18, margin: "0 0 10px" }}>How it&rsquo;s going</h2>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12 }}>
             <div>
-              <strong style={{ fontSize: 26 }}>{leads.filter((l) => !l.known).length}</strong>
-              <div className="small muted">introduction{leads.filter((l) => !l.known).length === 1 ? "" : "s"}</div>
+              <strong style={{ fontSize: 26 }}>{board.introductions}</strong>
+              <div className="small muted">business owner{board.introductions === 1 ? "" : "s"} you brought</div>
             </div>
             <div>
-              <strong style={{ fontSize: 26 }}>{mine.length}</strong>
-              <div className="small muted">hire{mine.length === 1 ? "" : "s"}</div>
+              <strong style={{ fontSize: 26 }}>{board.hires}</strong>
+              <div className="small muted">hire{board.hires === 1 ? "" : "s"}</div>
             </div>
             <div>
-              <strong style={{ fontSize: 26 }}>{money(earned)}</strong>
-              <div className="small muted">earned{paid ? `, ${money(paid)} paid` : ""}</div>
+              <strong style={{ fontSize: 26 }}>{money(board.earned)}</strong>
+              <div className="small muted">earned{board.paid ? `, ${money(board.paid)} paid` : ""}</div>
             </div>
           </div>
-          {leads.length > 0 && (
+          {board.rows.length > 0 ? (
             <ul style={{ listStyle: "none", margin: "14px 0 0", padding: 0, display: "grid", gap: 8 }}>
-              {leads.map((l) => (
-                <li key={l.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, borderTop: "1px solid var(--line)", paddingTop: 8 }}>
+              {board.rows.map((l) => (
+                <li key={l.key} style={{ display: "flex", justifyContent: "space-between", gap: 12, borderTop: "1px solid var(--line)", paddingTop: 8 }}>
                   <span>
-                    <strong>{l.business || l.name}</strong>
+                    <strong>{l.label}</strong>
                     <span className="small muted" style={{ display: "block" }}>
-                      {l.role} · {dateShort(l.at)}
+                      {l.role ? `${l.role} · ` : ""}
+                      {dateShort(l.at)} · {l.how === "link" ? "came through your link" : "you sent them in"}
                     </span>
                   </span>
-                  <span className="small muted" style={{ whiteSpace: "nowrap" }}>{l.known ? "Already with us" : reached.has(l.id) ? "We reached out" : "With our team"}</span>
+                  <span className="small" style={{ whiteSpace: "nowrap", fontWeight: l.status === "hired" ? 700 : 400, color: l.status === "hired" ? "var(--moss)" : "var(--ink-2)" }}>
+                    {PARTNER_STATUS[l.status]}
+                    {l.hires > 1 ? ` (${l.hires})` : ""}
+                  </span>
                 </li>
               ))}
             </ul>
+          ) : (
+            <p className="small muted" style={{ margin: "14px 0 0" }}>Owners show up here as soon as they come through your link or you send one in.</p>
           )}
           <p className="small muted" style={{ margin: "12px 0 0" }}>
             {per} for every hire an owner you introduced makes with us in the {PARTNER_MONTHS} months after your introduction, paid within 30 days after we collect our fee and the person starts work.
           </p>
         </div>
+        <h2 style={{ fontSize: 20, margin: "28px 0 4px" }}>Or pass an owner along yourself</h2>
+        <p className="muted" style={{ margin: "0 0 12px" }}>When an owner would rather you set it up. Check with them first, so they know to expect our call.</p>
+        <IntroForm token={token} />
       </div>
     );
   }

@@ -33,7 +33,7 @@ export async function ownerLeads(nowMs: number): Promise<{ waiting: Lead[]; call
     db().from("activity_log").select("at, details").eq("action", "owner_lead_done").gte("at", since),
     db().from("activity_log").select("id, details").eq("action", "owner_meeting").gte("details->>ends_at", new Date(nowMs).toISOString()),
   ]);
-  const partners = (reqs ?? []).some((r) => (r.details as Record<string, unknown>)?.partner) ? await (await import("./referrers")).allReferrers() : {};
+  const partners = (reqs ?? []).some((r) => (r.details as Record<string, unknown>)?.partner || /^intro-/.test(String((r.details as Record<string, unknown>)?.ref ?? ""))) ? await (await import("./referrers")).allReferrers() : {};
   const done = new Map(((dones ?? []) as { at: string; details: { lead_id: string; by: string; note?: string | null; outcome?: string } }[]).map((d) => [String(d.details.lead_id), { at: d.at, by: d.details.by, note: d.details.note ?? null, declined: d.details.outcome === "declined" }]));
   const leads = ((reqs ?? []) as { id: number | string; at: string; action: string; details: Record<string, string | undefined> }[]).map(
     (r): Lead => ({
@@ -45,8 +45,8 @@ export async function ownerLeads(nowMs: number): Promise<{ waiting: Lead[]; call
       role: r.details.role ?? "",
       phone: r.details.phone || null,
       email: r.details.email || null,
-      ref: r.details.partner ? null : r.details.ref || null,
-      intro: r.details.partner ? `${partners[r.details.partner]?.name ?? "a referral partner"}${r.details.known === "yes" ? " (we already knew them)" : ""}` : null,
+      ref: r.details.partner || /^intro-/.test(r.details.ref ?? "") ? null : r.details.ref || null,
+      intro: r.details.partner || /^intro-/.test(r.details.ref ?? "") ? `${partners[r.details.partner ?? r.details.ref ?? ""]?.name ?? "a referral partner"}${r.details.partner ? "" : " (their link)"}${r.details.known === "yes" ? " (we already knew them)" : ""}` : null,
       done: done.get(String(r.id)) ?? null,
     }),
   );
@@ -164,7 +164,10 @@ export async function fileCallback(o: {
   // Whose share link brought them here, so the right person gets the credit.
   const { sentBy } = await import("./shareKit");
   const ref = o.partner ? o.partner.code : await sentBy();
-  await logActivity(`public:${o.phone}`, "owner_callback_request", { role: o.role, name: o.name, phone: o.phone, email: o.email || undefined, business: o.business || undefined, from: o.from, ref: ref ?? undefined, partner: o.partner?.code, known: o.partner?.known ? "yes" : undefined });
+  // Came through a partner's link and asked for a call themselves: note whether we already knew them.
+  const viaLink = !o.partner && !!ref && /^intro-/.test(ref);
+  const knewThem = o.partner ? o.partner.known : viaLink ? await (await import("./referrers")).ownerKnown({ email: o.email ?? "", phone: o.phone }, ref!).catch(() => false) : false;
+  await logActivity(`public:${o.phone}`, "owner_callback_request", { role: o.role, name: o.name, phone: o.phone, email: o.email || undefined, business: o.business || undefined, from: o.from, ref: ref ?? undefined, partner: o.partner?.code, known: knewThem ? "yes" : undefined });
   // What they're hiring for becomes an opening: written up and matched automatically.
   const { openingFromLead } = await import("./openings");
   await openingFromLead({ key: `${o.phone.replace(/\D/g, "")}:${o.role.trim().toLowerCase()}`, role: o.role, name: o.name, business: o.business, phone: o.phone, email: o.email, more: o.job }).catch(() => null);

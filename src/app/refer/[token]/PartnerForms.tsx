@@ -6,10 +6,17 @@ import { sendIntroduction, signPartnerAgreement, type PartnerState } from "../pa
 export function SignForm({ token }: { token: string }) {
   const [state, action, pending] = useActionState<PartnerState, FormData>(signPartnerAgreement.bind(null, token), {});
   return (
-    <form action={action} style={{ display: "grid", gap: 10, marginTop: 16 }}>
+    <form action={action} style={{ display: "grid", gap: 10, marginTop: 18, borderTop: "1px solid var(--line)", paddingTop: 16 }}>
+      <label className="field">
+        <span>Type your full name to sign</span>
+        <input className="input" name="name" required autoComplete="name" />
+      </label>
+      <label className="small" style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+        <input type="checkbox" name="agree" required style={{ marginTop: 3 }} /> I&rsquo;ve read this and I agree.
+      </label>
       {state.error && <p className="notice notice-bad small">{state.error}</p>}
       <button className="btn btn-gold" type="submit" disabled={pending} style={{ justifySelf: "start" }}>
-        {pending ? "One moment…" : "Sounds good, let's start"}
+        {pending ? "One moment…" : "Sign and open my page"}
       </button>
     </form>
   );
@@ -30,7 +37,7 @@ export function IntroForm({ token }: { token: string }) {
             </>
           ) : (
             <>
-              <strong>Got it.</strong> {state.ok} is with our team now. You&rsquo;ll see it in your list below.
+              <strong>Got it.</strong> {state.ok} is with our team now. It&rsquo;s in your list now.
             </>
           )}
         </p>
@@ -55,7 +62,7 @@ export function IntroForm({ token }: { token: string }) {
         </label>
       </div>
       <label className="small" style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
-        <input type="checkbox" name="expected" style={{ marginTop: 3 }} /> The owner knows we&rsquo;ll be in touch.
+        <input type="checkbox" name="expected" required style={{ marginTop: 3 }} /> The owner knows we&rsquo;ll be in touch.
       </label>
       <h3 style={{ margin: "6px 0 0", fontSize: 16 }}>The job</h3>
       <p className="small muted" style={{ margin: "-6px 0 0" }}>Only the position is needed. Anything else you know helps us find the right person sooner.</p>
