@@ -102,10 +102,16 @@ export async function finderShares(
   const bySlug = new Map(people.filter((s) => s.active !== false).map((s) => [refSlug((s.full_name ?? s.email).split(" ")[0]), s]));
   const byId = new Map(people.map((s) => [s.id, s]));
 
-  for (const h of live) {
+  // A partner with a set amount is paid once per business owner: on that owner's first hire.
+  // Oldest first, so the first hire is the one that counts.
+  const onceKey = (code: string, owner: { email: string }) => `${code}|${owner.email.toLowerCase()}`;
+  const paidOnce = new Set<string>();
+  const once = (code: string) => referrers[code]?.flat_cents != null;
+  for (const h of [...live].sort((a, b) => a.signed_at.localeCompare(b.signed_at) || a.id.localeCompare(b.id))) {
     const done = paid[h.id];
     if (done) {
       out.set(h.id, { hireId: h.id, staffId: done.staff_id, cents: done.cents, how: done.how ?? "came_in", paidAt: done.paid_at });
+      if (done.staff_id.startsWith("ref:")) paidOnce.add(onceKey(done.staff_id.slice(4), h.owner));
       continue;
     }
     let who: StaffRow | null = null;
@@ -119,7 +125,10 @@ export async function finderShares(
         continue;
       }
       if (set.startsWith("ref:")) {
-        if (referrers[set.slice(4)]) out.set(h.id, { hireId: h.id, staffId: set, cents: referrerCents(referrers[set.slice(4)], h.amount_cents, REFERRER_PCT), how: "referrer", paidAt: null, set: true });
+        if (referrers[set.slice(4)]) {
+          out.set(h.id, { hireId: h.id, staffId: set, cents: referrerCents(referrers[set.slice(4)], h.amount_cents, REFERRER_PCT), how: "referrer", paidAt: null, set: true });
+          paidOnce.add(onceKey(set.slice(4), h.owner));
+        }
         continue;
       }
       const s = byId.get(set);
@@ -131,6 +140,9 @@ export async function finderShares(
     // 0b. A referral partner introduced this owner on their page, before the owner signed.
     const intro = partnerFor(intros, h.owner, h.signed_at);
     if (intro && referrers[intro.code]) {
+      // Already paid for this owner's first hire: this one is the company's.
+      if (once(intro.code) && paidOnce.has(onceKey(intro.code, h.owner))) continue;
+      paidOnce.add(onceKey(intro.code, h.owner));
       out.set(h.id, { hireId: h.id, staffId: `ref:${intro.code}`, cents: referrerCents(referrers[intro.code], h.amount_cents, REFERRER_PCT), how: "referrer", paidAt: null });
       continue;
     }
@@ -152,7 +164,11 @@ export async function finderShares(
     if (!who && h.owner.referred_by && referrers[h.owner.referred_by]) {
       const r = referrers[h.owner.referred_by];
       const self = r.email === h.owner.email.toLowerCase() || (!!digits(r.phone) && digits(r.phone) === digits(h.owner.phone));
-      if (!self) out.set(h.id, { hireId: h.id, staffId: `ref:${r.code}`, cents: referrerCents(r, h.amount_cents, REFERRER_PCT), how: "referrer", paidAt: null });
+      const again = once(r.code) && paidOnce.has(onceKey(r.code, h.owner));
+      if (!self && !again) {
+        paidOnce.add(onceKey(r.code, h.owner));
+        out.set(h.id, { hireId: h.id, staffId: `ref:${r.code}`, cents: referrerCents(r, h.amount_cents, REFERRER_PCT), how: "referrer", paidAt: null });
+      }
       continue;
     }
     // 3. Nobody brought them: the owner share goes to Heshy.

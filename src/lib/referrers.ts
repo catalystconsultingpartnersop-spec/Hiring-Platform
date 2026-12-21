@@ -19,7 +19,7 @@ export type Referrer = {
   pay: string;
   created_at: string;
   off?: boolean;
-  // A partner we set up ourselves (Finance): a set dollar amount per hire, their own page
+  // A partner we set up ourselves (Finance): a set dollar amount per business owner (paid once, on that owner's first hire), their own page
   // where they send us business owners who are hiring, and an agreement they sign there.
   // Their name is never shown on their page or in their link.
   flat_cents?: number;
@@ -156,14 +156,14 @@ export function partnerTerms(r: Referrer): { title: string; text: string }[] {
   const amount = `$${((r.flat_cents ?? 0) / 100).toLocaleString("en-US")}`;
   return [
     { title: "What you do", text: "You introduce business owners who are hiring to The Candidate Collection: by sending them your link, or by passing us their details on your page once they've said that's fine." },
-    { title: "What you earn", text: `${amount} for each hire made through The Candidate Collection by an owner you introduced. That covers every hire that owner makes with us in the ${PARTNER_MONTHS} months after your introduction.` },
-    { title: "When you're paid", text: "Within 30 days after we collect our fee and the person starts work. If a fee is returned to the owner, nothing is owed for that hire." },
+    { title: "What you earn", text: `${amount}, one time, for each business owner you introduce who hires through The Candidate Collection. It is paid on that owner's first hire, when it comes within ${PARTNER_MONTHS} months of your introduction.` },
+    { title: "When you're paid", text: "Within 30 days after we collect our fee and the person starts work. If a hire doesn't go ahead and the fee goes back to the owner, nothing is owed for it." },
     { title: "What counts", text: "An introduction counts when it is the first time we hear about that owner. If we already know them, your page tells you. Introductions are recorded on the site, and that record is what we both go by." },
     { title: "Candidates", text: "Candidates' names and details stay between us and the owner. You don't contact people you learn about through us, or present them anywhere else." },
     { title: "Speaking about us", text: "You are independent: not our employee or agent. Please describe The Candidate Collection the way the site does, and leave fees, timing and commitments to us." },
     { title: "Your other commitments", text: "You confirm that making these introductions doesn't go against any agreement or duty you have to anyone else, including an employer." },
     { title: "Your name", text: "We don't publish your name. It isn't on your page or in your link." },
-    { title: "Ending", text: `Either of us can end this at any time by telling the other. What you earned on introductions already made is still paid, for hires within those ${PARTNER_MONTHS} months.` },
+    { title: "Ending", text: `Either of us can end this at any time by telling the other. What you earned on introductions already made is still paid, when the owner's first hire comes within those ${PARTNER_MONTHS} months.` },
   ];
 }
 

@@ -26,7 +26,7 @@ export default async function Partners() {
       <div className="page-head" style={{ paddingBottom: 8 }}>
         <h1>Partners</h1>
         <p>
-          People outside the team who send us business owners who are hiring. Add one, send them their page, and watch who they bring. They earn a set amount per hire and never see candidates.
+          People outside the team who send us business owners who are hiring. Add one, send them their page, and watch who they bring. They earn a set amount, once, for each owner who hires and never see candidates.
         </p>
       </div>
 
@@ -47,14 +47,14 @@ export default async function Partners() {
           </label>
           {admin && (
             <label className="field">
-              <span>Paid per hire ($)</span>
+              <span>Paid per owner who hires ($)</span>
               <input className="input" name="amount" inputMode="numeric" defaultValue={PARTNER_DEFAULT_CENTS / 100} />
             </label>
           )}
           <button className="btn btn-gold" type="submit">Add partner</button>
         </form>
         <p className="small muted" style={{ margin: "10px 0 0" }}>
-          {admin ? "" : `They earn ${money(PARTNER_DEFAULT_CENTS)} for every hire an owner they introduced makes in the ${PARTNER_MONTHS} months after. `}
+          {admin ? "" : `They earn ${money(PARTNER_DEFAULT_CENTS)}, one time, for each owner they introduce who hires within ${PARTNER_MONTHS} months. `}
           Their name stays here: it isn&rsquo;t on their page or in their link.
         </p>
       </details>
@@ -73,7 +73,7 @@ export default async function Partners() {
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "baseline" }}>
               <h2 style={{ fontSize: 19, margin: 0 }}>{r.name}</h2>
               <span className="small muted">
-                {money(r.flat_cents ?? 0)} per hire
+                {money(r.flat_cents ?? 0)} per owner who hires
                 {admin && r.rep_id ? ` · ${repName.get(r.rep_id) || "a rep"} looks after them` : ""}
               </span>
             </div>

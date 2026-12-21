@@ -320,7 +320,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
         Anyone can sign up at <a href="/refer" target="_blank">/refer</a> for their own link. When a business owner who came through it hires, they get {REFERRER_PCT}% of the fee.
       </p>
       <details className="panel panel-wash" style={{ margin: "0 0 12px" }}>
-        <summary style={{ cursor: "pointer", fontWeight: 600 }}>Add a partner with a set amount per hire</summary>
+        <summary style={{ cursor: "pointer", fontWeight: 600 }}>Add a partner with a set amount per owner who hires</summary>
         <p className="small muted" style={{ margin: "8px 0" }}>
           They get their own page: an agreement to sign, then their link to send to business owners, a form for passing an owner along, and a running list of who they brought and what they earned. They never see candidates. Their name stays here. It is not on their page or in their link.
         </p>
@@ -338,7 +338,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
             <input className="input" name="email" type="email" />
           </label>
           <label className="field">
-            <span>Paid per hire ($)</span>
+            <span>Paid per owner who hires ($)</span>
             <input className="input" name="amount" inputMode="numeric" defaultValue="1000" required />
           </label>
           <button className="btn btn-gold" type="submit">Add partner</button>
@@ -372,7 +372,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
                     <div className="small muted">Pay by: {r.pay || "not given"} · joined {dateShort(r.created_at)}</div>
                     {r.leads && (
                       <div className="small muted">
-                        {money(r.flat_cents ?? 0)} per hire · {r.signed ? `agreement signed ${dateShort(r.signed.at)} by ${r.signed.name}` : "agreement not signed yet"}
+                        {money(r.flat_cents ?? 0)} per owner who hires · {r.signed ? `agreement signed ${dateShort(r.signed.at)} by ${r.signed.name}` : "agreement not signed yet"}
                       </div>
                     )}
                   </td>

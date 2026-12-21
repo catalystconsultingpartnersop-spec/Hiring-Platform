@@ -40,7 +40,7 @@ export default async function ReferrerPage({ params, searchParams }: PageProps<"
         <div className="wrap narrow" style={{ maxWidth: 720, paddingBottom: 56 }}>
           <div className="page-head">
             <h1>Welcome. Here&rsquo;s how we work together</h1>
-            <p>You introduce business owners who are hiring. We take it from there, and you earn {per} for every hire.</p>
+            <p>You introduce business owners who are hiring. We take it from there, and you earn {per} for each owner who hires.</p>
           </div>
           <div className="panel">
             <dl style={{ margin: 0, display: "grid", gap: 12 }}>
@@ -103,7 +103,7 @@ export default async function ReferrerPage({ params, searchParams }: PageProps<"
             <p className="small muted" style={{ margin: "14px 0 0" }}>Owners show up here as soon as they come through your link or you send one in.</p>
           )}
           <p className="small muted" style={{ margin: "12px 0 0" }}>
-            {per} for every hire an owner you introduced makes with us in the {PARTNER_MONTHS} months after your introduction, paid within 30 days after we collect our fee and the person starts work.
+            {per}, one time, for each owner you introduced who hires with us within {PARTNER_MONTHS} months of your introduction, paid within 30 days after we collect our fee and the person starts work.
           </p>
         </div>
         <h2 style={{ fontSize: 20, margin: "28px 0 4px" }}>Or pass an owner along yourself</h2>
