@@ -39,16 +39,16 @@ export default async function ReferrerPage({ params, searchParams }: PageProps<"
       return (
         <div className="wrap narrow" style={{ maxWidth: 720, paddingBottom: 56 }}>
           <div className="page-head">
-            <h1>Introduce business owners who are hiring</h1>
-            <p>You send us the owner and the job. We take it from there, and you earn {per} for every hire.</p>
+            <h1>Know a business owner who is hiring?</h1>
+            <p>Send them our way. We take it from there, and you earn {per} for every hire.</p>
           </div>
           <div className="panel">
-            <h2 style={{ fontSize: 18, margin: "0 0 10px" }}>How we work together</h2>
-            <ol style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 8 }}>
+            <h2 style={{ fontSize: 18, margin: "0 0 10px" }}>How it works</h2>
+            <ul style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 8 }}>
               {partnerTerms(r).map((t) => (
                 <li key={t}>{t}</li>
               ))}
-            </ol>
+            </ul>
             <SignForm token={token} />
           </div>
         </div>

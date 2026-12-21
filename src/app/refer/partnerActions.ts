@@ -8,14 +8,12 @@ import { allow, SLOW_DOWN } from "@/lib/throttle";
 
 export type PartnerState = { ok?: string; known?: boolean; error?: string; fields?: Record<string, string> };
 
-// The partner signs the agreement on their page: their typed name is the signature.
-export async function signPartnerAgreement(token: string, _: PartnerState, form: FormData): Promise<PartnerState> {
+// The partner says yes on their page with one tap. We keep when they did.
+export async function signPartnerAgreement(token: string, _: PartnerState, _form: FormData): Promise<PartnerState> {
   const r = await referrerByToken(token);
   if (!r || !r.leads || r.off) return { error: "This page isn't active. Reach us through the Contact page." };
   if (r.signed) return {};
-  const name = String(form.get("name") ?? "").trim().slice(0, 120);
-  if (name.split(/\s+/).length < 2) return { error: "Type your full name to sign." };
-  if (!form.get("agree")) return { error: "Check the box to agree." };
+  const name = r.name;
   if (!(await allow("partner-sign", 8, 60))) return { error: SLOW_DOWN };
   await signPartner(r.code, name);
   await logActivity(`partner:${r.code}`, "partner_signed", { code: r.code, name });

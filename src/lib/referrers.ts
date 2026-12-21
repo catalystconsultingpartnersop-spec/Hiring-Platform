@@ -141,18 +141,14 @@ export async function ownerKnown(o: { email: string; phone: string }, notCode: s
   return (await partnerLeads()).some((l) => l.code !== notCode && !l.known && ((!!email && l.email === email) || (!!phone && last10(l.phone) === phone)));
 }
 
-// The agreement a partner signs on their page, in plain words.
+// What a partner agrees to on their page: short and friendly, one tap to accept.
 export function partnerTerms(r: Referrer): string[] {
   const amount = `$${((r.flat_cents ?? 0) / 100).toLocaleString("en-US")}`;
   return [
-    "You introduce business owners who are hiring, by sending them to us through this page.",
-    `When an owner you introduced hires someone through The Candidate Collection, we pay you ${amount} for that hire. That covers every hire that owner makes with us in the ${PARTNER_MONTHS} months after your introduction.`,
-    "An introduction counts when it is the first time we hear about that owner. If we already know them, we tell you on this page.",
-    "We pay you within 30 days after we collect our fee and the person starts work.",
-    "The owner deals with us directly from there. Candidates' names and details stay with us and the owner.",
-    "You are independent: you are not our employee or agent, and you don't make commitments on our behalf.",
-    "You confirm that making these introductions doesn't break any agreement you have with anyone else.",
-    "We keep your name private. It isn't shown on this page, in your link, or to the owners you introduce.",
-    "Either of us can end this at any time. Anything you earned on introductions already made is still paid.",
+    "Send us a business owner who is hiring.",
+    `If they hire through us, you get ${amount}. The same goes for every hire they make with us over the next ${PARTNER_MONTHS} months.`,
+    "We pay you within 30 days of the person starting.",
+    "If we already know the owner, we tell you right away.",
+    "Your name stays private.",
   ];
 }
