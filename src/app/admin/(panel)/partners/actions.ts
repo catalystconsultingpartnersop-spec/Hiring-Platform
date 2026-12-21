@@ -40,7 +40,7 @@ export async function savePartnerContact(code: string, form: FormData) {
   if (!r || !r.leads) return;
   if (me.role !== "admin" && r.rep_id !== me.id) return;
   const t = (k: string) => String(form.get(k) ?? "").trim().slice(0, 160);
-  await setPartnerContact(code, { email: t("email"), phone: t("phone"), pay: t("pay") });
+  await setPartnerContact(code, { name: t("name"), email: t("email"), phone: t("phone"), pay: t("pay"), company: t("company"), notes: String(form.get("notes") ?? "").trim().slice(0, 1000) });
   await logActivity(staffActor(me), "partner_contact_saved", { code });
   revalidatePath("/admin/partners");
 }

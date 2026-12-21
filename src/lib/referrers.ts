@@ -27,6 +27,8 @@ export type Referrer = {
   signed?: { name: string; at: string };
   added_by?: string;
   rep_id?: string; // the team member who looks after this partner
+  company?: string; // where they work (team eyes only)
+  notes?: string; // anything the team wants to remember about them
 };
 const KEY = "referrers";
 
@@ -166,9 +168,12 @@ export function partnerTerms(r: Referrer): { title: string; text: string }[] {
 }
 
 // Whoever looks after a partner keeps their contact details up to date.
-export async function setPartnerContact(code: string, o: { email: string; phone: string; pay: string }) {
+export async function setPartnerContact(code: string, o: { name?: string; email: string; phone: string; pay: string; company?: string; notes?: string }) {
   const all = await allReferrers();
   if (!all[code]) return;
+  if (o.name && o.name.length > 1) all[code].name = o.name;
+  if (o.company != null) all[code].company = o.company;
+  if (o.notes != null) all[code].notes = o.notes;
   all[code].email = o.email.toLowerCase();
   all[code].phone = o.phone;
   all[code].pay = o.pay;

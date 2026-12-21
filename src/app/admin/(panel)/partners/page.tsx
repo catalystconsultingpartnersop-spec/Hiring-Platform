@@ -87,7 +87,7 @@ export default async function Partners() {
               )}
             </p>
             <p className="small muted" style={{ margin: "-6px 0 12px" }}>
-              {[r.email || "No email yet", r.phone || "no phone yet", r.pay ? `pay by: ${r.pay}` : "how to pay: not given yet"].join(" · ")}
+              {[r.email || "No email yet", r.phone || "no phone yet", r.pay ? `pay by: ${r.pay}` : "how to pay: not given yet", r.company ? `works at ${r.company}` : ""].filter(Boolean).join(" · ")}
             </p>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <a className="btn btn-gold btn-small" href={wa} target="_blank" rel="noreferrer">
@@ -132,22 +132,37 @@ export default async function Partners() {
                 ))}
               </ul>
             )}
-            <details style={{ marginTop: 14 }}>
-              <summary className="small" style={{ cursor: "pointer", fontWeight: 600 }}>Edit their email, phone and how they&rsquo;re paid</summary>
-              <form action={savePartnerContact.bind(null, r.code)} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10, alignItems: "end", marginTop: 10 }}>
+            <details open={!r.email || !r.phone} style={{ marginTop: 16, borderTop: "1px solid var(--line)", paddingTop: 12 }}>
+              <summary style={{ cursor: "pointer", fontWeight: 600 }}>{first}&rsquo;s details</summary>
+              <form action={savePartnerContact.bind(null, r.code)} style={{ display: "grid", gap: 10, marginTop: 10 }}>
+                <div className="grid-2">
+                  <label className="field">
+                    <span>Name</span>
+                    <input className="input" name="name" defaultValue={r.name} required />
+                  </label>
+                  <label className="field">
+                    <span>Email</span>
+                    <input className="input" name="email" type="email" defaultValue={r.email} />
+                  </label>
+                  <label className="field">
+                    <span>Phone</span>
+                    <input className="input" name="phone" type="tel" defaultValue={r.phone} />
+                  </label>
+                  <label className="field">
+                    <span>How they&rsquo;re paid</span>
+                    <input className="input" name="pay" defaultValue={r.pay} placeholder="Zelle to their number" />
+                  </label>
+                  <label className="field">
+                    <span>Where they work</span>
+                    <input className="input" name="company" defaultValue={r.company ?? ""} />
+                  </label>
+                </div>
                 <label className="field">
-                  <span>Email</span>
-                  <input className="input" name="email" type="email" defaultValue={r.email} />
+                  <span>Notes</span>
+                  <textarea className="input" name="notes" rows={3} defaultValue={r.notes ?? ""} placeholder="Anything worth remembering: best time to reach them, who they know, what you agreed." />
                 </label>
-                <label className="field">
-                  <span>Phone</span>
-                  <input className="input" name="phone" type="tel" defaultValue={r.phone} />
-                </label>
-                <label className="field">
-                  <span>How they&rsquo;re paid</span>
-                  <input className="input" name="pay" defaultValue={r.pay} placeholder="Zelle to their number" />
-                </label>
-                <button className="btn btn-ghost btn-small" type="submit">Save</button>
+                <button className="btn btn-gold btn-small" type="submit" style={{ justifySelf: "start" }}>Save details</button>
+                <p className="small muted" style={{ margin: 0 }}>Only the team sees this. None of it is on their page.</p>
               </form>
             </details>
             <form action={pausePartner.bind(null, r.code, !r.off)} style={{ marginTop: 14 }}>
