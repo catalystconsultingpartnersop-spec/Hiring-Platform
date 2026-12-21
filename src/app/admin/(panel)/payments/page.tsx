@@ -7,14 +7,14 @@ import { commissionOf, earnsCommission, finderSharesFor, HireRow, loadAgreements
 import { CAND_PCT, FINDER_PCT, GROWTH_PCT, HESHY_PCT, HOW_LABEL, REFERRER_PCT, genericCandidates, ownerAmounts, ownerCredits } from "@/lib/finder";
 import { db } from "@/lib/db";
 import { isOwnerEmail } from "@/lib/session";
-import { dateShort, money, refCode } from "@/lib/format";
+import { dateShort, money, refCode, siteUrl } from "@/lib/format";
 
 import { receiptNumber } from "@/lib/receipt";
 import { requireAdmin } from "@/lib/session";
 import { commissionPercent } from "@/lib/settings";
 import { deleteExpense, markCommissionPaid, payRepAll, setCommissionAmount, undoCommissionPaid } from "../../actions";
 import { allReferrers } from "@/lib/referrers";
-import { payReferrer, saveCandidateCredit, saveOwnerAmount, saveOwnerCredit, toggleReferrer } from "./referrerActions";
+import { addLeadPartner, payReferrer, saveCandidateCredit, saveOwnerAmount, saveOwnerCredit, toggleReferrer } from "./referrerActions";
 import { ExpenseForm } from "./ExpenseForm";
 import styles from "../admin.module.css";
 import { RefundButton } from "../RefundButton";
@@ -319,6 +319,31 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
       <p className="small muted" style={{ marginTop: -6 }}>
         Anyone can sign up at <a href="/refer" target="_blank">/refer</a> for their own link. When a business owner who came through it hires, they get {REFERRER_PCT}% of the fee.
       </p>
+      <details className="panel panel-wash" style={{ margin: "0 0 12px" }}>
+        <summary style={{ cursor: "pointer", fontWeight: 600 }}>Add a partner with a set amount per hire</summary>
+        <p className="small muted" style={{ margin: "8px 0" }}>
+          They get their own page: an agreement to sign, then a form for sending us business owners who are hiring. Their name stays here. It is not on their page or in their link.
+        </p>
+        <form action={addLeadPartner} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10, alignItems: "end" }}>
+          <label className="field">
+            <span>Name</span>
+            <input className="input" name="name" required />
+          </label>
+          <label className="field">
+            <span>Phone (optional)</span>
+            <input className="input" name="phone" type="tel" />
+          </label>
+          <label className="field">
+            <span>Email (optional)</span>
+            <input className="input" name="email" type="email" />
+          </label>
+          <label className="field">
+            <span>Paid per hire ($)</span>
+            <input className="input" name="amount" inputMode="numeric" defaultValue="1000" required />
+          </label>
+          <button className="btn btn-gold" type="submit">Add partner</button>
+        </form>
+      </details>
       {refRows.length === 0 ? (
         <p className="panel panel-wash small">No one has signed up yet.</p>
       ) : (
@@ -345,8 +370,22 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
                       {r.phone ? ` · ${r.phone}` : ""}
                     </div>
                     <div className="small muted">Pay by: {r.pay || "not given"} · joined {dateShort(r.created_at)}</div>
+                    {r.leads && (
+                      <div className="small muted">
+                        {money(r.flat_cents ?? 0)} per hire · {r.signed ? `agreement signed ${dateShort(r.signed.at)} by ${r.signed.name}` : "agreement not signed yet"}
+                      </div>
+                    )}
                   </td>
-                  <td className="small">?r={r.code}</td>
+                  <td className="small">
+                    {r.leads ? (
+                      <>
+                        <a href={`/refer/${r.token}`} target="_blank">Their page</a>
+                        <div className="muted" style={{ userSelect: "all", overflowWrap: "anywhere" }}>{`${siteUrl()}/refer/${r.token}`}</div>
+                      </>
+                    ) : (
+                      `?r=${r.code}`
+                    )}
+                  </td>
                   <td>{joined}</td>
                   <td>{hires}</td>
                   <td>{owed ? <strong>{money(owed)}</strong> : "—"}</td>

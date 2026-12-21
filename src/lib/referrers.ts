@@ -10,7 +10,23 @@ import { getSetting, setSetting } from "./settings";
 // Kept in app_settings, no new tables. The link and the 90-day cookie are the
 // same ones reps use.
 
-export type Referrer = { code: string; token: string; name: string; email: string; phone: string; pay: string; created_at: string; off?: boolean };
+export type Referrer = {
+  code: string;
+  token: string;
+  name: string;
+  email: string;
+  phone: string;
+  pay: string;
+  created_at: string;
+  off?: boolean;
+  // A partner we set up ourselves (Finance): a set dollar amount per hire, their own page
+  // where they send us business owners who are hiring, and an agreement they sign there.
+  // Their name is never shown on their page or in their link.
+  flat_cents?: number;
+  leads?: boolean;
+  signed?: { name: string; at: string };
+  added_by?: string;
+};
 const KEY = "referrers";
 
 export async function allReferrers(): Promise<Record<string, Referrer>> {
@@ -53,3 +69,90 @@ export async function ownersReferredBy(code: string) {
 }
 
 export const referLink = (r: Referrer) => `${siteUrl()}/?r=${r.code}`;
+export const partnerPage = (r: Referrer) => `${siteUrl()}/refer/${r.token}`;
+
+// What a referral partner earns on one hire: their own set amount, or the standard share.
+export const referrerCents = (r: Referrer | undefined, feeCents: number, pct: number) => (r?.flat_cents != null ? r.flat_cents : Math.round((feeCents * pct) / 100));
+
+// How long a business owner stays "theirs" after the introduction.
+export const PARTNER_MONTHS = 12;
+
+// A partner set up by the team. The code carries no name, so nothing in a link says who they are.
+export async function addPartner(o: { name: string; email: string; phone: string; flatCents: number; by: string }): Promise<Referrer> {
+  const all = await allReferrers();
+  let code = "";
+  do code = `intro-${randomBytes(2).toString("hex").slice(0, 3)}`;
+  while (all[code]);
+  const r: Referrer = { code, token: randomBytes(18).toString("base64url"), name: o.name, email: o.email.toLowerCase(), phone: o.phone, pay: "", created_at: new Date().toISOString(), flat_cents: o.flatCents, leads: true, added_by: o.by };
+  all[code] = r;
+  await setSetting(KEY, all);
+  return r;
+}
+
+export async function signPartner(code: string, name: string) {
+  const all = await allReferrers();
+  if (!all[code] || all[code].signed) return;
+  all[code].signed = { name, at: new Date().toISOString() };
+  await setSetting(KEY, all);
+}
+
+const last10 = (s: string | null | undefined) => (s ?? "").replace(/\D/g, "").slice(-10);
+
+export type PartnerLead = { id: string; at: string; code: string; name: string; business: string; role: string; phone: string; email: string; known: boolean };
+
+// Business owners a partner sent us through their page. All partners, or one.
+export async function partnerLeads(code?: string): Promise<PartnerLead[]> {
+  let q = db().from("activity_log").select("id, at, details").eq("action", "owner_callback_request").not("details->>partner", "is", null).order("at", { ascending: false }).limit(1000);
+  if (code) q = q.eq("details->>partner", code);
+  const { data } = await q;
+  return ((data ?? []) as { id: number | string; at: string; details: Record<string, string | undefined> }[]).map((r) => ({
+    id: String(r.id),
+    at: r.at,
+    code: r.details.partner ?? "",
+    name: r.details.name ?? "",
+    business: r.details.business ?? "",
+    role: r.details.role ?? "",
+    phone: r.details.phone ?? "",
+    email: (r.details.email ?? "").toLowerCase(),
+    known: r.details.known === "yes",
+  }));
+}
+
+// Which partner introduced this owner first, if any: the earliest introduction that
+// matches their email or phone, made before they signed and no more than a year earlier.
+export function partnerFor(leads: PartnerLead[], owner: { email: string; phone: string | null }, signedAt: string): PartnerLead | null {
+  const email = owner.email.toLowerCase();
+  const phone = last10(owner.phone);
+  const from = new Date(Date.parse(signedAt));
+  from.setMonth(from.getMonth() - PARTNER_MONTHS);
+  return (
+    leads
+      .filter((l) => !l.known && l.at <= signedAt && l.at >= from.toISOString() && ((!!l.email && l.email === email) || (!!phone && last10(l.phone) === phone)))
+      .sort((a, b) => a.at.localeCompare(b.at))[0] ?? null
+  );
+}
+
+// Do we already know this business owner? (An account, or someone else's earlier introduction.)
+export async function ownerKnown(o: { email: string; phone: string }, notCode: string) {
+  const email = o.email.toLowerCase();
+  const phone = last10(o.phone);
+  const { data: owners } = await db().from("owners").select("email, phone");
+  if (((owners ?? []) as { email: string; phone: string | null }[]).some((w) => (!!email && w.email.toLowerCase() === email) || (!!phone && last10(w.phone) === phone))) return true;
+  return (await partnerLeads()).some((l) => l.code !== notCode && !l.known && ((!!email && l.email === email) || (!!phone && last10(l.phone) === phone)));
+}
+
+// The agreement a partner signs on their page, in plain words.
+export function partnerTerms(r: Referrer): string[] {
+  const amount = `$${((r.flat_cents ?? 0) / 100).toLocaleString("en-US")}`;
+  return [
+    "You introduce business owners who are hiring, by sending them to us through this page.",
+    `When an owner you introduced hires someone through The Candidate Collection, we pay you ${amount} for that hire. That covers every hire that owner makes with us in the ${PARTNER_MONTHS} months after your introduction.`,
+    "An introduction counts when it is the first time we hear about that owner. If we already know them, we tell you on this page.",
+    "We pay you within 30 days after we collect our fee and the person starts work.",
+    "The owner deals with us directly from there. Candidates' names and details stay with us and the owner.",
+    "You are independent: you are not our employee or agent, and you don't make commitments on our behalf.",
+    "You confirm that making these introductions doesn't break any agreement you have with anyone else.",
+    "We keep your name private. It isn't shown on this page, in your link, or to the owners you introduce.",
+    "Either of us can end this at any time. Anything you earned on introductions already made is still paid.",
+  ];
+}

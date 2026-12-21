@@ -11,6 +11,7 @@ import { isOwnerEmail } from "./session";
 
 export type Lead = {
   ref?: string | null; // whose share link brought them
+  intro?: string | null; // the referral partner who introduced them, by name (team eyes only)
   id: string;
   kind: "callback" | "set_time";
   at: string;
@@ -32,6 +33,7 @@ export async function ownerLeads(nowMs: number): Promise<{ waiting: Lead[]; call
     db().from("activity_log").select("at, details").eq("action", "owner_lead_done").gte("at", since),
     db().from("activity_log").select("id, details").eq("action", "owner_meeting").gte("details->>ends_at", new Date(nowMs).toISOString()),
   ]);
+  const partners = (reqs ?? []).some((r) => (r.details as Record<string, unknown>)?.partner) ? await (await import("./referrers")).allReferrers() : {};
   const done = new Map(((dones ?? []) as { at: string; details: { lead_id: string; by: string; note?: string | null; outcome?: string } }[]).map((d) => [String(d.details.lead_id), { at: d.at, by: d.details.by, note: d.details.note ?? null, declined: d.details.outcome === "declined" }]));
   const leads = ((reqs ?? []) as { id: number | string; at: string; action: string; details: Record<string, string | undefined> }[]).map(
     (r): Lead => ({
@@ -43,7 +45,8 @@ export async function ownerLeads(nowMs: number): Promise<{ waiting: Lead[]; call
       role: r.details.role ?? "",
       phone: r.details.phone || null,
       email: r.details.email || null,
-      ref: r.details.ref || null,
+      ref: r.details.partner ? null : r.details.ref || null,
+      intro: r.details.partner ? `${partners[r.details.partner]?.name ?? "a referral partner"}${r.details.known === "yes" ? " (we already knew them)" : ""}` : null,
       done: done.get(String(r.id)) ?? null,
     }),
   );
@@ -146,14 +149,25 @@ export async function declineMeeting(meetingId: string, message: string, by: { n
 
 // An owner asks for a call back: from the front page form, or from Meet the team
 // when no time suits them. Lands on the waiting list and goes to Shloimy.
-export async function fileCallback(o: { role: string; name: string; phone: string; email?: string; business?: string; from: "home" | "meet" }) {
+export async function fileCallback(o: {
+  role: string;
+  name: string;
+  phone: string;
+  email?: string;
+  business?: string;
+  from: "home" | "meet" | "partner";
+  // A referral partner's introduction: who it's from, what else they told us about the job,
+  // and whether we already knew this owner.
+  partner?: { code: string; name: string; known: boolean; expected: boolean };
+  job?: Record<string, string | number | null | undefined>;
+}) {
   // Whose share link brought them here, so the right person gets the credit.
   const { sentBy } = await import("./shareKit");
-  const ref = await sentBy();
-  await logActivity(`public:${o.phone}`, "owner_callback_request", { role: o.role, name: o.name, phone: o.phone, email: o.email || undefined, business: o.business || undefined, from: o.from, ref: ref ?? undefined });
+  const ref = o.partner ? o.partner.code : await sentBy();
+  await logActivity(`public:${o.phone}`, "owner_callback_request", { role: o.role, name: o.name, phone: o.phone, email: o.email || undefined, business: o.business || undefined, from: o.from, ref: ref ?? undefined, partner: o.partner?.code, known: o.partner?.known ? "yes" : undefined });
   // What they're hiring for becomes an opening: written up and matched automatically.
   const { openingFromLead } = await import("./openings");
-  await openingFromLead({ key: `${o.phone.replace(/\D/g, "")}:${o.role.trim().toLowerCase()}`, role: o.role, name: o.name, business: o.business, phone: o.phone, email: o.email }).catch(() => null);
+  await openingFromLead({ key: `${o.phone.replace(/\D/g, "")}:${o.role.trim().toLowerCase()}`, role: o.role, name: o.name, business: o.business, phone: o.phone, email: o.email, more: o.job }).catch(() => null);
   // Both leaders get the text: this is the one where minutes matter.
   const { textTeam } = await import("./texts");
   const key = `${o.phone.replace(/\D/g, "")}:${new Date().toISOString().slice(0, 16)}`;
@@ -161,19 +175,21 @@ export async function fileCallback(o: { role: string; name: string; phone: strin
   for (const l of await callbackAnswerers())
     await sendEmail({
       to: l.email,
-      subject: `Call back: ${o.name}, hiring for ${o.role}`,
+      subject: o.partner ? `Introduction: ${o.name}, hiring for ${o.role}` : `Call back: ${o.name}, hiring for ${o.role}`,
       audience: "team",
       html:
-        kit.big(`${e(o.name)} wants a call back`) +
+        kit.big(o.partner ? `${e(o.name)} is hiring` : `${e(o.name)} wants a call back`) +
         kit.facts([
           ["Hiring for", e(o.role)],
           ["Business", o.business ? e(o.business) : null],
           ["Phone", e(o.phone)],
           ["Email", o.email ? e(o.email) : null],
-          ["Came from", ref ? `${e(ref)}'s link` : null],
+          ["Came from", o.partner ? `${e(o.partner.name)} (referral partner)` : ref ? `${e(ref)}'s link` : null],
+          ["Expecting our call", o.partner ? (o.partner.expected ? "Yes" : "Not said") : null],
+          ["We already know them", o.partner?.known ? "Yes: this one doesn't count as their introduction" : null],
         ]) +
         kit.button(`${teamUrl()}/admin/candidates?q=${encodeURIComponent(o.role)}`, "Search the collection for this") +
         kit.button(`${teamUrl()}/admin/waiting`, "Mark them as called") +
-        kit.quiet("The front page says they can have a candidate to consider half an hour later. If no one fits, tell them straight, and that we can look."),
+        kit.quiet(o.partner ? "This owner was introduced to us; they did not fill in our form themselves. The job details are on the opening, under Matches. Keep the partner's name to yourself unless they said it's fine to use." : "The front page says they can have a candidate to consider half an hour later. If no one fits, tell them straight, and that we can look."),
     }).catch(() => null);
 }

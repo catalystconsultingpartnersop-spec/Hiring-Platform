@@ -2,7 +2,7 @@ import { db } from "./db";
 import { isCheckAccount, isOwnerEmail } from "./session";
 import { refSlug } from "./shareKit";
 import { getSetting, setSetting } from "./settings";
-import { allReferrers } from "./referrers";
+import { allReferrers, partnerFor, partnerLeads, referrerCents } from "./referrers";
 
 // How every fee is split (30 / 30 / 30 / 10):
 //   30% to whoever brought the candidate (their rep)
@@ -88,13 +88,14 @@ export async function finderShares(
   const out = new Map<string, FinderShare>();
   const live = hires.filter((h) => h.status === "paid" || h.status === "hired");
   if (!live.length) return out;
-  const [{ data: staff }, { data: pointed }, paid, referrers, credits, amounts] = await Promise.all([
+  const [{ data: staff }, { data: pointed }, paid, referrers, credits, amounts, intros] = await Promise.all([
     db().from("staff").select("id, email, full_name, active"),
     db().from("activity_log").select("actor, at, details").eq("action", "candidate_pointed").in("details->>candidate_id", [...new Set(live.map((h) => h.candidate_id))]),
     finderPaid(),
     allReferrers(),
     ownerCredits(),
     ownerAmounts(),
+    partnerLeads().catch(() => []),
   ]);
   const people = ((staff ?? []) as StaffRow[]).filter((s) => !isCheckAccount(s.email));
   const byEmail = new Map(people.map((s) => [s.email.toLowerCase(), s]));
@@ -118,13 +119,19 @@ export async function finderShares(
         continue;
       }
       if (set.startsWith("ref:")) {
-        if (referrers[set.slice(4)]) out.set(h.id, { hireId: h.id, staffId: set, cents: Math.round((h.amount_cents * REFERRER_PCT) / 100), how: "referrer", paidAt: null, set: true });
+        if (referrers[set.slice(4)]) out.set(h.id, { hireId: h.id, staffId: set, cents: referrerCents(referrers[set.slice(4)], h.amount_cents, REFERRER_PCT), how: "referrer", paidAt: null, set: true });
         continue;
       }
       const s = byId.get(set);
       if (s && isOwnerEmail(s.email)) heshyFound?.add(h.id);
       if (!s || isOwnerEmail(s.email)) continue;
       out.set(h.id, { hireId: h.id, staffId: s.id, cents: Math.round((h.amount_cents * FINDER_PCT) / 100), how: "set", paidAt: null, set: true });
+      continue;
+    }
+    // 0b. A referral partner introduced this owner on their page, before the owner signed.
+    const intro = partnerFor(intros, h.owner, h.signed_at);
+    if (intro && referrers[intro.code]) {
+      out.set(h.id, { hireId: h.id, staffId: `ref:${intro.code}`, cents: referrerCents(referrers[intro.code], h.amount_cents, REFERRER_PCT), how: "referrer", paidAt: null });
       continue;
     }
     // 1. A rep passed this candidate to this owner before they signed.
@@ -145,7 +152,7 @@ export async function finderShares(
     if (!who && h.owner.referred_by && referrers[h.owner.referred_by]) {
       const r = referrers[h.owner.referred_by];
       const self = r.email === h.owner.email.toLowerCase() || (!!digits(r.phone) && digits(r.phone) === digits(h.owner.phone));
-      if (!self) out.set(h.id, { hireId: h.id, staffId: `ref:${r.code}`, cents: Math.round((h.amount_cents * REFERRER_PCT) / 100), how: "referrer", paidAt: null });
+      if (!self) out.set(h.id, { hireId: h.id, staffId: `ref:${r.code}`, cents: referrerCents(r, h.amount_cents, REFERRER_PCT), how: "referrer", paidAt: null });
       continue;
     }
     // 3. Nobody brought them: the owner share goes to Heshy.
@@ -164,6 +171,6 @@ export const HOW_LABEL: Record<FinderShare["how"], string> = {
   passed: "passed the candidate to this owner",
   link: "the owner came through their link",
   came_in: "their own candidate, and the owner came in on their own",
-  referrer: "a referral partner: the owner came through their link",
+  referrer: "a referral partner: the owner came through their link or their introduction",
   set: "set by hand on Finance",
 };

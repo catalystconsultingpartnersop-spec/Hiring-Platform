@@ -50,6 +50,7 @@ export async function OwnersWaiting({ full = false }: { full?: boolean }) {
               <span>
                 Hiring for: {l.role || "not said"} · {l.kind === "callback" ? "asked for a call back" : "asked us to call and set a time"}
                 {l.ref ? ` · came from ${l.ref}'s link` : ""}
+                {l.intro ? ` · introduced by ${l.intro}` : ""}
               </span>
               <span className={s.wait}>Waiting {ago(waited)}</span>
             </div>

@@ -6,7 +6,7 @@ import { finderSharesFor, loadAgreements } from "@/lib/adminData";
 import { markFinderPaid, setGenericCandidate, setOwnerAmount, setOwnerCredit } from "@/lib/finder";
 import { db } from "@/lib/db";
 import { isOwnerEmail } from "@/lib/session";
-import { allReferrers, setReferrerOff } from "@/lib/referrers";
+import { addPartner, allReferrers, setReferrerOff } from "@/lib/referrers";
 import { requireAdmin, staffActor } from "@/lib/session";
 
 // Heshy or a manager says who brought in the business owner for one hire.
@@ -67,5 +67,18 @@ export async function toggleReferrer(code: string, off: boolean) {
   if (!(await allReferrers())[code]) return;
   await setReferrerOff(code, off);
   await logActivity(staffActor(me), off ? "referrer_off" : "referrer_on", { code });
+  revalidatePath("/admin/payments");
+}
+
+// Set up a partner ourselves: a set amount per hire and their own page for sending us
+// business owners. Their name stays on Finance; it's never on their page or in their link.
+export async function addLeadPartner(form: FormData) {
+  const me = await requireAdmin();
+  const t = (k: string) => String(form.get(k) ?? "").trim().slice(0, 160);
+  const name = t("name");
+  const dollars = Number(t("amount").replace(/[$,\s]/g, ""));
+  if (name.length < 2 || !Number.isFinite(dollars) || dollars <= 0 || dollars > 20000) return;
+  const r = await addPartner({ name, email: t("email"), phone: t("phone"), flatCents: Math.round(dollars * 100), by: staffActor(me) });
+  await logActivity(staffActor(me), "partner_added", { code: r.code, name: r.name, cents: r.flat_cents });
   revalidatePath("/admin/payments");
 }

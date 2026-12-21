@@ -162,7 +162,7 @@ export async function writePendingProfiles(positions: Position[], max = 3) {
 
 // A business owner told us what they're hiring for (call-back request or booked call):
 // that's an opening. One per request; the same owner asking twice for the same role is one.
-export async function openingFromLead(o: { key: string; role: string; name: string; business?: string | null; phone?: string | null; email?: string | null; ownerId?: string | null }) {
+export async function openingFromLead(o: { key: string; role: string; name: string; business?: string | null; phone?: string | null; email?: string | null; ownerId?: string | null; more?: Record<string, string | number | null | undefined> }) {
   const role = o.role.trim();
   if (role.length < 3) return null;
   const source = `lead:${o.key}`.slice(0, 120);
@@ -175,7 +175,7 @@ export async function openingFromLead(o: { key: string; role: string; name: stri
   }
   const { data, error } = await db()
     .from("positions")
-    .insert({ title: role.slice(0, 200), company: o.business || null, contact_name: o.name || null, contact_email: o.email?.toLowerCase() || null, owner_id: o.ownerId ?? null, source, status: "open", added_by: "auto" })
+    .insert({ title: role.slice(0, 200), company: o.business || null, contact_name: o.name || null, contact_email: o.email?.toLowerCase() || null, owner_id: o.ownerId ?? null, source, status: "open", added_by: "auto", ...(o.more ?? {}) })
     .select("*")
     .single();
   if (error || !data) {
