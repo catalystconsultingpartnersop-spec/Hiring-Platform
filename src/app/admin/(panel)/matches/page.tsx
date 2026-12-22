@@ -46,6 +46,7 @@ export default async function MatchesPage({ searchParams }: PageProps<"/admin/ma
       company: p.company,
       place: p.location,
       origin: positionOrigin(p, staffNames),
+      industry: p.industry || null,
       role: pr?.role || p.role_category || "",
       tags: [pr?.role || p.role_category, lvl && (LEVEL_LABEL[lvl] ?? lvl), pr?.hours, salaryRange(p.salary_min, p.salary_max), p.work_mode && (WORK_MODE_LABEL[p.work_mode] ?? p.work_mode)].filter(Boolean) as string[],
       job: pr?.job || p.description || "",

@@ -10,6 +10,7 @@ export type OpeningRow = {
   company: string | null;
   place: string | null;
   origin: string;
+  industry: string | null;
   tags: string[];
   role: string;
   job: string;
@@ -31,7 +32,7 @@ export function OpeningsBrowser({ rows, mine }: { rows: OpeningRow[]; mine: bool
   const places = useMemo(() => [...new Set(rows.map((r) => r.place).filter(Boolean) as string[])].sort(), [rows]);
   const shown = rows
     .filter((r) => {
-      const hay = `${r.title} ${r.company ?? ""} ${r.place ?? ""} ${r.origin} ${r.job} ${r.tags.join(" ")} ${r.top.join(" ")}`.toLowerCase();
+      const hay = `${r.title} ${r.company ?? ""} ${r.place ?? ""} ${r.origin} ${r.industry ?? ""} ${r.job} ${r.tags.join(" ")} ${r.top.join(" ")}`.toLowerCase();
       return (!q || q.toLowerCase().split(/\s+/).every((w) => hay.includes(w))) && (!role || r.role === role) && (!place || r.place === place) && (!only || r.matches > 0);
     })
     .sort((a, b) => (sort === "most" ? b.strong * 10 + b.matches - (a.strong * 10 + a.matches) : b.addedMs - a.addedMs));
@@ -71,7 +72,7 @@ export function OpeningsBrowser({ rows, mine }: { rows: OpeningRow[]; mine: bool
               <b style={{ fontSize: 16.5 }}>{r.title}</b>
               {r.matches ? <span className={`tag ${r.strong ? "tag-good" : "tag-gold"}`}>{r.matches} fit</span> : <span className="tag">No fit yet</span>}
             </div>
-            <small>{[r.company, r.place].filter(Boolean).join(" · ")}</small>
+            <small>{[r.company, r.place, r.industry && `Industry: ${r.industry}`].filter(Boolean).join(" · ")}</small>
             <small>
               <b>{r.origin}</b> · {r.added}
             </small>
