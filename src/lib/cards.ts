@@ -6,7 +6,7 @@ import { HireDetails, markHirePaid } from "./hires";
 import { emailIntroStarted } from "./pathEmails";
 import { owner as ownerMail } from "./emails";
 import { getSetting, setSetting } from "./settings";
-import { stripe } from "./stripe";
+import { checkoutSession, stripe } from "./stripe";
 
 // Card on file: owners add a card when they sign an agreement (nothing is
 // charged then). The fee is charged to that card when they decide to hire,
@@ -51,7 +51,7 @@ async function customerFor(owner: Owner) {
 // Sends the owner to Stripe to add a card for this agreement.
 export async function cardSetupUrl(owner: Owner, unlockId: string, candidateId: string) {
   const customer = await customerFor(owner);
-  const session = await stripe().checkout.sessions.create({
+  const session = await checkoutSession({
     mode: "setup",
     currency: "usd",
     customer,

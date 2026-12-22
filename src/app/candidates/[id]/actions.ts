@@ -15,7 +15,7 @@ import { HireDetails } from "@/lib/hires";
 import { latestHire } from "@/lib/hires";
 import { requireOwner } from "@/lib/session";
 import { isBlockedFor } from "@/lib/blocklist";
-import { stripe } from "@/lib/stripe";
+import { checkoutSession, stripe } from "@/lib/stripe";
 
 export type SignState = { error?: string };
 
@@ -146,7 +146,7 @@ export async function startHire(candidateId: string, form: FormData) {
 
   let url: string;
   try {
-    const session = await stripe().checkout.sessions.create({
+    const session = await checkoutSession({
       mode: "payment",
       customer_email: owner.stripe_customer_id ? undefined : owner.email,
       customer: owner.stripe_customer_id ?? undefined,
