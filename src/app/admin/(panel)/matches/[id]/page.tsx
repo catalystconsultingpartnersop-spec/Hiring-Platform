@@ -2,7 +2,7 @@ import { after } from "next/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/session";
-import { getPosition, isRecruiterOpening, POSITION_FIELDS, type PositionDraft } from "@/lib/positions";
+import { getPosition, isRecruiterOpening, positionOrigin, staffFirstNames, POSITION_FIELDS, type PositionDraft } from "@/lib/positions";
 import { LEVEL_LABEL, WORK_MODE_LABEL, salaryRange } from "@/lib/format";
 import { aiMatches, bestFor, matchPool, matchStages, type Stage } from "@/lib/aiMatch";
 import { companyCard, manualMatches, openingProfile, profileSig, writeOpeningProfile } from "@/lib/openings";
@@ -77,7 +77,7 @@ export default async function OpeningPage({ params, searchParams }: PageProps<"/
     p.starts,
   ].filter(Boolean) as string[];
   const start = Object.fromEntries(POSITION_FIELDS.map((f) => [f, p[f] == null ? "" : String(p[f])])) as PositionDraft;
-  const fromWhere = p.source.startsWith("lead:") || p.source === "callback" ? " · from an owner's request" : p.source === "meet_us" ? " · from a call booked with us" : "";
+  const fromWhere = ` · ${positionOrigin(p, await staffFirstNames())}`;
 
   return (
     <div className={styles.page}>

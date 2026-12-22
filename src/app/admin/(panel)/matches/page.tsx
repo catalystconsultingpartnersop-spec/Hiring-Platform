@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/session";
 import { positionsFor } from "@/lib/matching";
+import { positionOrigin, staffFirstNames } from "@/lib/positions";
 import { after } from "next/server";
 import { aiMatches, bestFor, matchStages, refreshMatches } from "@/lib/aiMatch";
 import { manualMatches, openingProfiles, writePendingProfiles } from "@/lib/openings";
@@ -35,6 +36,7 @@ export default async function MatchesPage({ searchParams }: PageProps<"/admin/ma
     return { p, ms, hand };
   });
   const nameOf = new Map(candidates.map((c) => [c.id, c.full_name]));
+  const staffNames = await staffFirstNames();
   const rows: OpeningRow[] = perPosition.map(({ p, ms, hand }) => {
     const pr = profs[p.id];
     const lvl = p.level || pr?.level;
@@ -43,6 +45,7 @@ export default async function MatchesPage({ searchParams }: PageProps<"/admin/ma
       title: p.title,
       company: p.company,
       place: p.location,
+      origin: positionOrigin(p, staffNames),
       role: pr?.role || p.role_category || "",
       tags: [pr?.role || p.role_category, lvl && (LEVEL_LABEL[lvl] ?? lvl), pr?.hours, salaryRange(p.salary_min, p.salary_max), p.work_mode && (WORK_MODE_LABEL[p.work_mode] ?? p.work_mode)].filter(Boolean) as string[],
       job: pr?.job || p.description || "",

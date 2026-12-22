@@ -87,3 +87,23 @@ Reply with only JSON, using "" for anything the post doesn't say. Never guess.
 }
 
 export const isRecruiterOpening = (p: { source?: string | null }) => String(p.source ?? "").startsWith("rec:");
+
+// Where an opening came from, in plain words for the team: who added it, or how it reached us.
+export async function staffFirstNames(): Promise<Map<string, string>> {
+  const { data } = await db().from("staff").select("email, full_name");
+  return new Map(((data ?? []) as { email: string; full_name: string | null }[]).map((x) => [x.email.toLowerCase(), (x.full_name ?? x.email).split(" ")[0]]));
+}
+export function positionOrigin(p: { source?: string | null; added_by?: string | null; contact_name?: string | null }, staff: Map<string, string>): string {
+  const src = String(p.source ?? "");
+  const by = String(p.added_by ?? "");
+  const who = p.contact_name?.trim();
+  if (by.startsWith("staff:")) {
+    const email = by.slice(6).toLowerCase().replace(/\+[^@]*@/, "@");
+    return `Added by ${staff.get(email) ?? staff.get(by.slice(6).toLowerCase()) ?? "the team"}`;
+  }
+  if (src === "owner" || by.startsWith("owner:")) return `Posted by the owner${who ? `, ${who}` : ""}`;
+  if (src === "callback" || src.startsWith("lead:")) return `Owner asked for a call${who ? `: ${who}` : ""}`;
+  if (src === "meet_us") return `Owner booked a call with us${who ? `: ${who}` : ""}`;
+  if (src.startsWith("rec:")) return "From a recruiter's list";
+  return "Added by the site";
+}
