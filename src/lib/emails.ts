@@ -78,8 +78,8 @@ export const owner = {
     html:
       hi(o.name) +
       p(`Payment received. You're all set to hire <strong>${esc(o.candidate)}</strong>. Congratulations.`) +
-      p("Next: make the offer. Our offer letter template takes about five minutes.") +
-      button(`${siteUrl()}/hiring-help/templates/offer-letter?c=${o.candidateId}`, "Fill in the offer letter") +
+      p("To give them a strong start, our new-hire paperwork checklist takes about five minutes.") +
+      button(`${siteUrl()}/hiring-help/articles/new-hire-paperwork`, "Open the checklist") +
       o.receiptHtml,
   }),
 

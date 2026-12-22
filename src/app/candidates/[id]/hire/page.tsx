@@ -102,9 +102,9 @@ export default async function HirePage({ params, searchParams }: PageProps<"/can
               <strong>You get a receipt by email</strong> straight away, and it&rsquo;s saved in your account.
             </li>
             <li>
-              <strong>You make the offer and agree the details with {first} directly.</strong> Salary, start date and
-              paperwork are between you and {first}. Our <Link href="/hiring-help">hiring help</Link> has an offer letter
-              ready to fill in.
+              <strong>The details stay between you and {first}.</strong> Salary, start date and paperwork are yours
+              to agree directly. Our <Link href="/hiring-help">hiring help</Link> has a paperwork checklist and a
+              first-week guide ready.
             </li>
           </>
         )}

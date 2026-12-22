@@ -392,6 +392,20 @@ function Unlocked({
   // Hired by another company while this owner was still considering.
   const taken = !passed && c.status === "hired" && status !== "paid" && status !== "hired";
   const first = c.full_name.split(" ")[0];
+  const done = status === "paid" || status === "hired";
+  const profile = (
+    <>
+          <Profile c={c} page={parseOwnerPage((c as { application?: Record<string, string> }).application?.owner_page)} known={!!(c as { application?: Record<string, unknown> }).application?.quick_intro} />
+          {c.full_profile && (
+            <section className={styles.full}>
+              <h2>Full profile</h2>
+              {lines(c.full_profile).map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
+            </section>
+          )}
+    </>
+  );
   return (
     <div className={`wrap ${styles.page}`}>
       <Link href="/account" className={`small ${styles.back}`}>
@@ -417,13 +431,44 @@ function Unlocked({
           email.
         </p>
       )}
-      {(paidNotice || hireNote === "paid") && hire && (
-        <div className="notice notice-good" role="status">
-          <strong>Payment received: {money(hire.amount_cents)}.</strong> Go ahead and make the offer to{" "}
-          {c.full_name.split(" ")[0]}. Your receipt is in your email, or{" "}
-          <Link href={`/account/receipts/${hire.id}`}>view it here</Link>. Next:{" "}
-          <Link href={`/hiring-help/templates/offer-letter?c=${c.id}`}>fill in an offer letter</Link>.
-        </div>
+      {done && hire && (
+        <section className={styles.hired} role="status">
+          <div className={styles.hiredTop}>
+            <span className={styles.hiredTick} aria-hidden>✓</span>
+            <h2>Congratulations on hiring {first}.</h2>
+          </div>
+          {status === "paid" && (
+            <p className={styles.hiredSub}>
+              <strong>{money(hire.amount_cents)} paid</strong> {dateShort(hire.paid_at)}.{" "}
+              {paidNotice || hireNote === "paid" ? "Your receipt is on its way to your email." : "Your receipt is saved in your account."}
+            </p>
+          )}
+          <Link className="btn btn-gold" href={`/account/receipts/${hire.id}`}>
+            View receipt
+          </Link>
+        </section>
+      )}
+      {done && (
+        <section className={styles.start}>
+          <h2>Give {first} a strong start</h2>
+          <div className={styles.startGrid}>
+            <div className={styles.startCard}>
+              <h3>Paperwork</h3>
+              <p>The new-hire checklist, so nothing is missed on day one.</p>
+              <Link className="btn btn-ghost btn-small" href="/hiring-help/articles/new-hire-paperwork">Open checklist</Link>
+            </div>
+            <div className={styles.startCard}>
+              <h3>The first week</h3>
+              <p>A short guide to set your new hire up to win.</p>
+              <Link className="btn btn-ghost btn-small" href="/hiring-help/articles/first-week">Read guide</Link>
+            </div>
+            <div className={styles.startCard}>
+              <h3>First 90 days</h3>
+              <p>A plan you fill in together, with {first}&rsquo;s name already on it.</p>
+              <Link className="btn btn-ghost btn-small" href={`/hiring-help/templates/first-90-days?c=${c.id}`}>Open plan</Link>
+            </div>
+          </div>
+        </section>
       )}
       {hireNote === "cancelled" && <p className="notice">Payment cancelled. Nothing was charged.</p>}
       {hireNote === "requested" && (
@@ -462,14 +507,13 @@ function Unlocked({
           <NextSteps c={c} path={path} again={again} step={step} guests={guests} busy={busy} />
           {/* Right under the next step, so owners on a phone see it without scrolling past the whole profile. */}
           {!passed && !taken && (!status || status === "pending") && repCall && <div className={styles.talkSlot}>{repCall}</div>}
-          <Profile c={c} page={parseOwnerPage((c as { application?: Record<string, string> }).application?.owner_page)} known={!!(c as { application?: Record<string, unknown> }).application?.quick_intro} />
-          {c.full_profile && (
-            <section className={styles.full}>
-              <h2>Full profile</h2>
-              {lines(c.full_profile).map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-            </section>
+          {done ? (
+            <details className={styles.fold}>
+              <summary>See {first}&rsquo;s full profile</summary>
+              {profile}
+            </details>
+          ) : (
+            profile
           )}
         </article>
 
@@ -547,10 +591,10 @@ function Unlocked({
               <>
                 <span className="tag tag-good">Paid {dateShort(hire!.paid_at)}</span>
                 <p className={styles.sideMsg}>
-                  You&rsquo;re all set to hire {c.full_name.split(" ")[0]}.{" "}
                   <Link href={`/account/receipts/${hire!.id}`}>View your receipt</Link>
-                  {" · "}
-                  <Link href={`/hiring-help/templates/offer-letter?c=${c.id}`}>Offer letter template</Link>
+                </p>
+                <p className="small muted" style={{ margin: "8px 0 0" }}>
+                  Want it in writing? <Link href={`/hiring-help/templates/offer-letter?c=${c.id}`}>Offer letter template</Link>
                 </p>
               </>
             ) : status === "hired" ? (

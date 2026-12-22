@@ -186,3 +186,22 @@
 .talkSide :global(.rep-call) { margin-top: 0; }
 @media (min-width: 861px) { .talkSlot { display: none; } }
 @media (max-width: 860px) { .talkSide { display: none; } }
+
+/* After the hire is paid */
+.hired { background: var(--moss-soft); border-radius: 18px; padding: 26px 28px; margin: 14px 0 0; }
+.hiredTop { display: flex; align-items: center; gap: 14px; }
+.hiredTop h2 { margin: 0; font-size: clamp(1.5rem, 4.5vw, 2.1rem); line-height: 1.15; }
+.hiredTick { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--moss); color: #fff; font-size: 24px; display: grid; place-items: center; }
+.hiredSub { margin: 12px 0 16px; font-size: 1.05rem; color: #1f4a31; }
+.start { margin: 22px 0 30px; }
+.start h2 { font-size: 1.25rem; margin: 0 0 12px; }
+.startGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.startCard { border: 1px solid rgba(23, 33, 58, 0.14); border-radius: 16px; padding: 18px; background: #fff; display: flex; flex-direction: column; align-items: flex-start; }
+.startCard h3 { margin: 0 0 6px; font-size: 1.1rem; }
+.startCard p { margin: 0 0 14px; color: var(--ink-2); font-size: 0.95rem; flex: 1; }
+.fold { margin-top: 20px; border-top: 1px solid rgba(23, 33, 58, 0.12); padding-top: 14px; }
+.fold > summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+@media (max-width: 720px) {
+  .hired { padding: 20px; }
+  .startGrid { grid-template-columns: 1fr; }
+}
