@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { db, logActivity } from "@/lib/db";
 import { currentOwner, hashPassword, safeNext } from "@/lib/session";
+import { tellRepsNewJob } from "@/lib/newJob";
 
 export type SetupState = { error?: string };
 
@@ -62,7 +63,7 @@ export async function saveOwnerPosition(_prev: SetupState, form: FormData): Prom
     if (e2) return { error: "Couldn't save that just now. Try again in a minute." };
     redirect("/account?hiring=saved#hiring");
   }
-  const { error } = await db()
+  const { data: made, error } = await db()
     .from("positions")
     .insert({
       title,
@@ -77,9 +78,12 @@ export async function saveOwnerPosition(_prev: SetupState, form: FormData): Prom
       contact_name: owner.full_name,
       contact_email: owner.email,
       added_by: `owner:${owner.email}`,
-    });
+    })
+    .select("id")
+    .single();
   if (error) return { error: "Couldn't save that just now. Try again in a minute." };
   await logActivity(`owner:${owner.email}`, "position_added", { title, owner_id: owner.id });
+  if (made?.id) await tellRepsNewJob(made.id as string);
   redirect("/account?hiring=saved#hiring");
 }
 

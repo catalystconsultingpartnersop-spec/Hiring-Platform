@@ -3,6 +3,7 @@ import { db, logActivity } from "./db";
 import type { Position } from "./matching";
 import { getSetting, setSetting } from "./settings";
 import { ROLE_LIST } from "./writingHelp";
+import { tellRepsNewJob } from "./newJob";
 
 // Job openings, written up the way candidates are: what the job is, what the day
 // is like, who does well there, and what we still need to ask the owner. Written
@@ -183,6 +184,7 @@ export async function openingFromLead(o: { key: string; role: string; name: stri
     return null;
   }
   const p = data as Position;
+  await tellRepsNewJob(p.id);
   if (o.phone) await saveProfile(p.id, { job: "", day: "", thrives: [], ask: [], role: "", level: "", hours: "", phone: o.phone, notes: [], at: "", sig: "" });
   await logActivity("auto", "position_added", { position_id: p.id, title: p.title, from: "owner request" });
   return p.id;

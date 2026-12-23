@@ -8,6 +8,7 @@ import { requireStaff, staffActor } from "@/lib/session";
 import { allow, SLOW_DOWN } from "@/lib/throttle";
 import { setMatchHidden } from "@/lib/matchHidden";
 import { POSITION_FIELDS, readJobPost, type PositionDraft } from "@/lib/positions";
+import { tellRepsNewJob } from "@/lib/newJob";
 
 export async function fillFromPost(text: string): Promise<{ draft?: PositionDraft; error?: string }> {
   const me = await requireStaff();
@@ -44,6 +45,7 @@ export async function savePosition(id: string | null, _prev: { error?: string },
     if (error || !data) return { error: `Couldn't save: ${error?.message ?? "unknown"}` };
     posId = data.id as string;
     await logActivity(staffActor(me), "position_added", { position_id: posId, title: row.title });
+    await tellRepsNewJob(posId);
   }
   // Write up the opening and find its matches, right after the page answers.
   const pid = posId!;

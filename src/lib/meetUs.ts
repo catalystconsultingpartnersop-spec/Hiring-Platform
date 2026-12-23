@@ -7,6 +7,7 @@ import { isCheckAccount, isOwnerEmail } from "./session";
 import { openOwnerSlots } from "./slots";
 import { bioFor } from "./staffBios";
 import { COMPANY_TZ, formatInZone } from "./time";
+import { tellRepsNewJob } from "./newJob";
 
 // "Meet us": a business owner books a short video call with the people behind the
 // company (Heshy and the partner). Times come from their weekly hours, minus calls
@@ -83,8 +84,10 @@ export async function bookMeeting(startIso: string, r: MeetRequest, ownerTz: str
   await db()
     .from("positions")
     .insert({ title: r.role || "Opening (from a Meet us call)", company: r.business, location: r.town || null, starts: r.when || null, needs: r.notes || null, source: "meet_us", contact_name: r.name, contact_email: r.email, added_by: "meet_us" })
+    .select("id")
+    .single()
     .then(
-      () => null,
+      (r2) => (r2.data?.id ? tellRepsNewJob(r2.data.id as string) : null),
       () => null,
     );
 
