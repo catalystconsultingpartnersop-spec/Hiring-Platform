@@ -7,6 +7,7 @@ import { candidateKits, ownerKits, refSlug, shelf } from "@/lib/shareKit";
 import { joinedKits } from "@/lib/joined";
 import { deletePoster, setPosterHidden, setPosterLabel } from "./shelf";
 import { NetworkerLink } from "./NetworkerLink";
+import { CopyLink } from "./CopyLink";
 
 export const metadata: Metadata = { title: "Share kit" };
 
@@ -36,6 +37,13 @@ export default async function ShareKit() {
         <a className="btn btn-small btn-ghost" href="#candidates">For candidates</a>
       </nav>
 
+      {ref && (
+        <section className="panel" style={{ margin: "8px 0 28px", display: "grid", gap: 16 }}>
+          <h2 style={{ fontSize: 19, margin: 0 }}>Quick confirm links</h2>
+          <CopyLink label="For a business owner" hint="One paragraph: they agree to the fee before you send anyone. You get an email when they agree." link={`${siteUrl()}/o/${ref}`} />
+          <CopyLink label="For a candidate asking about a job" hint="One paragraph: they confirm we represent them. Send it before you name the company. You get an email when they confirm." link={`${siteUrl()}/ok/${ref}`} />
+        </section>
+      )}
       <h2 id="candidates" style={{ fontSize: 24, margin: "16px 0 6px", scrollMarginTop: 16 }}>
         Posters to attract candidates
       </h2>
