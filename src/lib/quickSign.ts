@@ -7,10 +7,10 @@ import { refSlug } from "./shareKit";
 export const QUICK_VERSION = "2026-12-24";
 
 export const ownerQuickText = () =>
-  `We'd love to find and introduce candidates to you. One thing first: if you hire anyone who was introduced to you by ${brandName()}, or who came to you through us, our fee is a one-time ${money(DEFAULT_FEE_CENTS)}.`;
+  `We'd be glad to bring you candidates. When you hire someone who reached you through ${brandName()}, in any way, our fee is a one-time ${money(DEFAULT_FEE_CENTS)}.`;
 
 export const candQuickText = () =>
-  `Happy to tell you about the job. One thing first: we're about to share the name of the company. Please confirm that ${brandName()} represents you for this company, and that you'll go through us and not to the company directly.`;
+  `We're glad you asked about this job. Before we name the company, please confirm: ${brandName()} represents you for it, and you'll reach the company through us, not on your own.`;
 
 export type QuickRep = { id: string; email: string; first: string; slug: string };
 
