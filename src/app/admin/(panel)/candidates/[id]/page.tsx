@@ -158,11 +158,6 @@ export default async function EditCandidate({ params, searchParams }: PageProps<
           admin={me.manager}
           meId={me.id}
         />
-        {typeof (c.application as Record<string, unknown> | null)?.brought_by === "string" && (
-          <p className="small muted" style={{ marginTop: 4 }}>
-            Came through {String((c.application as Record<string, unknown>).brought_by).replace(/^./, (x) => x.toUpperCase())}&rsquo;s link
-          </p>
-        )}
         {waiting.map((w) => (
           <p key={w.to} className="notice" style={{ marginTop: 10 }}>
             Waiting for {(w.to_name ?? "the new rep").split(" ")[0]} to answer about the call time. Until then, the call stays where it is.
@@ -190,7 +185,10 @@ export default async function EditCandidate({ params, searchParams }: PageProps<
             ))}
           </p>
         )}
-      </div>
+      {me.manager && typeof (c.application as Record<string, unknown> | null)?.brought_by === "string" && (
+        <p style={{ margin: "40px 0 0", fontSize: 11, color: "#a9afbf", textAlign: "right" }}>via {String((c.application as Record<string, unknown>).brought_by)}</p>
+      )}
+    </div>
       {c.status === "listed" && c.headline && (
         <PointToOwner candidateId={c.id} headline={c.headline} link={`${siteUrl().replace(/^https?:\/\//, "")}/c/${refCode(c.id)}${me.name ? `?r=${refSlug(me.name.split(" ")[0])}` : ""}`} repFirst={(me.name || "").split(" ")[0]} mine={canEdit && !me.manager} first={c.full_name.split(" ")[0]} gold={!!goldOf(c as unknown as { status: string; application: Record<string, unknown> | null })} />
       )}
