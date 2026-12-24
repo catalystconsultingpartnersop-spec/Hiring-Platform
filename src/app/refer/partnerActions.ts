@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { logActivity } from "@/lib/db";
+import { db, logActivity } from "@/lib/db";
+import { teamUrl } from "@/lib/format";
 import { fileCallback } from "@/lib/ownerLeads";
 import { sendEmail } from "@/lib/email";
 import { kit } from "@/lib/emailKit";
@@ -35,6 +36,19 @@ export async function signPartnerAgreement(token: string, _: PartnerState, form:
       kit.button(partnerPage(r), "Open my page") +
       kit.quiet("Keep this email. The button takes you to your page any time."),
   }).catch(() => null);
+  // Tell whoever looks after them, and the admins, that the agreement is signed.
+  try {
+    const { data: staff } = await db().from("staff").select("id, email, full_name, role, active").eq("active", true);
+    const tell = ((staff ?? []) as { id: string; email: string; full_name: string | null; role: string }[]).filter((x) => x.id === r.rep_id || x.role === "admin");
+    for (const t of tell) {
+      await sendEmail({
+        to: t.email,
+        audience: "team",
+        subject: `${name} signed the partner agreement`,
+        html: kit.hi(t.full_name ?? "") + kit.p(`<strong>${kit.esc(name)}</strong> signed the referral partner agreement. Their link is ready to use.`) + kit.button(`${teamUrl()}/admin/partners`, "Open Partners"),
+      }).catch(() => null);
+    }
+  } catch {}
   await logActivity(`partner:${r.code}`, "partner_signed", { code: r.code, name });
   revalidatePath(`/refer/${token}`);
   return {};
