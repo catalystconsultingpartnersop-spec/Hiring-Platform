@@ -21,6 +21,9 @@ export default async function ShareKit() {
   const fresh = await joinedKits(ref).catch(() => []);
   const { data: owners } = ref ? await db().from("owners").select("id").eq("referred_by", ref) : { data: null };
   const { data: candidates } = !admin && me.id ? await db().from("candidates").select("id").eq("added_by", me.id) : { data: null };
+  // Everyone who agreed on a quick link: a rep sees their own, the admin sees all.
+  const { data: quickRows } = await db().from("activity_log").select("at, action, details").in("action", ["owner_quick_agreed", "candidate_quick_confirmed"]).order("at", { ascending: false }).limit(200);
+  const quick = ((quickRows ?? []) as { at: string; action: string; details: Record<string, string> }[]).filter((q) => admin || (me.id && q.details?.rep_id === me.id));
   return (
     <div style={{ paddingBottom: 48 }}>
       <div className="page-head" style={{ paddingBottom: 8 }}>
@@ -42,6 +45,26 @@ export default async function ShareKit() {
           <h2 style={{ fontSize: 19, margin: 0 }}>Quick confirm links</h2>
           <CopyLink label="For a business owner" hint="One paragraph: they agree to the fee before you send anyone. You get an email when they agree." link={`${siteUrl()}/o/${ref}`} />
           <CopyLink label="For a candidate asking about a job" hint="One paragraph: they confirm we represent them. Send it before you name the company. You get an email when they confirm." link={`${siteUrl()}/ok/${ref}`} />
+          <div>
+            <strong>Who agreed{admin ? "" : " on your links"}</strong>
+            {quick.length === 0 ? (
+              <p className="small muted" style={{ margin: "4px 0 0" }}>Nobody yet. They show here the moment they agree.</p>
+            ) : (
+              <ul style={{ listStyle: "none", padding: 0, margin: "6px 0 0", display: "grid", gap: 8 }}>
+                {quick.map((q, i) => (
+                  <li key={i} style={{ borderTop: "1px solid rgba(23,33,58,.12)", paddingTop: 8 }}>
+                    <strong>{q.details.name}</strong>
+                    {q.details.business ? `, ${q.details.business}` : ""} · {q.action === "owner_quick_agreed" ? "Business owner" : "Candidate"}
+                    <br />
+                    <span className="small muted">
+                      {q.details.phone} · {q.details.email} · {new Date(q.at).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+                      {admin ? ` · ${q.details.rep}'s link` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </section>
       )}
       <h2 id="candidates" style={{ fontSize: 24, margin: "16px 0 6px", scrollMarginTop: 16 }}>
