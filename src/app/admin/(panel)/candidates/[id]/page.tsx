@@ -158,6 +158,11 @@ export default async function EditCandidate({ params, searchParams }: PageProps<
           admin={me.manager}
           meId={me.id}
         />
+        {typeof (c.application as Record<string, unknown> | null)?.brought_by === "string" && (
+          <p className="small muted" style={{ marginTop: 4 }}>
+            Came through {String((c.application as Record<string, unknown>).brought_by).replace(/^./, (x) => x.toUpperCase())}&rsquo;s link
+          </p>
+        )}
         {waiting.map((w) => (
           <p key={w.to} className="notice" style={{ marginTop: 10 }}>
             Waiting for {(w.to_name ?? "the new rep").split(" ")[0]} to answer about the call time. Until then, the call stays where it is.

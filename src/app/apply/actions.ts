@@ -9,7 +9,8 @@ import { hiddenStaffIds } from "@/lib/hiddenStaff";
 import { isCheckAccount } from "@/lib/session";
 import { cleanLanguages } from "@/lib/languages";
 import { allow, SLOW_DOWN } from "@/lib/throttle";
-import { referringRep } from "@/lib/shareKit";
+import { cookies } from "next/headers";
+import { REF_COOKIE, referringRep, refSlug } from "@/lib/shareKit";
 
 import { bookCall } from "@/lib/calls";
 import { candidate as candMail } from "@/lib/emails";
@@ -67,6 +68,7 @@ export async function submitApplication(_prev: ApplyState, form: FormData): Prom
   const resumeExt = hasResume ? resumeKind(resume) : null;
   const first = full_name.split(" ")[0];
 
+  const via = refSlug((await cookies()).get(REF_COOKIE)?.value ?? "");
   let candidateId: string | null = null;
   try {
     const { data, error } = await db()
@@ -78,6 +80,8 @@ export async function submitApplication(_prev: ApplyState, form: FormData): Prom
         phone,
         application: {
           looking_for,
+          // Whose link they came through, kept for reference even when another rep meets them.
+          ...(via ? { brought_by: via } : {}),
           ...(hasResume ? {} : resumeFailed ? { resume_failed: "yes" } : { no_resume: "yes" }),
           ...(cleanAvailability(form.get("available")) ? { available: cleanAvailability(form.get("available")) } : {}),
           ...(cleanHours(form.get("hours")) ? { hours: cleanHours(form.get("hours")) } : {}),
