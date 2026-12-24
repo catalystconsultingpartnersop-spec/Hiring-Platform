@@ -185,10 +185,7 @@ export default async function EditCandidate({ params, searchParams }: PageProps<
             ))}
           </p>
         )}
-      {me.manager && typeof (c.application as Record<string, unknown> | null)?.brought_by === "string" && (
-        <p style={{ margin: "40px 0 0", fontSize: 11, color: "#a9afbf", textAlign: "right" }}>via {String((c.application as Record<string, unknown>).brought_by)}</p>
-      )}
-    </div>
+      </div>
       {c.status === "listed" && c.headline && (
         <PointToOwner candidateId={c.id} headline={c.headline} link={`${siteUrl().replace(/^https?:\/\//, "")}/c/${refCode(c.id)}${me.name ? `?r=${refSlug(me.name.split(" ")[0])}` : ""}`} repFirst={(me.name || "").split(" ")[0]} mine={canEdit && !me.manager} first={c.full_name.split(" ")[0]} gold={!!goldOf(c as unknown as { status: string; application: Record<string, unknown> | null })} />
       )}
@@ -258,6 +255,9 @@ export default async function EditCandidate({ params, searchParams }: PageProps<
             </form>
           )}
         </details>
+      )}
+      {me.manager && typeof (c.application as Record<string, unknown> | null)?.brought_by === "string" && (
+        <p style={{ margin: "40px 0 0", fontSize: 11, color: "#a9afbf", textAlign: "right" }}>via {String((c.application as Record<string, unknown>).brought_by)}</p>
       )}
     </>
   );
