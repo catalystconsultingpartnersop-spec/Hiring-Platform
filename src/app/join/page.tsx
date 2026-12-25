@@ -10,11 +10,11 @@ export const metadata: Metadata = {
   // Candidates' own link preview, without the employer picture.
   openGraph: {
     type: "website",
-    title: "Looking for work? Feel like no one is listening?",
+    title: "Become a candidate",
     description: "Everyone has talent. Sometimes it just needs someone to bring it out. Let's find yours.",
-    images: [{ url: "/share/og-candidate.png", width: 1200, height: 630, alt: "Looking for work? Feel like no one is listening? Everyone has talent." }],
+    images: [{ url: "/share/og-join.png", width: 1200, height: 630, alt: "You're built for something. Let's find it together." }],
   },
-  twitter: { card: "summary_large_image", images: ["/share/og-candidate.png"] },
+  twitter: { card: "summary_large_image", images: ["/share/og-join.png"] },
 };
 
 const STEPS = [
