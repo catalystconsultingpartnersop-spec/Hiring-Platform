@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CAREER_ARTICLES } from "@/lib/careerArticles";
 import styles from "./join.module.css";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Looking for work?",
   description:
     "Sit down with us, discover what you're naturally great at, and meet employers who need exactly that. It doesn't cost you a thing.",
@@ -60,6 +60,13 @@ const FAQ = [
     "It varies with the kind of work and the season. Your page shows when employers look at your profile and when one asks to meet you.",
   ],
 ] as const;
+
+// A "plain" link (/j/<rep>) sends as a simple link, with no big picture in the preview.
+export async function generateMetadata({ searchParams }: PageProps<"/join">): Promise<Metadata> {
+  const sp = await searchParams;
+  if (sp.plain === undefined) return metadata;
+  return { ...metadata, openGraph: { type: "website", title: "Become a candidate", images: [] }, twitter: { card: "summary", images: [] }, robots: { index: false, follow: true } };
+}
 
 export default function JoinPage() {
   return (

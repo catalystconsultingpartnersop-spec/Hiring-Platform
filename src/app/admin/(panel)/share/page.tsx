@@ -41,6 +41,13 @@ export default async function ShareKit() {
       </nav>
 
       {ref && (
+        <section className="panel" style={{ margin: "8px 0 16px", display: "grid", gap: 16 }}>
+          <h2 style={{ fontSize: 19, margin: 0 }}>Plain links</h2>
+          <CopyLink label="For someone looking for work" hint="Just a link, no big picture. They sign up and pick a time. Credited to you." link={`${siteUrl()}/j/${ref}`} />
+          <CopyLink label="For a business owner" hint="Just a link, no big picture. They browse the candidates. Credited to you." link={`${siteUrl()}/b/${ref}`} />
+        </section>
+      )}
+      {ref && (
         <section className="panel" style={{ margin: "8px 0 28px", display: "grid", gap: 16 }}>
           <h2 style={{ fontSize: 19, margin: 0 }}>Quick confirm links</h2>
           <CopyLink label="For a business owner" hint="One paragraph: they agree to the fee before you send anyone. You get an email when they agree." link={`${siteUrl()}/o/${ref}`} />

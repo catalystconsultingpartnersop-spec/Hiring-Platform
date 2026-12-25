@@ -22,6 +22,17 @@ export function proxy(req: NextRequest) {
   if (host.startsWith("team.") && site && hostOf(site) !== host) {
     return NextResponse.redirect(new URL(path + req.nextUrl.search, site), 308);
   }
+  // Plain share links: /j/<rep> (candidates) and /b/<rep> (owners browsing). Same pages,
+  // credited to the rep, but the link sends without a big preview picture.
+  const short = path.match(/^\/(j|b)\/([a-z0-9-]{1,30})\/?$/i);
+  if (short && !host.startsWith("team.")) {
+    const to = new URL(short[1].toLowerCase() === "j" ? "/join" : "/candidates", req.url);
+    to.search = "?plain=1";
+    const out = NextResponse.rewrite(to);
+    out.cookies.set("tcc_ref", short[2].toLowerCase(), { maxAge: 90 * 86400, path: "/", sameSite: "lax", httpOnly: true });
+    if (short[1].toLowerCase() === "j" && !req.cookies.get("tcc_side")) out.cookies.set("tcc_side", "candidate", { maxAge: 90 * 86400, path: "/", sameSite: "lax", httpOnly: true });
+    return out;
+  }
   const candidateHost = hostOf(process.env.CANDIDATE_URL);
   const res =
     path === "/" && candidateHost && host === candidateHost && candidateHost !== hostOf(process.env.SITE_URL)
@@ -43,5 +54,5 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/why", "/how-it-works", "/meet", "/billing", "/terms", "/mission", "/apply", "/contact", "/privacy", "/strengths", "/candidates", "/candidates/:path*", "/join", "/join/:path*", "/jobs/:path*", "/hiring-help", "/hiring-help/:path*", "/always-hiring"],
+  matcher: ["/j/:rep", "/b/:rep", "/", "/why", "/how-it-works", "/meet", "/billing", "/terms", "/mission", "/apply", "/contact", "/privacy", "/strengths", "/candidates", "/candidates/:path*", "/join", "/join/:path*", "/jobs/:path*", "/hiring-help", "/hiring-help/:path*", "/always-hiring"],
 };

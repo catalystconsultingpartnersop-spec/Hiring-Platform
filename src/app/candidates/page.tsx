@@ -54,6 +54,8 @@ export async function generateMetadata({ searchParams }: PageProps<"/candidates"
     title: role ? `${role} candidates` : "Browse candidates",
     alternates: { canonical: main, types: { "application/json": "/candidates.json", "text/plain": "/llms.txt" } },
     ...(plain ? {} : { robots: { index: false, follow: true } }),
+    // A "plain" link (/b/<rep>) sends as a simple link, with no big picture in the preview.
+    ...(sp.plain !== undefined ? { openGraph: { type: "website" as const, title: "Browse candidates", images: [] }, twitter: { card: "summary" as const, images: [] }, robots: { index: false, follow: true } } : {}),
   };
 }
 
