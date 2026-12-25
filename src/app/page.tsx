@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { WorksBest } from "@/components/CandidateCard";
 import { CallbackForm } from "./CallbackForm";
 import { BrowseButton, TalkButton } from "./TalkButton";
@@ -15,6 +16,13 @@ export const dynamic = "force-dynamic";
 // its search the day you call, so you wait; said with no blame),
 // see what's different (we start with the people), see it's real (people here
 // now), know what happens next (three steps), and be invited. One ask throughout.
+// A "plain" link (/b/<rep>) sends as a simple link, with no big picture in the preview.
+export async function generateMetadata({ searchParams }: PageProps<"/">): Promise<Metadata> {
+  const sp = await searchParams;
+  if (sp.plain === undefined) return {};
+  return { openGraph: { type: "website", title: "The Candidate Collection", images: [] }, twitter: { card: "summary", images: [] } };
+}
+
 export default async function Home() {
   await keepCandidatesOut();
   const { rows } = await allListed();

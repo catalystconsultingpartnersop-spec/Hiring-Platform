@@ -22,11 +22,11 @@ export function proxy(req: NextRequest) {
   if (host.startsWith("team.") && site && hostOf(site) !== host) {
     return NextResponse.redirect(new URL(path + req.nextUrl.search, site), 308);
   }
-  // Plain share links: /j/<rep> (candidates) and /b/<rep> (owners browsing). Same pages,
+  // Plain share links: /j/<rep> (candidates) and /b/<rep> (owners, the home page). Same pages,
   // credited to the rep, but the link sends without a big preview picture.
   const short = path.match(/^\/(j|b)\/([a-z0-9-]{1,30})\/?$/i);
   if (short && !host.startsWith("team.")) {
-    const to = new URL(short[1].toLowerCase() === "j" ? "/join" : "/candidates", req.url);
+    const to = new URL(short[1].toLowerCase() === "j" ? "/join" : "/", req.url);
     to.search = "?plain=1";
     const out = NextResponse.rewrite(to);
     out.cookies.set("tcc_ref", short[2].toLowerCase(), { maxAge: 90 * 86400, path: "/", sameSite: "lax", httpOnly: true });
