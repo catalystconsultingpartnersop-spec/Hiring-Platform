@@ -18,7 +18,7 @@ import { db, logActivity } from "@/lib/db";
 import { emailAdmin, escapeHtml, sendEmail } from "@/lib/email";
 import { teamUrl } from "@/lib/format";
 import { readSignedToken, signedToken, startCandidateSession } from "@/lib/session";
-import { openSlots } from "@/lib/slots";
+import { bookMeSettings, openSlots, takes } from "@/lib/slots";
 import { formatInZone } from "@/lib/time";
 import { RESUME_CONTENT_TYPE, resumeKind } from "@/lib/resume";
 import { saveAssessmentFile } from "@/lib/assessmentFile";
@@ -175,11 +175,18 @@ async function chosenRep(picked: string): Promise<string | null> {
 
 // The team members a candidate can say sent them.
 export async function repChoices(): Promise<{ list: [string, string][]; referred: string | null }> {
-  const { data } = await db().from("staff").select("id, full_name, email, role, agreement_signed_at").eq("active", true);
+  const [{ data }, { data: hours }, bookMe] = await Promise.all([
+    db().from("staff").select("id, full_name, email, role, agreement_signed_at, is_partner").eq("active", true),
+    db().from("staff_availability").select("staff_id"),
+    bookMeSettings(),
+  ]);
+  const hasHours = new Set(((hours ?? []) as { staff_id: string }[]).map((h) => h.staff_id));
   const hidden = await hiddenStaffIds();
-  const list = ((data ?? []) as { id: string; full_name: string | null; email: string; role: string; agreement_signed_at: string | null }[])
+  const list = ((data ?? []) as { id: string; full_name: string | null; email: string; role: string; agreement_signed_at: string | null; is_partner: boolean | null }[])
     // Only people who can take candidates: admins, and reps who signed their agreement.
     .filter((s) => s.full_name && !isCheckAccount(s.email) && !hidden.has(s.id) && (s.role === "admin" || !!s.agreement_signed_at))
+    // And only those actually taking candidate calls: hours set, and the Candidates switch on.
+    .filter((s) => hasHours.has(s.id) && takes(bookMe, s, "candidates"))
     .map((s): [string, string] => [s.id, s.full_name!])
     .sort((a, b) => a[1].localeCompare(b[1]));
   return { list, referred: await referringRep() };
