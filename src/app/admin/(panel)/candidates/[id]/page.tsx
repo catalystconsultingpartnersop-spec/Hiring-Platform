@@ -33,6 +33,7 @@ import { ResumePanel } from "../ResumePanel";
 import { cleanResumeOf } from "@/lib/cleanResume";
 import { canEditCandidate, effectiveReps, repOptions } from "@/lib/reps";
 import { COMPANY_TZ, formatInZone, nowMs } from "@/lib/time";
+import { ForOwner } from "./ForOwner";
 
 export default async function EditCandidate({ params, searchParams }: PageProps<"/admin/candidates/[id]">) {
   const me = await requireStaff();
@@ -186,6 +187,11 @@ export default async function EditCandidate({ params, searchParams }: PageProps<
           </p>
         )}
       </div>
+      <ForOwner
+        candidateId={c.id}
+        first={c.full_name.split(" ")[0]}
+        owners={((unlocks ?? []) as unknown as { owners: { company: string | null; email: string } }[]).map((u) => ({ email: u.owners.email, label: u.owners.company || u.owners.email }))}
+      />
       {c.status === "listed" && c.headline && (
         <PointToOwner candidateId={c.id} headline={c.headline} link={`${siteUrl().replace(/^https?:\/\//, "")}/c/${refCode(c.id)}${me.name ? `?r=${refSlug(me.name.split(" ")[0])}` : ""}`} repFirst={(me.name || "").split(" ")[0]} mine={canEdit && !me.manager} first={c.full_name.split(" ")[0]} gold={!!goldOf(c as unknown as { status: string; application: Record<string, unknown> | null })} />
       )}

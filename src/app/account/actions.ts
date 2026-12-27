@@ -8,7 +8,7 @@ import { tellRepsNewJob } from "@/lib/newJob";
 export type SetupState = { error?: string };
 
 export async function saveSetup(_prev: SetupState, form: FormData): Promise<SetupState> {
-  const owner = await currentOwner();
+  const owner = await currentOwner().then((o) => (o?.acting ? null : o));
   if (!owner) redirect("/login");
   const full_name = String(form.get("full_name") ?? "").trim();
   const company = String(form.get("company") ?? "").trim();
@@ -35,7 +35,7 @@ export async function saveSetup(_prev: SetupState, form: FormData): Promise<Setu
 
 // "Hiring for something specific?": a private position we use to point out candidates who fit.
 export async function saveOwnerPosition(_prev: SetupState, form: FormData): Promise<SetupState> {
-  const owner = await currentOwner();
+  const owner = await currentOwner().then((o) => (o?.acting ? null : o));
   if (!owner) redirect("/login");
   const get = (k: string) => String(form.get(k) ?? "").trim();
   const title = get("title").slice(0, 120);
@@ -88,7 +88,7 @@ export async function saveOwnerPosition(_prev: SetupState, form: FormData): Prom
 }
 
 export async function closeOwnerPosition(id: string) {
-  const owner = await currentOwner();
+  const owner = await currentOwner().then((o) => (o?.acting ? null : o));
   if (!owner) redirect("/login");
   await db().from("positions").update({ status: "closed", updated_at: new Date().toISOString() }).eq("id", id).eq("owner_id", owner.id);
   redirect("/account#hiring");

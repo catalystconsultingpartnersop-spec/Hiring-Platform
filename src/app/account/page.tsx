@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { signOut } from "@/app/login/actions";
 import { db, Hire } from "@/lib/db";
@@ -27,6 +28,7 @@ type Row = {
 export default async function AccountPage({ searchParams }: PageProps<"/account">) {
   const sp = await searchParams;
   const owner = await requireOwner("/account");
+  if (owner.acting) redirect("/candidates"); // a rep working for the owner doesn't open the owner's account
   const { data } = await db()
     .from("unlocks")
     .select("*, candidates(full_name, headline, status), hires(*)")

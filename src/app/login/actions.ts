@@ -161,7 +161,9 @@ export async function verifyLink(form: FormData) {
   await startOwnerSession(owner.id);
   await logActivity(`owner:${data.email}`, "signed_in");
   const next = safeNext(data.next_path);
-  if (!owner.full_name || !owner.company || !owner.password_hash) redirect(`/account/setup?pw=1&next=${encodeURIComponent(next)}`);
+  // Arriving from an update email (a rep is working this for them): straight to the page, no password step.
+  const fromUpdate = /[?&]from=update\b/.test(next);
+  if (!owner.full_name || !owner.company || (!owner.password_hash && !fromUpdate)) redirect(`/account/setup?pw=1&next=${encodeURIComponent(next)}`);
   redirect(next);
 }
 

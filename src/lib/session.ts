@@ -166,7 +166,40 @@ export async function endOwnerSession() {
   (await cookies()).delete(OWNER_COOKIE);
 }
 
+// A rep working a candidate for a business owner. The rep sees the owner's own
+// pages and can move the hiring steps along; every step is recorded under the
+// rep's name and the owner is emailed. Paying, signing and the owner's account
+// stay with the owner (see ownerOnly).
+const ACT_COOKIE = "tcc_act";
+export function actingToken(staffId: string, ownerId: string, days = 0.5) {
+  return makeToken(`act_${staffId}_${ownerId}`, days);
+}
+// The cookie to set for a valid pass (or null). The route puts it on its own response.
+export function actingCookie(token: string): { name: string; value: string; options: ReturnType<typeof cookieOptions> } | null {
+  const subject = readToken(token);
+  if (!subject || !/^act_[0-9a-f-]{36}_[0-9a-f-]{36}$/.test(subject)) return null;
+  return { name: ACT_COOKIE, value: makeToken(subject, 0.5), options: cookieOptions(0.5) };
+}
+export const ACTING_COOKIE = ACT_COOKIE;
+async function actingOwner(): Promise<Owner | null> {
+  const subject = readToken((await cookies()).get(ACT_COOKIE)?.value);
+  const m = subject ? /^act_([0-9a-f-]{36})_([0-9a-f-]{36})$/.exec(subject) : null;
+  if (!m) return null;
+  const [{ data: staff }, { data: owner }] = await Promise.all([
+    db().from("staff").select("id, email, full_name, active").eq("id", m[1]).maybeSingle(),
+    db().from("owners").select("*").eq("id", m[2]).maybeSingle(),
+  ]);
+  if (!staff?.active || !owner) return null;
+  return { ...(owner as Owner), acting: { staffId: staff.id, email: staff.email, name: staff.full_name || staff.email } };
+}
+// Who did it, for the record: the rep when working for the owner, else the owner.
+export function ownerActor(owner: Owner) {
+  return owner.acting ? `staff:${owner.acting.email}` : `owner:${owner.email}`;
+}
+
 export async function currentOwner(): Promise<Owner | null> {
+  const acting = await actingOwner().catch(() => null);
+  if (acting) return acting;
   const id = readToken((await cookies()).get(OWNER_COOKIE)?.value);
   if (!id) return null;
   // "*" so the page keeps working even before newer columns exist.
@@ -177,7 +210,7 @@ export async function currentOwner(): Promise<Owner | null> {
 export async function requireOwner(nextPath: string): Promise<Owner> {
   const owner = await currentOwner();
   if (!owner) redirect(`/login?next=${encodeURIComponent(nextPath)}`);
-  if (!owner.full_name || !owner.company) redirect(`/account/setup?next=${encodeURIComponent(nextPath)}`);
+  if (!owner.acting && (!owner.full_name || !owner.company)) redirect(`/account/setup?next=${encodeURIComponent(nextPath)}`);
   return owner;
 }
 

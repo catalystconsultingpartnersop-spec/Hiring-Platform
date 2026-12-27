@@ -22,6 +22,7 @@ export default async function HirePage({ params, searchParams }: PageProps<"/can
   const { id } = await params;
   const sp = await searchParams;
   const owner = await requireOwner(`/candidates/${id}/hire`);
+  if (owner.acting) redirect(`/candidates/${id}`); // paying is the owner's own step
 
   const { data } = await db()
     .from("unlocks")

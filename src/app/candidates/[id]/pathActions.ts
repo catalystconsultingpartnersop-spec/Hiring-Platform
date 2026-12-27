@@ -2,11 +2,12 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { db, logActivity, Unlock } from "@/lib/db";
+import { db, Unlock } from "@/lib/db";
 import { refCode } from "@/lib/format";
 
 import { Meeting } from "@/lib/path";
 import { emailRefsRequested, emailTimesOffered, emailVerdict } from "@/lib/pathEmails";
+import { ownerDid } from "@/lib/actFor";
 import { requireOwner } from "@/lib/session";
 import { validTimeZone, zonedToUtc } from "@/lib/time";
 
@@ -75,7 +76,7 @@ export async function offerTimes(candidateId: string, kind: "call" | "meeting", 
     .select("*")
     .single();
   if (error || !data) return { error: "Something went wrong saving your times. Try again." };
-  await logActivity(`owner:${owner.email}`, "times_offered", { candidate: refCode(candidateId), kind, slots: slots.length });
+  await ownerDid(owner, candidateId, unlock.id, "times_offered", { candidate: refCode(candidateId), kind, slots: slots.length });
   try {
     await emailTimesOffered(data as Meeting);
   } catch (e) {
@@ -108,7 +109,7 @@ export async function ownerKeepGoing(candidateId: string, meetingId: string) {
     .select("*")
     .maybeSingle();
   if (data) {
-    await logActivity(`owner:${owner.email}`, "owner_keep_going", { candidate: refCode(candidateId), kind: data.kind });
+    await ownerDid(owner, candidateId, unlock.id, "owner_keep_going", { candidate: refCode(candidateId), kind: data.kind });
     try {
       await emailVerdict(data as Meeting, "owner", "yes");
     } catch (e) {
@@ -125,7 +126,7 @@ export async function askReferences(candidateId: string, form: FormData) {
   const { data: recent } = await db().from("reference_requests").select("id").eq("unlock_id", unlock.id).is("given_at", null).gt("created_at", new Date(Date.now() - 10 * 60e3).toISOString()).limit(1);
   if (recent?.length) redirect(`/candidates/${candidateId}?step=refs#next`);
   await db().from("reference_requests").insert({ unlock_id: unlock.id, note });
-  await logActivity(`owner:${owner.email}`, "references_requested", { candidate: refCode(candidateId) });
+  await ownerDid(owner, candidateId, unlock.id, "references_requested", { candidate: refCode(candidateId) });
   try {
     await emailRefsRequested(unlock.id, note);
   } catch (e) {
@@ -155,7 +156,7 @@ async function recordDone(candidateId: string, kind: "call" | "meeting") {
     .insert({ unlock_id: unlock.id, kind, mode: kind === "call" ? "phone" : "in_person", place: null, slots: [at], minutes, time_zone: null, status: "booked", starts_at: at, owner_verdict: "yes", note: "Told us it already happened" })
     .select("*")
     .single();
-  await logActivity(`owner:${owner.email}`, kind === "call" ? "owner_already_spoke" : "owner_already_met", { candidate: refCode(candidateId), at: cutoff() });
+  await ownerDid(owner, candidateId, unlock.id, kind === "call" ? "owner_already_spoke" : "owner_already_met", { candidate: refCode(candidateId), at: cutoff() });
   if (data)
     try {
       await emailVerdict(data as Meeting, "owner", "yes");
@@ -194,7 +195,7 @@ export async function setOwnTime(candidateId: string, _prev: OfferState, form: F
     .select("*")
     .single();
   if (error || !data) return { error: "Something went wrong saving it. Try again." };
-  await logActivity(`owner:${owner.email}`, "owner_set_own_time", { candidate: refCode(candidateId), kind, at: iso });
+  await ownerDid(owner, candidateId, unlock.id, "owner_set_own_time", { candidate: refCode(candidateId), kind, at: iso });
   try {
     const { emailBooked } = await import("@/lib/pathEmails");
     await emailBooked(data as Meeting);
@@ -216,7 +217,7 @@ export async function skipStep(candidateId: string, kind: "call" | "meeting" | "
       .from("meetings")
       .insert({ unlock_id: unlock.id, kind: k, mode: k === "call" ? "phone" : "in_person", place: null, slots: [at], minutes: 1, time_zone: null, status: "booked", starts_at: at, owner_verdict: "yes", note: "Skipped by the client" });
   }
-  await logActivity(`owner:${owner.email}`, kind === "call" ? "owner_skipped_call" : kind === "meeting" ? "owner_skipped_meeting" : "owner_skipped_to_decide", { candidate: refCode(candidateId) });
+  await ownerDid(owner, candidateId, unlock.id, kind === "call" ? "owner_skipped_call" : kind === "meeting" ? "owner_skipped_meeting" : "owner_skipped_to_decide", { candidate: refCode(candidateId) });
   try {
     const { emailSkipped } = await import("@/lib/pathEmails");
     await emailSkipped(unlock.id, kind === "both" ? "meeting" : kind);
@@ -245,7 +246,7 @@ export async function inviteGuest(candidateId: string, meetingId: string, _prev:
     console.error(e);
     return { error: "We couldn't send it just now. Try again in a minute." };
   }
-  await logActivity(`owner:${owner.email}`, "owner_invited_guest", { candidate: refCode(candidateId), guest: email });
+  await ownerDid(owner, candidateId, unlock.id, "owner_invited_guest", { candidate: refCode(candidateId), guest: email });
   revalidatePath(`/candidates/${candidateId}`);
   return { ok: `Sent to ${name.split(" ")[0]}.` };
 }

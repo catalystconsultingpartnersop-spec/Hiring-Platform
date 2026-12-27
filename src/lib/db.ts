@@ -110,6 +110,8 @@ export type Owner = {
   card_pm?: string | null; // saved card (Stripe payment method)
   card_label?: string | null; // e.g. "Visa ending 4242"
   password_hash?: string | null; // never send to the browser
+  // Set when a rep is working this owner's candidate for them (never stored).
+  acting?: { staffId: string; email: string; name: string };
 };
 
 export type Unlock = {

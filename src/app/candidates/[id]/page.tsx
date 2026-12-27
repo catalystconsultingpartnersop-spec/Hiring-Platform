@@ -13,12 +13,15 @@ import { allListed, getListed, getTiers, similarTo } from "@/lib/catalog";
 import { describe, profileOf, TRAITS } from "@/lib/strengths";
 import { loadOwnerPage, parseOwnerPage, type OwnerPage } from "@/lib/ownerPage";
 import { Candidate, db, Hire, PublicCandidate, Unlock } from "@/lib/db";
-import { dateShort, feeFor, LEVEL_LABEL, lines, money, refCode, salaryRange, WORK_MODE_LABEL } from "@/lib/format";
+import { dateShort, feeFor, LEVEL_LABEL, lines, money, refCode, salaryRange, WORK_MODE_LABEL, siteUrl } from "@/lib/format";
 
 import { latestHire, markPaidFromSession } from "@/lib/hires";
 import { PASS_REASONS } from "@/lib/pass";
 import { loadPath, PathState, pathState } from "@/lib/path";
 import { currentOwner, currentStaff } from "@/lib/session";
+import { ownerHasAgreed, REP_STARTED, stepsDone, type StepDone } from "@/lib/actFor";
+import { refSlug } from "@/lib/shareKit";
+import { ActingBar, StepsList } from "./Together";
 import { nowMs } from "@/lib/time";
 import { NextSteps } from "./NextSteps";
 import { TalkToRep } from "@/components/TalkToRep";
@@ -84,14 +87,15 @@ export default async function CandidatePage({ params, searchParams }: PageProps<
   if (unlock) {
     const { data } = await db().from("candidates").select("*").eq("id", id).single();
     const hire = await latestHire(unlock.id);
-    const path = pathState(unlock, await loadPath([unlock.id]), {
+    const loaded = await loadPath([unlock.id]);
+    const path = pathState(unlock, loaded, {
       hireStatus: hire?.status,
       candidateStatus: (data as Candidate).status,
       nowMs: nowMs(),
     });
     return (
       <Unlocked
-        repCall={await talkBox(id, (data as Candidate).full_name.split(" ")[0], owner!, repInfo)}
+        repCall={owner!.acting ? null : await talkBox(id, (data as Candidate).full_name.split(" ")[0], owner!, repInfo)}
         path={path}
         again={sp.again === "1"}
         step={typeof sp.step === "string" ? sp.step : ""}
@@ -102,6 +106,11 @@ export default async function CandidatePage({ params, searchParams }: PageProps<
         paidNotice={paidNotice}
         hireNote={typeof sp.hire === "string" ? sp.hire : ""}
         cameBack={sp.back === "1"}
+        acting={owner!.acting ?? null}
+        ownerName={owner!.full_name ?? ""}
+        ownerCompany={owner!.company ?? ""}
+        agreed={unlock.agreement_version !== REP_STARTED || (await ownerHasAgreed(owner!))}
+        steps={await stepsDone(unlock.id, loaded.meetings.map((m) => m.id), (data as Candidate).full_name).catch(() => [])}
         busy={await (await import("@/lib/ownerSchedule")).ownerSchedule(unlock.owner_id, unlock.id)}
         guests={path.meeting ? (await (await import("@/lib/meetingGuests")).guestsFor(path.meeting.id)).map(({ name, email }) => ({ name, email })) : []}
       />
@@ -372,7 +381,17 @@ function Unlocked({
   step,
   guests,
   busy,
+  acting,
+  ownerName,
+  ownerCompany,
+  agreed,
+  steps,
 }: {
+  acting: { staffId: string; email: string; name: string } | null;
+  ownerName: string;
+  ownerCompany: string;
+  agreed: boolean;
+  steps: StepDone[];
   repCall: React.ReactNode;
   guests: { name: string; email: string }[];
   busy: import("@/lib/ownerSchedule").Busy[];
@@ -408,9 +427,13 @@ function Unlocked({
   );
   return (
     <div className={`wrap ${styles.page}`}>
-      <Link href="/account" className={`small ${styles.back}`}>
-        Your candidates
-      </Link>
+      {acting ? (
+        <ActingBar ownerName={ownerName} company={ownerCompany} first={c.full_name.split(" ")[0]} agreed={agreed} candidateId={c.id} quickLink={`${siteUrl()}/o/${refSlug(acting.name.split(" ")[0])}`} />
+      ) : (
+        <Link href="/account" className={`small ${styles.back}`}>
+          Your candidates
+        </Link>
+      )}
       {taken && (
         <div className="notice notice-gold" role="status">
           <strong>{first} is no longer available.</strong> They accepted a position with another employer on{" "}
@@ -505,6 +528,7 @@ function Unlocked({
             </div>
           </div>
           <NextSteps c={c} path={path} again={again} step={step} guests={guests} busy={busy} />
+          <StepsList steps={steps} viewer={acting ? "rep" : "owner"} />
           {/* Right under the next step, so owners on a phone see it without scrolling past the whole profile. */}
           {!passed && !taken && (!status || status === "pending") && repCall && <div className={styles.talkSlot}>{repCall}</div>}
           {done ? (
@@ -562,9 +586,15 @@ function Unlocked({
                   When you decide to hire {c.full_name.split(" ")[0]}, press the button below. You&rsquo;ll see exactly
                   what happens before anything is charged.
                 </p>
-                <Link className="btn btn-gold" href={`/candidates/${c.id}/hire`} style={{ width: "100%", marginTop: 18 }}>
-                  I&rsquo;ve decided to hire
-                </Link>
+                {acting ? (
+                  <p className="small" style={{ marginTop: 14 }}>
+                    <strong>Hiring and paying is the owner&rsquo;s step.</strong> When they&rsquo;re ready, they press &ldquo;I&rsquo;ve decided to hire&rdquo; on this same page.
+                  </p>
+                ) : (
+                  <Link className="btn btn-gold" href={`/candidates/${c.id}/hire`} style={{ width: "100%", marginTop: 18 }}>
+                    I&rsquo;ve decided to hire
+                  </Link>
+                )}
                 <details className={styles.pass}>
                   <summary>Not a fit? Take {first} off your list</summary>
                   <form action={passOnCandidate.bind(null, c.id)}>
@@ -609,13 +639,19 @@ function Unlocked({
               </>
             )}
             <p className={`small muted ${styles.sideNote}`}>
-              <Link href={`/account/agreements/${unlock.id}`}>Agreement</Link> signed {dateShort(unlock.signed_at)}.
+              {unlock.agreement_version === REP_STARTED ? (
+                <>Started for you by our team on {dateShort(unlock.signed_at)}.</>
+              ) : (
+                <>
+                  <Link href={`/account/agreements/${unlock.id}`}>Agreement</Link> signed {dateShort(unlock.signed_at)}.
+                </>
+              )}
               {unlock.card_label ? ` ${unlock.card_label.charAt(0).toUpperCase()}${unlock.card_label.slice(1)}${/on file/i.test(unlock.card_label) ? "" : " on file"}.` : ""}
             </p>
           </div>
         </aside>
       </div>
-      {!passed && !taken && (!status || status === "pending") && (
+      {!acting && !passed && !taken && (!status || status === "pending") && (
         <MobileBar label={unlock.fee_cents != null ? money(unlock.fee_cents) : "Flat fee"} sub="charged only when you hire">
           <Link className="btn btn-gold" href={`/candidates/${c.id}/hire`}>
             I&rsquo;ve decided to hire

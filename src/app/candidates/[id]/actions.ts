@@ -13,6 +13,7 @@ import { emailOwnerPassed } from "@/lib/pathEmails";
 import { cardSetupUrl, chargeCardOnFile, unlockWithSavedCard } from "@/lib/cards";
 import { HireDetails } from "@/lib/hires";
 import { latestHire } from "@/lib/hires";
+import { ownerDid } from "@/lib/actFor";
 import { requireOwner } from "@/lib/session";
 import { isBlockedFor } from "@/lib/blocklist";
 import { checkoutSession, stripe } from "@/lib/stripe";
@@ -21,6 +22,7 @@ export type SignState = { error?: string };
 
 export async function signAgreement(candidateId: string, _prev: SignState, form: FormData): Promise<SignState> {
   const owner = await requireOwner(`/candidates/${candidateId}/unlock`);
+  if (owner.acting) return { error: "Signing is the owner's own step. Send them the page." };
   const c = await getListed(candidateId);
   if (!c) return { error: "This candidate is no longer listed." };
 
@@ -95,6 +97,8 @@ export async function signAgreement(candidateId: string, _prev: SignState, form:
 export async function startHire(candidateId: string, form: FormData) {
   const hirePage = `/candidates/${candidateId}/hire`;
   const owner = await requireOwner(hirePage);
+  // A rep working this for the owner never pays or charges: that step is the owner's.
+  if (owner.acting) redirect(`/candidates/${candidateId}`);
   const { data } = await db()
     .from("unlocks")
     .select("*")
@@ -212,7 +216,7 @@ export async function passOnCandidate(candidateId: string, form: FormData) {
   await db().from("unlocks").update({ passed_at: new Date().toISOString(), pass_reason: reason }).eq("id", unlock.id);
   const name = unlock.candidates.full_name;
   const ref = refCode(candidateId);
-  await logActivity(`owner:${owner.email}`, "candidate_passed", { candidate: ref, reason });
+  await ownerDid(owner, candidateId, unlock.id, "candidate_passed", { candidate: ref, reason });
   await db().from("meetings").update({ status: "cancelled" }).eq("unlock_id", unlock.id).in("status", ["proposed", "declined"]);
   // Emails go out after the owner is on their way, so the button answers right away.
   after(async () => {
@@ -231,6 +235,6 @@ export async function passOnCandidate(candidateId: string, form: FormData) {
 export async function reconsiderCandidate(candidateId: string) {
   const { owner, unlock } = await ownUnlock(candidateId);
   await db().from("unlocks").update({ passed_at: null, pass_reason: null }).eq("id", unlock.id);
-  await logActivity(`owner:${owner.email}`, "candidate_reconsidered", { candidate: refCode(candidateId) });
+  await ownerDid(owner, candidateId, unlock.id, "candidate_reconsidered", { candidate: refCode(candidateId) });
   redirect(`/candidates/${candidateId}?back=1`);
 }
