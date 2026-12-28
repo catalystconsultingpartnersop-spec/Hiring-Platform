@@ -9,6 +9,7 @@ import { sendEmail } from "@/lib/email";
 import { emailAdmin, escapeHtml } from "@/lib/email";
 import { candidateUrl, teamUrl } from "@/lib/format";
 import { allow, SLOW_DOWN } from "@/lib/throttle";
+import { rememberAssessment } from "@/lib/assessmentPickup";
 
 export async function submitAssessment(name: string, email: string, answers: Answers, token?: string | null): Promise<{ result?: Result; next?: NextStep; error?: string }> {
   name = String(name ?? "").trim().slice(0, 80);
@@ -22,7 +23,9 @@ export async function submitAssessment(name: string, email: string, answers: Ans
 
   const result = score(answers);
   const candidateId = await linkToCandidate(token, email, result);
-  await logActivity("assessment", "assessment_taken", { name, email, answers, result, candidate_id: candidateId });
+  const ref = crypto.randomUUID();
+  await logActivity("assessment", "assessment_taken", { name, email, answers, result, candidate_id: candidateId, ref });
+  if (!candidateId) await rememberAssessment(ref);
 
   const label = (ks: string) => ks.split("").map((k) => TRAITS[k as keyof typeof TRAITS].label).join(" + ");
   const [t, c, m, l] = [result.letters.slice(0, 2), result.letters.slice(2, 3), result.letters.slice(3, 4), result.letters.slice(4)];

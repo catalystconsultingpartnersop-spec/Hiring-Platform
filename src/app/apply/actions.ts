@@ -22,6 +22,7 @@ import { bookMeSettings, openSlots, takes } from "@/lib/slots";
 import { formatInZone } from "@/lib/time";
 import { RESUME_CONTENT_TYPE, resumeKind } from "@/lib/resume";
 import { saveAssessmentFile } from "@/lib/assessmentFile";
+import { pickUpAssessment } from "@/lib/assessmentPickup";
 
 const MAX_RESUME = 4 * 1024 * 1024;
 
@@ -97,6 +98,7 @@ export async function submitApplication(_prev: ApplyState, form: FormData): Prom
       .single();
     if (error) throw error;
     candidateId = data.id;
+    await pickUpAssessment(data.id, full_name, email);
     if (form.get("text_ok") === "yes") await setTextConsent(phone, true, "candidate", "apply");
   } catch (e) {
     console.error("application could not be saved", e);
