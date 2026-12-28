@@ -13,6 +13,7 @@ import { Logo } from "@/components/Logo";
 import { legalEntity } from "@/lib/agreement";
 import { siteUrl, teamUrl } from "@/lib/format";
 import { candidateOnly } from "@/lib/candidateMode";
+import { DomGuard } from "@/components/DomGuard";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -54,6 +55,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
       <body>
+        <DomGuard />
         {/* Tells Google the site's name, so searching "The Candidate Collection" finds it. */}
         <script
           type="application/ld+json"
