@@ -26,6 +26,8 @@ export async function sendEmail(opts: {
   attachments?: { filename: string; content: Buffer }[];
   fromName?: string; // shows as "Name via The Candidate Collection"
 }) {
+  // The check-only account (Claude's site checks) gets no team mail, only its own sign-in links.
+  if (/\+claude@/i.test(opts.to) && !opts.html.includes("/admin/verify?token=")) return { ok: true };
   // Any calendar file also gets one-tap "Add to calendar" buttons in the email.
   const icsFile = opts.attachments?.find((a) => a.filename.endsWith(".ics"));
   const buttons = icsFile ? calendarButtons(icsFile.content.toString("utf8")) : null;
