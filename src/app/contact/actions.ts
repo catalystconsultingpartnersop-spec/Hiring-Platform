@@ -1,6 +1,7 @@
 "use server";
 
 import { allow, SLOW_DOWN } from "@/lib/throttle";
+import { hasLink, realPhone } from "@/lib/spam";
 
 import { db, logActivity } from "@/lib/db";
 import { partners, teamFor } from "@/lib/contact";
@@ -19,8 +20,14 @@ export async function sendContact(_prev: ContactState, form: FormData): Promise<
   const get = (k: string) => String(form.get(k) ?? "").trim().slice(0, 2000);
   const fields = { name: get("name"), email: get("email").toLowerCase(), phone: get("phone"), best_time: get("best_time"), message: get("message"), kind: get("kind") };
   if (form.get("website")) return { ok: true }; // spam trap
+  // A web link where a name or a time belongs is a bot. Say thanks and keep nothing.
+  if (hasLink(fields.name) || hasLink(fields.best_time)) {
+    await logActivity("system", "spam_blocked", { form: "contact", name: fields.name.slice(0, 120), email: fields.email }).catch(() => null);
+    return { ok: true };
+  }
   if (fields.name.length < 2) return { error: "Add your name.", fields };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) return { error: "That email doesn't look quite right.", fields };
+  if (fields.phone && !realPhone(fields.phone)) return { error: "Add the full phone number, with the area code.", fields };
   if (!fields.message && !fields.phone) return { error: "Tell us a little about what you need, or leave a number for a callback.", fields };
   if (!(await allow("contact", 5, 60))) return { error: SLOW_DOWN, fields };
   const kind = (["hiring", "work", "other"].includes(fields.kind) ? fields.kind : "other") as keyof typeof KIND_LABEL;

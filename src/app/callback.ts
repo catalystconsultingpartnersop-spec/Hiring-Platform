@@ -2,6 +2,7 @@
 
 import { fileCallback } from "@/lib/ownerLeads";
 import { allow, SLOW_DOWN } from "@/lib/throttle";
+import { hasLink } from "@/lib/spam";
 
 export type CallbackState = { ok?: boolean; error?: string; phone?: string };
 
@@ -13,6 +14,7 @@ export async function requestCallback(_: CallbackState, form: FormData): Promise
   const role = t("role");
   const name = t("name");
   const phone = t("phone", 40);
+  if (hasLink(name) || hasLink(role)) return { ok: true, phone };
   if (!role) return { error: "Tell us the position you're hiring for." };
   if (name.length < 2) return { error: "Add your name." };
   if (phone.replace(/\D/g, "").length < 10) return { error: "Add the number we should call." };
