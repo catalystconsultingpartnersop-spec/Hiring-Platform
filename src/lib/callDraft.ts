@@ -3,7 +3,7 @@ import { ANONYMITY_RULES } from "./anonymity";
 import { db, logActivity } from "./db";
 import { escapeHtml, sendEmail } from "./email";
 import { teamUrl } from "./format";
-import { roomTranscript } from "./googleCalls";
+import { bestTranscript } from "./googleCalls";
 import { ROLE_LIST } from "./writingHelp";
 import { sourceOrder } from "./repTake";
 
@@ -117,7 +117,7 @@ export async function draftFromCall(candidateId: string, opts: { notifyRep?: boo
 
   let transcript: string | null;
   try {
-    transcript = await roomTranscript(call.meet_space);
+    transcript = await bestTranscript(((calls ?? []) as { meet_space?: string | null }[]).map((k) => k.meet_space));
   } catch (e) {
     return { ok: false, error: (e as Error).message };
   }

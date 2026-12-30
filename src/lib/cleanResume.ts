@@ -1,5 +1,5 @@
 import { db, logActivity } from "./db";
-import { roomTranscript } from "./googleCalls";
+import { bestTranscript } from "./googleCalls";
 import { languagesText } from "./languages";
 import { resumeText } from "./resume";
 
@@ -120,7 +120,7 @@ export async function gatherSources(candidateId: string) {
     .order("starts_at", { ascending: false });
   const space = (calls ?? []).find((k) => k.meet_space)?.meet_space as string | undefined;
   if (space) {
-    call = await roomTranscript(space).catch(() => null);
+    call = await bestTranscript((calls ?? []).map((k) => k.meet_space as string | null)).catch(() => null);
     if (call) sources.push("their call");
   }
   let draftNotes = "";

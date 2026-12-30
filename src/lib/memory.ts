@@ -1,6 +1,6 @@
 import { askAI } from "./callDraft";
 import { db, logActivity } from "./db";
-import { roomTranscript } from "./googleCalls";
+import { bestTranscript } from "./googleCalls";
 
 // A "memory card" for the team: one line to remember a candidate by, a few
 // facts, a quote in their own words, and what they'd be good for. Team only,
@@ -40,10 +40,10 @@ export async function makeMemory(candidateId: string): Promise<boolean> {
   const { data: c } = await db().from("candidates").select("*").eq("id", candidateId).maybeSingle();
   if (!c) return false;
   const app = (c.application ?? {}) as Record<string, string>;
-  const { data: calls } = await db().from("onboarding_calls").select("meet_space").eq("candidate_id", candidateId).neq("status", "cancelled").not("meet_space", "is", null).order("starts_at", { ascending: false }).limit(1);
+  const { data: calls } = await db().from("onboarding_calls").select("meet_space").eq("candidate_id", candidateId).neq("status", "cancelled").not("meet_space", "is", null).order("starts_at", { ascending: false }).limit(6);
   let transcript = "";
   const space = (calls ?? [])[0]?.meet_space as string | undefined;
-  if (space) transcript = (await roomTranscript(space).catch(() => null)) ?? "";
+  if (space) transcript = (await bestTranscript((calls ?? []).map((k) => k.meet_space as string | null)).catch(() => null)) ?? "";
   const known = [
     app.rep_take && `The rep's own take: ${app.rep_take}`,
     c.admin_notes && `Team notes: ${c.admin_notes}`,

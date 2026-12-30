@@ -204,6 +204,24 @@ export async function roomFileLinks(space: string): Promise<CallFiles[] | null> 
 
 // The full transcript of every call held in a Meet room, as "Name: words" lines.
 // Returns null while Google is still working on it.
+// A candidate can have more than one room (a booked call, then a "start a call now").
+// The real conversation is the room with the most said in it, not simply the newest.
+export async function bestTranscript(spaces: (string | null | undefined)[]): Promise<string | null> {
+  const rooms = [...new Set(spaces.filter((x): x is string => !!x))].slice(0, 6);
+  let best: string | null = null;
+  let failed: Error | null = null;
+  for (const room of rooms) {
+    try {
+      const t = await roomTranscript(room);
+      if (t && t.length > (best?.length ?? 0)) best = t;
+    } catch (e) {
+      failed = failed ?? (e as Error);
+    }
+  }
+  if (!best && failed) throw failed;
+  return best;
+}
+
 export async function roomTranscript(space: string): Promise<string | null> {
   const token = await accessToken();
   if (!token) throw new Error("Google isn't connected. Connect it in Settings.");

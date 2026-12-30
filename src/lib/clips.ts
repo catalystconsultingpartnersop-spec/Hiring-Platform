@@ -57,7 +57,7 @@ export function topWindows(entries: Span[], total: number, n = 4, len = 30, othe
 }
 export const bestWindow = (entries: Span[], total: number) => topWindows(entries, total, 1)[0];
 
-async function findRecording(space: string, candidateName: string, staffNames: string[], candidateId = "") {
+async function findRecording(spaces: string[], candidateName: string, staffNames: string[], candidateId = "") {
   const token = await accessToken();
   if (!token) throw new Error("Google isn't connected.");
   const get = async (url: string) => {
@@ -65,15 +65,19 @@ async function findRecording(space: string, candidateName: string, staffNames: s
     if (!r.ok) throw new Error(`Google Meet said no (${r.status}): ${(await r.text()).slice(0, 160)}`);
     return r.json();
   };
-  const recs = (await get(`https://meet.googleapis.com/v2/conferenceRecords?filter=${encodeURIComponent(`space.name="${space}"`)}`)) as { conferenceRecords?: { name: string }[] };
-  let pick: { conf: string; file: string; start: number; end: number } | null = null;
-  for (const c of recs.conferenceRecords ?? []) {
-    const r = (await get(`https://meet.googleapis.com/v2/${c.name}/recordings`)) as { recordings?: { state?: string; startTime?: string; endTime?: string; driveDestination?: { file?: string } }[] };
-    for (const x of r.recordings ?? []) {
-      if (x.state !== "FILE_GENERATED" || !x.driveDestination?.file) continue;
-      const start = secs(x.startTime);
-      const end = secs(x.endTime);
-      if (!pick || end - start > pick.end - pick.start) pick = { conf: c.name, file: x.driveDestination.file, start, end };
+  // Every room this candidate has had (a booked call, then a "start a call now"): the real
+  // conversation is the longest recording, not simply the newest room.
+  let pick: { conf: string; file: string; start: number; end: number; space: string } | null = null;
+  for (const room of [...new Set(spaces)].slice(0, 6)) {
+    const recs = (await get(`https://meet.googleapis.com/v2/conferenceRecords?filter=${encodeURIComponent(`space.name="${room}"`)}`)) as { conferenceRecords?: { name: string }[] };
+    for (const c of recs.conferenceRecords ?? []) {
+      const r = (await get(`https://meet.googleapis.com/v2/${c.name}/recordings`)) as { recordings?: { state?: string; startTime?: string; endTime?: string; driveDestination?: { file?: string } }[] };
+      for (const x of r.recordings ?? []) {
+        if (x.state !== "FILE_GENERATED" || !x.driveDestination?.file) continue;
+        const start = secs(x.startTime);
+        const end = secs(x.endTime);
+        if (!pick || end - start > pick.end - pick.start) pick = { conf: c.name, file: x.driveDestination.file, start, end, space: room };
+      }
     }
   }
   if (!pick) return null;
@@ -84,7 +88,7 @@ async function findRecording(space: string, candidateName: string, staffNames: s
   };
   const shown = (p: NonNullable<typeof ps.participants>[number]) => p.signedinUser?.displayName || p.anonymousUser?.displayName || p.phoneUser?.displayName || "";
   // Remember who was here (that's how the site gets to know our own team), then ask who it already knows.
-  if (candidateId) await noteCall(space, candidateId, (ps.participants ?? []).map((p) => ({ user: p.signedinUser?.user, name: shown(p) }))).catch(() => {});
+  if (candidateId) await noteCall(pick.space, candidateId, (ps.participants ?? []).map((p) => ({ user: p.signedinUser?.user, name: shown(p) }))).catch(() => {});
   const known = await callTeam().catch(() => ({ keys: new Set<string>(), names: [] as string[] }));
   const calls = ((await callsAccount())?.email ?? "").split("@")[0].toLowerCase();
   const words = (s: string) => s.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 1);
@@ -260,11 +264,12 @@ export async function addPhoto(candidateId: string): Promise<boolean> {
   const out = join(tmpdir(), `photo-${candidateId}.jpg`);
   let face = false;
   try {
-    const { data: calls } = await db().from("onboarding_calls").select("meet_space, staff(full_name)").eq("candidate_id", candidateId).neq("status", "cancelled").not("meet_space", "is", null).order("starts_at", { ascending: false }).limit(1);
+    const { data: calls } = await db().from("onboarding_calls").select("meet_space, staff(full_name)").eq("candidate_id", candidateId).neq("status", "cancelled").not("meet_space", "is", null).order("starts_at", { ascending: false }).limit(6);
     const call = (calls ?? [])[0] as unknown as { meet_space: string; staff: { full_name: string | null } | null } | undefined;
+    const rooms = ((calls ?? []) as unknown as { meet_space: string }[]).map((k) => k.meet_space);
     const { data: team } = await db().from("staff").select("full_name");
     const staffNames = [...((team ?? []) as { full_name: string | null }[]).map((t) => t.full_name ?? ""), call?.staff?.full_name ?? ""].filter(Boolean);
-    const rec = call ? await findRecording(call.meet_space, c.full_name, staffNames, candidateId) : null;
+    const rec = call ? await findRecording(rooms, c.full_name, staffNames, candidateId) : null;
     if (rec) {
       const wordsOf = (x: string) => x.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2);
       const staffWords = [...staffNames, ...rec.teamLabels].flatMap(wordsOf);
@@ -307,12 +312,13 @@ export async function makeClip(candidateId: string): Promise<{ ok: boolean; erro
   if (!c) return { ok: false, error: "No such candidate." };
   const out = join(tmpdir(), `clip-${candidateId}`);
   try {
-    const { data: calls } = await db().from("onboarding_calls").select("meet_space, staff(full_name)").eq("candidate_id", candidateId).neq("status", "cancelled").not("meet_space", "is", null).order("starts_at", { ascending: false }).limit(1);
+    const { data: calls } = await db().from("onboarding_calls").select("meet_space, staff(full_name)").eq("candidate_id", candidateId).neq("status", "cancelled").not("meet_space", "is", null).order("starts_at", { ascending: false }).limit(6);
     const call = (calls ?? [])[0] as unknown as { meet_space: string; staff: { full_name: string | null } | null } | undefined;
+    const rooms = ((calls ?? []) as unknown as { meet_space: string }[]).map((k) => k.meet_space);
     if (!call) throw new Error("No recorded call.");
     const { data: team } = await db().from("staff").select("full_name");
     const staffNames = [...((team ?? []) as { full_name: string | null }[]).map((t) => t.full_name ?? ""), call.staff?.full_name ?? ""].filter(Boolean);
-    const rec = await findRecording(call.meet_space, c.full_name, staffNames, candidateId);
+    const rec = await findRecording(rooms, c.full_name, staffNames, candidateId);
     if (!rec) throw new Error("Google has no finished recording for this call.");
     const via = await relay(`https://www.googleapis.com/drive/v3/files/${rec.file}?alt=media&supportsAllDrives=true`, rec.token);
     const wordsOf = (x: string) => x.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2);
