@@ -11,6 +11,8 @@ export async function GET(req: NextRequest) {
   if (secret && req.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Not allowed" }, { status: 401 });
   }
+  const { roomReportOnce } = await import("@/lib/roomReport");
+  await roomReportOnce().catch((e) => console.error("room report", e));
   const { sendHourReminders } = await import("@/lib/calls");
   const reminders = await sendHourReminders().catch(() => ({ sent: 0 }));
   const { writeTeamCallNotes } = await import("@/lib/teamCalls");
