@@ -34,7 +34,7 @@ export default async function CareerArticlePage({ params }: PageProps<"/join/hel
         </p>
         <div className={styles.doc} dangerouslySetInnerHTML={{ __html: markupToHtml(a.body) }} />
 
-        <div className="panel" style={{ marginTop: 32, background: "#fff8e1", borderColor: "#f3dd94" }}>
+        <div className="panel" style={{ marginTop: 32, background: "#f6eedb", borderColor: "#e6d3a8" }}>
           <strong>Want help finding work that fits you?</strong>
           <p className="small muted" style={{ margin: "6px 0 12px" }}>
             It doesn&rsquo;t cost you a thing. We sit down with you, learn what you&rsquo;re great at, and introduce you to employers who

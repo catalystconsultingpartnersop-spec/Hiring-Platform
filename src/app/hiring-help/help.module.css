@@ -7,7 +7,7 @@
   gap: 28px;
   background: var(--ink);
   color: #fff;
-  border-radius: 18px;
+  border-radius: 10px;
   padding: clamp(22px, 4vw, 36px);
   margin: 28px 0 8px;
 }
@@ -48,7 +48,7 @@
 .doc p { margin: 10px 0; }
 .doc ul { margin: 8px 0; padding-left: 22px; }
 .doc li { margin: 4px 0; }
-.doc :global(.blank) { background: var(--marigold-soft); border-radius: 4px; padding: 0 4px; color: #6b4f00; font-style: italic; }
+.doc :global(.blank) { background: var(--marigold-soft); border-radius: 4px; padding: 0 4px; color: #6a4f1f; font-style: italic; }
 .doc :global(.filled) { background: #eaf4ee; border-radius: 4px; padding: 0 2px; }
 .doc :global(.tick) { display: flex; gap: 10px; align-items: baseline; }
 .doc :global(.box) { flex: none; width: 13px; height: 13px; border: 1.5px solid var(--ink); border-radius: 3px; display: inline-block; }

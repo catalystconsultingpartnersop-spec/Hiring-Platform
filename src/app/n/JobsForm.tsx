@@ -12,7 +12,7 @@ export function JobsForm({ action }: { action: (prev: JobsState, form: FormData)
         Thank you. We have your {state.done === 1 ? "position" : `${state.done} positions`} and we&rsquo;re looking for the right people now.
       </p>
     );
-  const box: React.CSSProperties = { display: "grid", gap: 10, padding: 16, border: "1px solid rgba(23,33,58,.14)", borderRadius: 16, background: "#fff" };
+  const box: React.CSSProperties = { display: "grid", gap: 10, padding: 16, border: "1px solid rgba(23,51,45,.14)", borderRadius: 16, background: "#fff" };
   return (
     <form action={run} style={{ display: "grid", gap: 14, marginTop: 20 }}>
       {Array.from({ length: count }, (_, i) => (

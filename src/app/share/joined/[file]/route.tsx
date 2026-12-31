@@ -3,8 +3,8 @@ import { justJoined } from "@/lib/joined";
 
 // The "Just joined" posters, drawn on the spot: /share/joined/<candidate id>.png,
 // <id>-status.png (tall, for WhatsApp status), week.png and week-status.png.
-const NAVY = "#17213a";
-const GOLD = "#f2b300";
+const NAVY = "#17332d";
+const GOLD = "#c9a45c";
 const SOFT = "#c9d0e0";
 
 let fonts: Promise<{ name: string; data: ArrayBuffer; weight: 500 | 700 | 800; style: "normal" }[]> | null = null;

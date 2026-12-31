@@ -36,7 +36,7 @@
 .departments a {
   flex: none;
   padding: 8px 12px 10px;
-  color: #c9cfdc;
+  color: #d3cbb8;
   text-decoration: none;
   font-weight: 600;
   font-size: 14px;
@@ -102,7 +102,7 @@
 
 .sampleNote {
   font-size: 14px;
-  color: #6b4f00;
+  color: #6a4f1f;
   background: var(--marigold-soft);
   padding: 10px 14px;
   border-radius: var(--radius);
@@ -161,12 +161,12 @@
   .mobileBar :global(.sort-select) { margin: 0; }
   .wideOnly { display: none; }
   .sheetClosed { display: none; }
-  .sheetBackdrop { display: block; position: fixed; inset: 0; background: rgba(23, 33, 58, 0.45); z-index: 60; }
+  .sheetBackdrop { display: block; position: fixed; inset: 0; background: rgba(23, 51, 45, 0.45); z-index: 60; }
   .sheetOpen {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
     max-height: 85vh; display: flex; flex-direction: column;
-    background: var(--paper); border-radius: 18px 18px 0 0;
-    box-shadow: 0 -10px 30px rgba(23, 33, 58, 0.2);
+    background: var(--paper); border-radius: 10px 10px 0 0;
+    box-shadow: 0 -10px 30px rgba(23, 51, 45, 0.2);
     animation: sheetUp 0.22s ease-out;
   }
   .sheetHead { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); }
@@ -180,14 +180,14 @@
 
 /* ---------- Option A: introduction layout ---------- */
 .head { padding-top: 34px; }
-.head h1 { font-family: var(--display); font-weight: 800; font-size: clamp(28px, 3.6vw, 40px); letter-spacing: -0.02em; line-height: 1.05; margin: 0; }
-.head p { margin: 8px 0 0; color: #4b5568; font-size: 17px; }
+.head h1 { font-family: var(--display); font-weight: 800; font-size: clamp(28px, 3.6vw, 40px); letter-spacing: -0.014em; line-height: 1.05; margin: 0; }
+.head p { margin: 8px 0 0; color: #47564f; font-size: 17px; }
 .pills { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 20px 0 6px; }
 .search input { height: 42px; border-radius: 999px; border: 1.5px solid #ddd8ca; background: var(--paper); padding: 0 16px; font: 400 15px/1 var(--text); color: var(--ink); width: 210px; }
 .search input:focus { outline: none; border-color: var(--ink); }
-.fee { margin: 0 0 0 auto; font-size: 14.5px; color: #4b5568; }
+.fee { margin: 0 0 0 auto; font-size: 14.5px; color: #47564f; }
 .fee strong { color: var(--ink); }
-.countRow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0 16px; font-size: 14px; color: #4b5568; }
+.countRow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0 16px; font-size: 14px; color: #47564f; }
 .countRow > :last-child { margin-left: auto; }
 .countRow .chips { margin: 0; }
 @media (max-width: 700px) {
@@ -205,15 +205,15 @@
   display: inline-flex; align-items: center; gap: 8px;
   background: var(--ink); color: #fff; border: 2px solid var(--marigold); border-radius: 999px;
   padding: 12px 18px; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
-  box-shadow: 0 10px 28px rgba(23, 33, 58, 0.32);
+  box-shadow: 0 10px 28px rgba(23, 51, 45, 0.32);
 }
 .helpPill span { color: var(--marigold); font-size: 16px; }
 .helpPill i { font-style: normal; }
 .helpPill:hover { filter: brightness(1.15); }
 :global(body:has(.compare-tray)) .helpPill { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
-.helpBack { position: fixed; inset: 0; z-index: 70; background: rgba(23, 33, 58, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
-.helpBox { position: relative; background: #fff; border-radius: 22px; width: min(440px, 100%); max-height: calc(100dvh - 32px); overflow: auto; padding: 30px 26px 22px; box-shadow: 0 0 0 4px rgba(242, 179, 0, 0.9), 0 30px 70px rgba(0, 0, 0, 0.45); }
-.helpBox h2 { font-size: 25px; letter-spacing: -0.02em; margin: 0 0 6px; }
+.helpBack { position: fixed; inset: 0; z-index: 70; background: rgba(23, 51, 45, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.helpBox { position: relative; background: #fff; border-radius: 10px; width: min(440px, 100%); max-height: calc(100dvh - 32px); overflow: auto; padding: 30px 26px 22px; box-shadow: 0 0 0 4px rgba(160, 125, 60, 0.9), 0 30px 70px rgba(0, 0, 0, 0.45); }
+.helpBox h2 { font-size: 25px; letter-spacing: -0.014em; margin: 0 0 6px; }
 .helpLede { margin: 0 0 16px; color: var(--ink-2); font-size: 15.5px; }
 .helpAlt { text-align: center; margin: 14px 0 0; font-size: 15px; color: var(--ink-2); }
 .helpAlt a { color: var(--ink); font-weight: 700; }
@@ -222,7 +222,7 @@
   .helpPill { right: 12px; padding: 11px 16px; font-size: 14.5px; }
   .helpPill i { display: none; }
   .helpBack { align-items: flex-end; padding: 0; }
-  .helpBox { width: 100%; border-radius: 22px 22px 0 0; padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
+  .helpBox { width: 100%; border-radius: 10px 10px 0 0; padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* "Tell me when": one quiet line under the candidates. */
@@ -240,8 +240,8 @@
 
 .tellDone { margin: 14px 0 0; font-size: 16px; }
 .helpWays { display: grid; gap: 10px; }
-.helpWays > * { display: grid; gap: 3px; text-align: left; width: 100%; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; font: inherit; color: var(--ink); text-decoration: none; cursor: pointer; }
-.helpWays > *:hover, .helpWays > *:focus-visible { border-color: var(--marigold); background: #fffaf0; }
+.helpWays > * { display: grid; gap: 3px; text-align: left; width: 100%; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font: inherit; color: var(--ink); text-decoration: none; cursor: pointer; }
+.helpWays > *:hover, .helpWays > *:focus-visible { border-color: var(--marigold); background: #faf5ea; }
 .helpWays b { font-family: var(--display); font-size: 18px; }
 .helpWays span { font-size: 14.5px; color: var(--ink-2); }
 .helpBackLink { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }

@@ -65,7 +65,7 @@ export async function ownerResumeFile(id: string): Promise<{ filename: string; c
   }
 }
 
-const INK = "#17213a";
+const INK = "#17332d";
 const SOFT = "#5b667e";
 const GOLD = "#b98a00";
 const s = StyleSheet.create({

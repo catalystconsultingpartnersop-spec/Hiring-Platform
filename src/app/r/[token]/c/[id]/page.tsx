@@ -74,8 +74,8 @@ export default async function RecruiterCandidate({ params, searchParams }: { par
         {c.headline && <p style={{ margin: 0, fontWeight: 700 }}>{c.headline}</p>}
         {teaser && (
           <span className="small" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
-            <span style={{ background: "#fef3c7", color: "#78350f", borderRadius: 6, padding: "2px 8px", fontWeight: 700 }}>{teaser.where}</span>
-            {teaser.pay && <span style={{ background: "#f3f4f6", borderRadius: 6, padding: "2px 8px", fontWeight: 700 }}>{teaser.pay}</span>}
+            <span style={{ background: "#f3e8cf", color: "#78350f", borderRadius: 6, padding: "2px 8px", fontWeight: 700 }}>{teaser.where}</span>
+            {teaser.pay && <span style={{ background: "#f1ebdd", borderRadius: 6, padding: "2px 8px", fontWeight: 700 }}>{teaser.pay}</span>}
             {teaser.checks.map((c) => (
               <span key={c} style={{ background: "#ecfdf5", color: "#065f46", borderRadius: 6, padding: "2px 8px", fontWeight: 700 }}>
                 ✓ {c}

@@ -53,21 +53,21 @@ export async function sheetImage(r: { name: string }, groups: PortalGroup[], pag
   const shortLink = link.replace(/^https?:\/\/(www\.)?/, "");
   return new ImageResponse(
     (
-      <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: "#fff", color: "#111827", fontFamily: "I", padding: "50px 50px 0" }}>
+      <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: "#fff", color: "#17332d", fontFamily: "I", padding: "50px 50px 0" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontFamily: "B", fontSize: 50, letterSpacing: -1.5 }}>{`${people === 1 ? "1 person" : `${people} people`} for your open roles`}</div>
-            <div style={{ fontSize: 23, color: "#6b7280", marginTop: 6 }}>{`Picked for ${r.name} from your job board · every one met and interviewed by us`}</div>
+            <div style={{ fontSize: 23, color: "#6f7a72", marginTop: 6 }}>{`Picked for ${r.name} from your job board · every one met and interviewed by us`}</div>
           </div>
-          {total > 1 ? <div style={{ display: "flex", fontSize: 22, color: "#6b7280" }}>{`${page} of ${total}`}</div> : null}
+          {total > 1 ? <div style={{ display: "flex", fontSize: 22, color: "#6f7a72" }}>{`${page} of ${total}`}</div> : null}
         </div>
         {noteH ? (
-          <div style={{ display: "flex", height: noteH - 22, marginTop: 22, borderLeft: "5px solid #f2b705", padding: "2px 0 2px 20px", fontSize: 24, lineHeight: 1.4, color: "#111827", whiteSpace: "pre-wrap" }}>{note}</div>
+          <div style={{ display: "flex", height: noteH - 22, marginTop: 22, borderLeft: "5px solid #c9a45c", padding: "2px 0 2px 20px", fontSize: 24, lineHeight: 1.4, color: "#17332d", whiteSpace: "pre-wrap" }}>{note}</div>
         ) : null}
         <div style={{ display: "flex", flexDirection: "column", marginTop: 26 }}>
           {part.map((g) => (
-            <div key={g.id} style={{ display: "flex", flexDirection: "column", height: est(g), marginBottom: 22, border: "2px solid #e5e7eb", borderRadius: 22, overflow: "hidden" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", background: "#111827", color: "#fff", padding: "16px 24px", height: barH(g) }}>
+            <div key={g.id} style={{ display: "flex", flexDirection: "column", height: est(g), marginBottom: 22, border: "2px solid #e3dccb", borderRadius: 22, overflow: "hidden" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", background: "#17332d", color: "#fff", padding: "16px 24px", height: barH(g) }}>
                 <div style={{ display: "flex", flexDirection: "column", width: IN - 320 }}>
                   <div style={{ display: "flex", fontSize: 15, fontWeight: 700, letterSpacing: 1.5, color: "#f2c94c" }}>{g.jobCode ? `YOUR OPENING · JOB ${g.jobCode}` : "YOUR OPENING"}</div>
                   <div style={{ display: "flex", fontSize: 27, fontWeight: 700, marginTop: 2, lineHeight: 1.25 }}>{g.job}</div>
@@ -77,14 +77,14 @@ export async function sheetImage(r: { name: string }, groups: PortalGroup[], pag
               {g.people.map((x, i) => (
                 <div key={x.id} style={{ display: "flex", flexDirection: "column", height: personH(x), padding: "22px 24px 0", borderTop: i ? "2px solid #eef0f3" : "0" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-                    <div style={{ display: "flex", background: "#f2b705", color: "#111827", borderRadius: 10, padding: "3px 12px", fontFamily: "B", fontSize: 24 }}>{x.code}</div>
+                    <div style={{ display: "flex", background: "#c9a45c", color: "#17332d", borderRadius: 10, padding: "3px 12px", fontFamily: "B", fontSize: 24 }}>{x.code}</div>
                     <div style={{ display: "flex", fontFamily: "B", fontSize: 31, letterSpacing: -0.6 }}>{x.role}</div>
                   </div>
                   <div style={{ display: "flex", fontSize: 26, fontWeight: 700, lineHeight: 1.32, marginTop: 12 }}>{x.why}</div>
                   {x.exp ? <div style={{ display: "flex", fontSize: 21, color: "#4b5563", marginTop: 8 }}>{x.exp}</div> : null}
-                  {x.where || x.pay ? <div style={{ display: "flex", fontSize: 20, color: "#6b7280", marginTop: 6 }}>{[x.where, x.pay].filter(Boolean).join(" · ")}</div> : null}
+                  {x.where || x.pay ? <div style={{ display: "flex", fontSize: 20, color: "#6f7a72", marginTop: 6 }}>{[x.where, x.pay].filter(Boolean).join(" · ")}</div> : null}
                   {x.comment ? (
-                    <div style={{ display: "flex", marginTop: 14, background: "#fffbeb", borderLeft: "4px solid #f2b705", borderRadius: 6, padding: "8px 14px", fontSize: 21, lineHeight: 1.4, color: "#111827" }}>{x.comment}</div>
+                    <div style={{ display: "flex", marginTop: 14, background: "#f8f2e3", borderLeft: "4px solid #c9a45c", borderRadius: 6, padding: "8px 14px", fontSize: 21, lineHeight: 1.4, color: "#17332d" }}>{x.comment}</div>
                   ) : null}
                   {x.checks.length ? (
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 12 }}>
@@ -103,10 +103,10 @@ export async function sheetImage(r: { name: string }, groups: PortalGroup[], pag
             </div>
           ))}
         </div>
-        <div style={{ display: "flex", flexDirection: "column", marginTop: 4, background: "#fffbeb", border: "2px solid #f2d27a", borderRadius: 18, padding: "18px 24px" }}>
+        <div style={{ display: "flex", flexDirection: "column", marginTop: 4, background: "#f8f2e3", border: "2px solid #f2d27a", borderRadius: 18, padding: "18px 24px" }}>
           <div style={{ display: "flex", fontSize: 25, fontWeight: 700 }}>Want to meet them? See name, résumé and video at:</div>
-          <div style={{ display: "flex", fontSize: 25, fontWeight: 700, color: "#1d4ed8", marginTop: 4 }}>{shortLink}</div>
-          <div style={{ display: "flex", fontSize: 19, color: "#6b7280", marginTop: 6 }}>One short agreement the first time. A flat fee only when you place someone.</div>
+          <div style={{ display: "flex", fontSize: 25, fontWeight: 700, color: "#1f5a4c", marginTop: 4 }}>{shortLink}</div>
+          <div style={{ display: "flex", fontSize: 19, color: "#6f7a72", marginTop: 6 }}>One short agreement the first time. A flat fee only when you place someone.</div>
         </div>
       </div>
     ),

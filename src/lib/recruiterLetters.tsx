@@ -188,7 +188,7 @@ const S = StyleSheet.create({
   re: { fontFamily: "Times-Bold", marginTop: 10, marginBottom: 12 },
   para: { marginBottom: 11 },
   sign: { fontFamily: "Times-Italic", fontSize: 19, marginTop: 8 },
-  link: { fontFamily: "Helvetica", fontSize: 9, color: "#1d4ed8", marginTop: 10, textDecoration: "none" },
+  link: { fontFamily: "Helvetica", fontSize: 9, color: "#1f5a4c", marginTop: 10, textDecoration: "none" },
 });
 
 // One document, one page per opening.

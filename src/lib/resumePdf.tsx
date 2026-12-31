@@ -91,13 +91,13 @@ export function htmlToBlocks(html: string): Block[] {
 }
 
 const s = StyleSheet.create({
-  page: { fontFamily: "Text", fontSize: 10.5, lineHeight: 1.45, color: "#17213a", paddingTop: 48, paddingBottom: 56, paddingHorizontal: 54 },
+  page: { fontFamily: "Text", fontSize: 10.5, lineHeight: 1.45, color: "#17332d", paddingTop: 48, paddingBottom: 56, paddingHorizontal: 54 },
   h1: { fontFamily: "Display", fontWeight: 700, fontSize: 22, lineHeight: 1.2, marginTop: 4, marginBottom: 4 },
   h2: { fontFamily: "Display", fontWeight: 700, fontSize: 14, lineHeight: 1.2, marginTop: 10, marginBottom: 3 },
   h3: { fontWeight: 700, fontSize: 11.5, marginTop: 8, marginBottom: 2 },
   p: { marginBottom: 5 },
   li: { flexDirection: "row", marginBottom: 3 },
-  footer: { position: "absolute", bottom: 24, left: 54, right: 54, fontSize: 7.5, color: "#7a8399", flexDirection: "row", justifyContent: "space-between" },
+  footer: { position: "absolute", bottom: 24, left: 54, right: 54, fontSize: 7.5, color: "#7b857d", flexDirection: "row", justifyContent: "space-between" },
 });
 
 function Runs({ runs }: { runs: Run[] }) {

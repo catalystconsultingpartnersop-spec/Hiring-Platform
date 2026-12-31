@@ -4,14 +4,14 @@ import { registerFonts } from "./invitePdf";
 
 // The client's signed agreement as a PDF, attached to their "you can meet them" email.
 const s = StyleSheet.create({
-  page: { fontFamily: "Text", fontSize: 9.5, lineHeight: 1.5, color: "#17213a", paddingTop: 44, paddingBottom: 44, paddingHorizontal: 54 },
+  page: { fontFamily: "Text", fontSize: 9.5, lineHeight: 1.5, color: "#17332d", paddingTop: 44, paddingBottom: 44, paddingHorizontal: 54 },
   title: { fontFamily: "Display", fontWeight: 800, fontSize: 17, lineHeight: 1.25, marginBottom: 4 },
-  sub: { color: "#4a5570", marginBottom: 12 },
+  sub: { color: "#47564f", marginBottom: 12 },
   h: { fontFamily: "Display", fontWeight: 700, fontSize: 11, marginTop: 12, marginBottom: 3 },
   p: { marginBottom: 3 },
   item: { marginLeft: 16, marginBottom: 2 },
-  sig: { marginTop: 20, padding: 12, borderWidth: 1, borderColor: "#d5dae4", borderRadius: 6 },
-  sigK: { fontSize: 8, color: "#4a5570", letterSpacing: 0.8, textTransform: "uppercase" },
+  sig: { marginTop: 20, padding: 12, borderWidth: 1, borderColor: "#ddd4c2", borderRadius: 6 },
+  sigK: { fontSize: 8, color: "#47564f", letterSpacing: 0.8, textTransform: "uppercase" },
   sigName: { fontFamily: "Display", fontWeight: 700, fontSize: 14, marginTop: 4 },
 });
 

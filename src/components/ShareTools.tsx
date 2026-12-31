@@ -232,7 +232,7 @@ export function KitView({
           width: "100%",
           maxWidth: 300,
           borderRadius: 14,
-          boxShadow: "0 12px 30px rgba(23,33,58,.15)",
+          boxShadow: "0 12px 30px rgba(23,51,45,.15)",
         }}
       />
       <div style={{ display: "grid", gap: 16, minWidth: 0 }}>
@@ -400,7 +400,7 @@ export function KitPicker({
                       border: on
                         ? "2.5px solid var(--marigold)"
                         : "2.5px solid var(--line)",
-                      boxShadow: on ? "0 8px 20px rgba(23,33,58,.16)" : "none",
+                      boxShadow: on ? "0 8px 20px rgba(23,51,45,.16)" : "none",
                       display: "grid",
                       gap: 6,
                       alignContent: "start",

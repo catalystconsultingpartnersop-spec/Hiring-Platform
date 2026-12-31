@@ -106,7 +106,7 @@ const ICONS = {
 
 const FAMILIES: Record<string, Family> = {
   numbers: { key: "numbers", bg: "#e3f0e7", fg: "#2f6b47", icon: ICONS.numbers },
-  sales: { key: "sales", bg: "#ffeec2", fg: "#8a5a00", icon: ICONS.sales },
+  sales: { key: "sales", bg: "#ffeec2", fg: "#7a5a22", icon: ICONS.sales },
   admin: { key: "admin", bg: "#e4eaf8", fg: "#2f4f9a", icon: ICONS.admin },
   service: { key: "service", bg: "#ddf1f0", fg: "#1f6b68", icon: ICONS.service },
   ops: { key: "ops", bg: "#ece4f7", fg: "#5e3d96", icon: ICONS.ops },
@@ -118,7 +118,7 @@ const FAMILIES: Record<string, Family> = {
   mind: { key: "mind", bg: "#ece4f7", fg: "#5e3d96", icon: ICONS.mind },
   tech: { key: "tech", bg: "#e6edf2", fg: "#2d4a63", icon: ICONS.tech },
   tools: { key: "tools", bg: "#efe7dc", fg: "#6e4d2a", icon: ICONS.tools },
-  other: { key: "other", bg: "#eef1f6", fg: "#17213a", icon: ICONS.star },
+  other: { key: "other", bg: "#f1ebdd", fg: "#17332d", icon: ICONS.star },
 };
 
 const ROLE_FAMILY: Record<string, string> = {

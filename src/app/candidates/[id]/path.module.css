@@ -1,6 +1,6 @@
 .panel {
-  border-radius: 22px; margin: 22px 0 28px; background: #fff; overflow: hidden; scroll-margin-top: 16px;
-  box-shadow: 0 1px 0 #e3dfd3, 0 14px 34px -18px rgba(23, 33, 58, 0.35);
+  border-radius: 10px; margin: 22px 0 28px; background: #fff; overflow: hidden; scroll-margin-top: 16px;
+  box-shadow: 0 1px 0 #e3dfd3, 0 14px 34px -18px rgba(23, 51, 45, 0.35);
 }
 .band { background: var(--ink); color: #fff; padding: 16px 22px 14px; }
 .eyebrow { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--marigold); }
@@ -13,7 +13,7 @@
 .step b { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; background: #2b3652; color: #aab2c6; flex: none; }
 .stepNow { color: #fff; }
 .stepNow b { background: var(--marigold); color: var(--ink); }
-.stepDone { color: #c9d0de; }
+.stepDone { color: #d6d0bf; }
 .stepDone b { background: #3f8f5a; color: #fff; }
 .stepGo { cursor: pointer; border-radius: 999px; }
 .stepGo:hover { color: #fff; }
@@ -23,11 +23,11 @@
 .body h3 { font-family: var(--display); font-size: 26px; margin: 0 0 6px; line-height: 1.12; letter-spacing: -0.01em; }
 .body > p { margin: 0 0 12px; }
 .sub { color: var(--ink-2); font-size: 16px; }
-.tip { display: flex; gap: 12px; background: #fff6d6; border-radius: 14px; padding: 12px 14px; margin: 0 0 18px; font-size: 15px; line-height: 1.45; }
+.tip { display: flex; gap: 12px; background: #f5ecd6; border-radius: 10px; padding: 12px 14px; margin: 0 0 18px; font-size: 15px; line-height: 1.45; }
 .tip > span { font-size: 19px; line-height: 1.2; }
 .tip p { margin: 0; }
-.tip strong { display: block; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #8a6a00; margin-bottom: 2px; }
-.questions { background: var(--shelf); border-radius: 14px; padding: 12px 16px; margin: 14px 0 6px; }
+.tip strong { display: block; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #86652a; margin-bottom: 2px; }
+.questions { background: var(--shelf); border-radius: 10px; padding: 12px 16px; margin: 14px 0 6px; }
 .questions summary { font-weight: 700; cursor: pointer; }
 .questions ol { margin: 10px 0 0; padding-left: 20px; line-height: 1.55; }
 .good { color: #1f4a31; font-weight: 600; }
@@ -55,7 +55,7 @@
 
 .modes label { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 8px; border-radius: 9px; cursor: pointer; font-weight: 700; font-size: 15px; color: var(--ink-2); }
 .modes input { position: absolute; opacity: 0; pointer-events: none; }
-.modes .modeOn { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(23, 33, 58, 0.12); }
+.modes .modeOn { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(23, 51, 45, 0.12); }
 .sendBtn { width: 100%; max-width: 460px; justify-content: center; font-size: 17px; min-height: 52px; }
 .slotsHead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-weight: 600; font-size: 14px; margin: 10px 0 8px; }
 .slotsHead label { font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
@@ -70,7 +70,7 @@
 .passInline form { margin-top: 10px; }
 
 .decide { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-.option { display: grid; gap: 4px; align-content: start; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 14px; text-decoration: none; color: var(--ink); background: #fff; }
+.option { display: grid; gap: 4px; align-content: start; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: #fff; }
 .option:hover { border-color: var(--ink); }
 .option strong { font-size: 16px; }
 .option span { font-size: 13.5px; color: var(--ink-2); line-height: 1.4; }
@@ -79,18 +79,18 @@
 .option form { margin-top: 10px; }
 .optionMain { background: var(--marigold); border-color: var(--marigold); }
 .optionMain span { color: #3d3000; }
-.refs { background: var(--wash); border-radius: 14px; padding: 14px 16px; margin: 8px 0 4px; }
+.refs { background: var(--wash); border-radius: 10px; padding: 14px 16px; margin: 8px 0 4px; }
 .refsTitle { margin: 0 0 6px; font-weight: 700; }
 .refs ul { margin: 0 0 8px; padding-left: 18px; display: grid; gap: 8px; }
 
 @media (max-width: 640px) {
-  .panel { border-radius: 18px; }
+  .panel { border-radius: 10px; }
   .decide { grid-template-columns: 1fr; }
   .choices > * { width: 100%; }
   .choices .btn, .passInline summary { width: 100%; justify-content: center; }
 }
 
-.ahead { margin-top: 18px; padding: 14px 16px; border-radius: 14px; background: #fff8e1; border: 1px solid #f3d27a; }
+.ahead { margin-top: 18px; padding: 14px 16px; border-radius: 10px; background: #f6eedb; border: 1px solid #f3d27a; }
 .aheadTitle { margin: 0 0 10px; font-weight: 700; }
 .aheadRow { display: flex; gap: 8px; flex-wrap: wrap; }
 .aheadRow form { margin: 0; }

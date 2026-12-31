@@ -4,7 +4,7 @@ import { registerFonts } from "./invitePdf";
 
 // The clean resume as a simple, professional PDF. No branding: it's the candidate's resume.
 
-const INK = "#17213a";
+const INK = "#17332d";
 const SOFT = "#5b667e";
 const LINE = "#d9dee8";
 const ACCENT = "#b98a00";

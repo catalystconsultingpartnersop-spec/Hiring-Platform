@@ -50,7 +50,7 @@ export default async function LettersView({ params, searchParams }: { params: Pr
             <div style={{ whiteSpace: "pre-wrap" }}>{p.body}</div>
             <div style={{ fontStyle: "italic", fontSize: 26, marginTop: 14 }}>{k.sign}</div>
             <div style={{ fontFamily: "Arial, sans-serif", fontSize: 14, marginTop: 12 }}>
-              <Link href={`/r/${token}/c/${p.candidateId}?p=${p.positionId}`} style={{ color: "#1d4ed8" }}>
+              <Link href={`/r/${token}/c/${p.candidateId}?p=${p.positionId}`} style={{ color: "#1f5a4c" }}>
                 See who it is
               </Link>
               <span style={{ color: "#777" }}> · Ref {refCode(p.candidateId)}</span>

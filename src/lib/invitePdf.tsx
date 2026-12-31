@@ -28,13 +28,13 @@ export function registerFonts() {
 }
 
 const C = {
-  ink: "#17213a",
-  ink2: "#4a5570",
-  ink3: "#7a8399",
-  wash: "#eef1f6",
+  ink: "#17332d",
+  ink2: "#47564f",
+  ink3: "#7b857d",
+  wash: "#f1ebdd",
   white: "#ffffff",
-  gold: "#f2b300",
-  goldSoft: "#fff1c2",
+  gold: "#c9a45c",
+  goldSoft: "#f1e4c6",
   goldInk: "#7a5900",
   moss: "#2f6b47",
   mossSoft: "#e3f0e7",

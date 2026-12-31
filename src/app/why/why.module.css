@@ -1,6 +1,6 @@
 .hero { background: var(--ink); color: #fff; padding: clamp(56px, 8vw, 104px) 0 clamp(48px, 7vw, 88px); }
 .label { margin: 0 0 14px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 800; color: var(--marigold); }
-.hero h1 { font-size: clamp(40px, 6.5vw, 76px); line-height: 1.02; letter-spacing: -0.03em; max-width: 15ch; text-wrap: balance; }
+.hero h1 { font-size: clamp(40px, 6.5vw, 76px); line-height: 1.02; letter-spacing: -0.014em; max-width: 15ch; text-wrap: balance; }
 .lead { margin: 22px 0 0; font-size: clamp(19px, 2.2vw, 24px); line-height: 1.5; color: rgba(255, 255, 255, 0.85); max-width: 40ch; }
 
 .body { max-width: 760px; padding-top: clamp(44px, 6vw, 76px); }
@@ -14,11 +14,11 @@
 .how { margin: 44px 0 8px; }
 .how h2 { font-size: clamp(26px, 3.2vw, 34px); margin-bottom: 18px; }
 .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-.step { background: var(--wash); border-radius: 16px; padding: 20px; }
+.step { background: var(--wash); border-radius: 10px; padding: 20px; }
 .step strong { display: block; font-family: var(--display); font-size: 21px; margin-bottom: 6px; }
 .step span { color: var(--ink-2); font-size: 16.5px; line-height: 1.5; }
 
-.works { margin-top: 40px; background: #fff8e1; border-radius: 18px; padding: clamp(22px, 3vw, 32px); }
+.works { margin-top: 40px; background: #f6eedb; border-radius: 10px; padding: clamp(22px, 3vw, 32px); }
 .works h2 { font-size: clamp(22px, 2.6vw, 28px); margin-bottom: 10px; }
 .works p { margin: 0 !important; }
 

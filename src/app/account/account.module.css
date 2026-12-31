@@ -1,5 +1,5 @@
 .list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
-.item { border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; background: #fff; display: grid; gap: 8px; }
+.item { border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; background: #fff; display: grid; gap: 8px; }
 .dim { opacity: 0.6; }
 .itemTop { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .name { font-family: var(--display); font-weight: 700; font-size: 19px; color: var(--ink); text-decoration: none; line-height: 1.25; }
@@ -20,7 +20,7 @@
 .yours { display: flex; align-items: center; gap: 8px; font-weight: 700; margin: 0 0 14px; }
 .dotYou { width: 10px; height: 10px; border-radius: 50%; background: var(--marigold); display: inline-block; }
 .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: start; }
-.col { background: var(--shelf); border-radius: 16px; padding: 12px; display: grid; gap: 8px; }
+.col { background: var(--shelf); border-radius: 10px; padding: 12px; display: grid; gap: 8px; }
 .colHead { font-size: 15px; margin: 2px 4px 4px; display: flex; justify-content: space-between; align-items: center; }
 .colHead span { font-size: 13px; background: #fff; border-radius: 999px; padding: 1px 9px; color: var(--ink-2); }
 .empty { margin: 0 4px 4px; font-size: 13.5px; color: var(--ink-3); }
@@ -34,7 +34,7 @@
 .nextYou { color: var(--ink); font-weight: 700; }
 .nextSet { color: #2f6b3a; font-weight: 600; }
 .cardSmall { font-size: 12.5px; color: var(--ink-3); }
-.closed { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; background: #fff; }
+.closed { margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: #fff; }
 .closed summary { cursor: pointer; font-weight: 700; }
 .closed ul { list-style: none; margin: 10px 0 2px; padding: 0; display: grid; gap: 8px; font-size: 14.5px; }
 .closed li span { color: var(--ink-2); }

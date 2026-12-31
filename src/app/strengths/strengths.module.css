@@ -1,10 +1,10 @@
 .hero { background: var(--ink); color: #fff; padding: clamp(44px, 7vw, 80px) 0 clamp(36px, 6vw, 64px); }
 .label { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 800; color: var(--marigold); }
-.hero h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.04; letter-spacing: -0.03em; max-width: 16ch; }
+.hero h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.04; letter-spacing: -0.014em; max-width: 16ch; }
 .lead { margin: 0 0 18px; font-size: 18px; line-height: 1.55; color: var(--ink-2); }
 .main { max-width: 760px; padding-top: clamp(28px, 5vw, 48px); padding-bottom: 72px; }
 
-.card { background: #fff; box-shadow: 0 1px 0 var(--line), 0 10px 30px rgba(23, 33, 58, 0.06); border-radius: var(--radius-lg); padding: clamp(20px, 4vw, 32px); }
+.card { background: #fff; box-shadow: 0 1px 0 var(--line), 0 10px 30px rgba(23, 51, 45, 0.06); border-radius: var(--radius-lg); padding: clamp(20px, 4vw, 32px); }
 .card h2 { font-size: 26px; margin-bottom: 8px; }
 .muted { color: var(--ink-2); margin: 0 0 18px; line-height: 1.6; }
 .hint { color: var(--ink-3); font-size: 14px; text-align: right; margin-top: 8px; }
@@ -36,10 +36,10 @@
 
 .nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; }
 
-.results .big { font-size: clamp(34px, 5.5vw, 56px); line-height: 1.05; letter-spacing: -0.02em; margin: 4px 0 24px; }
+.results .big { font-size: clamp(34px, 5.5vw, 56px); line-height: 1.05; letter-spacing: -0.014em; margin: 4px 0 24px; }
 .results .big span { color: var(--marigold); }
 .topGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.topCard { background: #fff8e1; border-radius: var(--radius-lg); padding: 22px; }
+.topCard { background: #f6eedb; border-radius: var(--radius-lg); padding: 22px; }
 .topCard h3 { font-size: 22px; }
 .tag { margin: 4px 0 10px; font-weight: 700; color: var(--moss); }
 .topCard p:last-child { margin: 0; color: var(--ink-2); line-height: 1.6; }
@@ -72,7 +72,7 @@
 .tierGrid div { display: grid; gap: 2px; background: #fff; border-radius: var(--radius); padding: 12px 14px; }
 .tierGrid b { font-size: 17px; }
 .tierGrid span { font-size: 14.5px; color: var(--ink-2); line-height: 1.4; }
-.t1 { background: #fff6d6; border: 2px solid var(--marigold); }
+.t1 { background: #f5ecd6; border: 2px solid var(--marigold); }
 .t2 { background: #fffbea; border: 1.5px solid var(--marigold-soft); }
 .t2b { background: var(--wash); }
 .midRow { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -91,8 +91,8 @@
 
 /* v3: one question at a time */
 .main { max-width: 640px; }
-.eyebrow { display: inline-block; background: var(--marigold-soft); color: #6b4f00; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 11px; border-radius: 99px; margin-bottom: 14px; }
-.title { font-size: clamp(34px, 6vw, 46px); line-height: 1.04; letter-spacing: -0.02em; margin: 0 0 12px; }
+.eyebrow { display: inline-block; background: var(--marigold-soft); color: #6a4f1f; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 11px; border-radius: 99px; margin-bottom: 14px; }
+.title { font-size: clamp(34px, 6vw, 46px); line-height: 1.04; letter-spacing: -0.014em; margin: 0 0 12px; }
 .facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
 .facts span { background: var(--wash); border-radius: 99px; padding: 7px 13px; font-size: 14px; font-weight: 600; }
 .tips { display: grid; gap: 10px; margin-bottom: 18px; }

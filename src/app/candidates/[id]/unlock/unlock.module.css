@@ -42,7 +42,7 @@
 .full > div { max-height: 480px; overflow: auto; }
 
 .side { position: sticky; top: 20px; }
-.who { background: var(--ink); color: #fff; border-radius: 18px; padding: 22px; }
+.who { background: var(--ink); color: #fff; border-radius: 10px; padding: 22px; }
 .who h2 { font-family: var(--display); font-size: 22px; line-height: 1.2; margin: 4px 0 12px; }
 .who :global(.works-type) { background: rgba(255, 255, 255, 0.14); color: #fff; }
 .who :global(.works-main) { color: rgba(255, 255, 255, 0.9); }

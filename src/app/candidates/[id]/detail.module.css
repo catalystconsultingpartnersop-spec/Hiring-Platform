@@ -21,18 +21,18 @@
 .headline {
   font-size: clamp(27px, 4vw, 42px);
   font-weight: 800;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.014em;
   line-height: 1.12;
   margin-top: 0;
   max-width: 24ch;
 }
 
 .wired { margin: 18px 0 16px; }
-.wiredLabel { margin: 0 0 8px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #9a7300; }
+.wiredLabel { margin: 0 0 8px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #86652a; }
 .wiredList { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .wiredList li {
   display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px;
-  background: #fff8e1; border: 1px solid #f3dd94; color: var(--ink); font-size: 16px; font-weight: 600; line-height: 1.3;
+  background: #f6eedb; border: 1px solid #e6d3a8; color: var(--ink); font-size: 16px; font-weight: 600; line-height: 1.3;
 }
 .wiredList li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--marigold); flex: none; }
 
@@ -79,7 +79,7 @@
   font-family: var(--display);
   font-weight: 800;
   font-size: 40px;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.014em;
   margin: 2px 0 8px;
 }
 
@@ -113,7 +113,7 @@
 .similar h2 { font-size: 26px; margin-bottom: 16px; }
 
 .pass { margin-top: 16px; font-size: 14px; }
-.pass summary { cursor: pointer; color: #4a5570; text-decoration: underline; text-underline-offset: 3px; }
+.pass summary { cursor: pointer; color: #47564f; text-decoration: underline; text-underline-offset: 3px; }
 .pass textarea { margin-top: 8px; width: 100%; font-size: 14px; }
 .passReason { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; font-size: 14px; cursor: pointer; }
 
@@ -140,8 +140,8 @@
 .handle li:last-child { border-bottom: 0; }
 .handleIcon { flex: 0 0 30px; height: 30px; border-radius: 9px; background: #fff3c4; display: flex; align-items: center; justify-content: center; font-size: 15px; }
 .handle b { display: block; font-size: 16px; margin-bottom: 2px; }
-.handle span:not(.handleIcon) { color: #4a5570; font-size: 15px; line-height: 1.45; }
-.work { background: var(--wash); border-radius: 16px; padding: 16px 18px; margin-top: 10px; }
+.handle span:not(.handleIcon) { color: #47564f; font-size: 15px; line-height: 1.45; }
+.work { background: var(--wash); border-radius: 10px; padding: 16px 18px; margin-top: 10px; }
 .work p { margin: 0 0 10px; font-size: 16px; line-height: 1.55; color: #2c3650; }
 .work p:last-child { margin: 0; }
 .workTags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
@@ -150,13 +150,13 @@
 .fit { list-style: none; margin: 8px 0 0; padding: 0; }
 .fit li { position: relative; padding: 6px 0 6px 28px; font-size: 16px; line-height: 1.45; }
 .fit li::before { content: "✓"; position: absolute; left: 3px; top: 6px; color: var(--moss); font-weight: 800; }
-.vet { display: flex; gap: 14px; align-items: flex-start; border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-top: 32px; max-width: 680px; }
+.vet { display: flex; gap: 14px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-top: 32px; max-width: 680px; }
 .vetMark { flex: 0 0 40px; height: 40px; border-radius: 50%; background: var(--ink); color: var(--marigold); font-weight: 800; display: flex; align-items: center; justify-content: center; }
 .vet p { margin: 0; font-size: 15px; line-height: 1.5; color: #3b4660; }
 .vet b { color: var(--ink); }
 .page .ref { margin-top: 14px; }
 
-.deal { background: var(--ink); color: #fff; border-radius: 20px; padding: 22px 20px; }
+.deal { background: var(--ink); color: #fff; border-radius: 10px; padding: 22px 20px; }
 .deal h2 { color: #fff; font-size: 22px; margin: 0 0 6px; }
 .dealSub { margin: 0 0 16px; font-size: 15px; line-height: 1.5; color: #d5dae6; }
 .dealNums { display: flex; gap: 8px; margin-bottom: 16px; }
@@ -188,7 +188,7 @@
 @media (max-width: 860px) { .talkSide { display: none; } }
 
 /* After the hire is paid */
-.hired { background: var(--moss-soft); border-radius: 18px; padding: 26px 28px; margin: 14px 0 0; }
+.hired { background: var(--moss-soft); border-radius: 10px; padding: 26px 28px; margin: 14px 0 0; }
 .hiredTop { display: flex; align-items: center; gap: 14px; }
 .hiredTop h2 { margin: 0; font-size: clamp(1.5rem, 4.5vw, 2.1rem); line-height: 1.15; }
 .hiredTick { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--moss); color: #fff; font-size: 24px; display: grid; place-items: center; }
@@ -196,10 +196,10 @@
 .start { margin: 22px 0 30px; }
 .start h2 { font-size: 1.25rem; margin: 0 0 12px; }
 .startGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.startCard { border: 1px solid rgba(23, 33, 58, 0.14); border-radius: 16px; padding: 18px; background: #fff; display: flex; flex-direction: column; align-items: flex-start; }
+.startCard { border: 1px solid rgba(23, 51, 45, 0.14); border-radius: 10px; padding: 18px; background: #fff; display: flex; flex-direction: column; align-items: flex-start; }
 .startCard h3 { margin: 0 0 6px; font-size: 1.1rem; }
 .startCard p { margin: 0 0 14px; color: var(--ink-2); font-size: 0.95rem; flex: 1; }
-.fold { margin-top: 20px; border-top: 1px solid rgba(23, 33, 58, 0.12); padding-top: 14px; }
+.fold { margin-top: 20px; border-top: 1px solid rgba(23, 51, 45, 0.12); padding-top: 14px; }
 .fold > summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
 @media (max-width: 720px) {
   .hired { padding: 20px; }

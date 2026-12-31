@@ -12,7 +12,7 @@ export function Logo({ tagline = false, size = "md" }: { tagline?: boolean; size
     <span className={`logo logo-${size}`}>
       <svg className="logo-mark" viewBox="0 0 100 100" aria-hidden="true">
         <path d="M71 31A27 27 0 1 0 71 69" fill="none" stroke="currentColor" strokeWidth="13" strokeLinecap="round" />
-        <circle cx="55" cy="50" r="10" fill="#f2b300" />
+        <circle cx="55" cy="50" r="10" fill="#c9a45c" />
       </svg>
       <span className="logo-text">
         <span className="logo-name">
